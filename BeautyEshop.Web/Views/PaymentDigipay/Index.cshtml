@@ -1,0 +1,61 @@
+﻿
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>پرداخت اعتباری دیجی پی</title>
+</head>
+<body>
+    <div>
+        <input type="hidden" id="OrderId" value="@ViewBag.OrderId" />
+
+    </div>
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>*@
+    <script src="@AssetVersion.Url("/assets/Admin/lib/jquery/dist/jquery.min.js")"></script>
+
+    @*<script src="~/dist/jquery-1.11.0.min.js"></script>*@
+    <script>
+        $(document).ready(function () {
+            var orderId = document.getElementById("OrderId").value;
+            $.ajax(
+                {
+                    cache: false,
+                    type: "Post",
+                    url: '/paymentdigipay/Pay',
+                    data: {
+                        "orderId": orderId,
+
+                    },
+                    success: function (data) {
+                        if (data.error == null) {
+                            window.location.href = data;
+                        }
+                        else {
+                            if (data.error === "emptyWallet") {
+                                window.location.href = '/checkout';
+                            }
+                            else {
+                                alert(data.error);
+                            }
+                        }
+                    },
+                    error: function (reponse) {
+                        if (reponse != null && reponse.error != null) {
+                            alert(reponse.error);
+                        }
+                        else {
+                            alert("error1 : " + reponse);
+                        }
+                    }
+                });
+        });
+    </script>
+</body>
+</html>
+

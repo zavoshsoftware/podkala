@@ -1,0 +1,131 @@
+﻿@model IEnumerable<BeautyEshop.Web.ViewModels.Admin.CartListItemViewModel>
+@using System.ComponentModel
+@using System.Reflection
+@using Core.Enums
+
+@{
+    var entityName = typeof(BeautyEshop.Models.Entities.Order.Cart)
+                     .GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? "";
+
+    ViewBag.Title = "فهرست " + entityName + "ها";
+
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+
+    long? currentStatusId = ViewBag.CurrentStatusId as long?;
+}
+
+<div class="page-header">
+    <h1 class="page-title">@(entityName)‌های در حال تکمیل</h1>
+    <div>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item" aria-current="page">
+                @Html.ActionLink("داشبورد", "Index", "Home")
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">فهرست @(entityName)‌ها</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <ul class="nav nav-tabs mb-4">
+                    <li class="nav-item">
+                        @Html.ActionLink("همه", "Carts", null, new { @class = "nav-link" + (currentStatusId == null ? " active" : "") })
+                    </li>
+                    <li class="nav-item">
+                        @Html.ActionLink("فعال", "Carts", new { id = (long)CartStatus.Active }, new { @class = "nav-link" + (currentStatusId == (long)CartStatus.Active ? " active" : "") })
+                    </li>
+                    <li class="nav-item">
+                        @Html.ActionLink("رهاشده", "Carts", new { id = (long)CartStatus.Abandoned }, new { @class = "nav-link" + (currentStatusId == (long)CartStatus.Abandoned ? " active" : "") })
+                    </li>
+                    <li class="nav-item">
+                        @Html.ActionLink("تبدیل به سفارش", "Carts", new { id = (long)CartStatus.Converted }, new { @class = "nav-link" + (currentStatusId == (long)CartStatus.Converted ? " active" : "") })
+                    </li>
+                </ul>
+                <div class="table-responsive">
+                    <table id="cartsTable" class="table table-bordered table-modern mb-0">
+                        <thead class="border-top">
+                            <tr>
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.CartId)</th>
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.CustomerName)</th>
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.CustomerPhone)</th>
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.Referrer)</th>
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.Items)</th>
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.TotalQuantity)</th>
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.StatusStr)</th>
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.CreationDateStr)</th>
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.LastModifiedDateStr)</th>
+                                <th class="bg-transparent border-bottom-0">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var cart in Model)
+                            {
+                                <tr class="border-bottom">
+                                    <td>@cart.CartId</td>
+                                    <td class="text-nowrap">
+                                        @if (cart.IsGuest)
+                                        {
+                                            <span class="badge bg-secondary">مهمان</span>
+                                        }
+                                        else
+                                        {
+                                            @(string.IsNullOrEmpty(cart.CustomerName) ? "-" : cart.CustomerName)
+                                        }
+                                    </td>
+                                    <td class="text-nowrap">@(string.IsNullOrEmpty(cart.CustomerPhone) ? "-" : cart.CustomerPhone)</td>
+                                    <td class="text-nowrap">@(string.IsNullOrEmpty(cart.Referrer) ? "-" : cart.Referrer)</td>
+                                    <td>
+                                        <ul class="mb-0 ps-3">
+                                            @foreach (var line in cart.Items)
+                                            {
+                                                <li>
+                                                    @line.ProductTitle
+                                                    @if (!string.IsNullOrEmpty(line.ProductColor))
+                                                    {
+                                                        <text>(@line.ProductColor)</text>
+                                                    }
+                                                    <span class="text-muted">× @line.Quantity</span>
+                                                    @if (line.IsFromBasketSuggestion)
+                                                    {
+                                                        <span class="badge bg-secondary">پیشنهاد سبد</span>
+                                                    }
+                                                </li>
+                                            }
+                                        </ul>
+                                    </td>
+                                    <td class="text-nowrap">@cart.TotalQuantity</td>
+                                    <td class="text-nowrap">@cart.StatusStr</td>
+                                    <td class="text-nowrap">@cart.CreationDateStr</td>
+                                    <td class="text-nowrap">@cart.LastModifiedDateStr</td>
+                                    <td class="text-nowrap">
+                                        @if (cart.Status == CartStatus.Converted && cart.ConvertedOrderId != null)
+                                        {
+                                            @Html.ActionLink("مشاهده سفارش", "Details", "Orders", new { id = cart.ConvertedOrderId }, new { @class = "btn btn-primary" })
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            if (!$.fn.DataTable.isDataTable('#cartsTable')) {
+                $('#cartsTable').DataTable({
+                    language: {
+                        url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/fa.json'
+                    },
+                    order: []
+                });
+            }
+        });
+    </script>
+}

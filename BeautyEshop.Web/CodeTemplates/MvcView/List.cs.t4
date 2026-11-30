@@ -1,0 +1,185 @@
+﻿<#@ template language="C#" HostSpecific="True" #>
+<#@ output extension=".cshtml" #>
+<#@ include file="Imports.include.t4" #>
+@model IEnumerable<#= "<" + ViewDataTypeName + ">" #>
+@using System.ComponentModel
+@using System.Reflection
+
+<#
+// The following chained if-statement outputs the file header code and markup for a partial view, a view using a layout page, or a regular view.
+if(IsPartialView) {
+#>
+
+<#
+} else if(IsLayoutPageSelected) {
+#>
+
+@{
+
+    var entityName = typeof(<#= ViewDataTypeName #>)
+                     .GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? "";
+
+ViewBag.Title = "فهرست " + entityName ;
+    
+<#
+if (!String.IsNullOrEmpty(LayoutPageFile)) {
+#>
+    Layout = "<#= LayoutPageFile#>";
+<#
+}
+#>
+}
+
+<#
+} else {
+#>
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+
+</head>
+<body>
+<#
+    PushIndent("    ");
+}
+#>
+
+
+<div class="page-header">
+    <h1 class="page-title">@entityName</h1>
+    <div>
+        <ol class="breadcrumb">
+           
+            <li class="breadcrumb-item" aria-current="page">  
+            
+                  @Html.ActionLink("داشبورد", "Index","Home")
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">فهرست  @entityName</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+
+                  @Html.ActionLink("افزودن", "Create", null, new { @class = "btn btn-success" })
+                                      
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-modern  text-nowrap mb-0">
+                       
+
+
+                       <thead class="border-top">
+  <tr>
+    <# foreach (PropertyMetadata property in ModelMetadata.Properties.Where(p => p.Scaffold && !p.IsPrimaryKey && !p.IsForeignKey)) {
+        if (!GetAssociationName(property).Contains("IsDeleted") 
+        && !GetAssociationName(property).Contains("DeletionDate") 
+        && !GetAssociationName(property).Contains("CreatorUserId") 
+        && !GetAssociationName(property).Contains("LastModifierUserId") 
+        && !GetAssociationName(property).Contains("LastModifiedDate") 
+        && !GetAssociationName(property).Contains("Description")
+        ) {
+    #> 
+
+    <#
+        // This is a temporary work around until core scaffolding provides support for independent associations.
+        if (property.IsAssociation && GetRelatedModelMetadata(property) == null) {
+            continue;
+        }
+#>
+
+         <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.<#= GetValueExpression(property) #>)</th>
+
+    <# } } #>
+    <th class="bg-transparent border-bottom-0">عملیات</th>
+  </tr>
+</thead>
+
+
+
+                        <tbody>
+                            
+
+
+
+
+
+                            @foreach (var item in Model)
+{
+    <tr class="border-bottom">
+        <# foreach (PropertyMetadata property in ModelMetadata.Properties.Where(p => p.Scaffold && !p.IsPrimaryKey && !p.IsForeignKey)) {
+            if (!GetAssociationName(property).Contains("IsDeleted") && !GetAssociationName(property).Contains("DeletionDate")  && !GetAssociationName(property).Contains("CreatorUserId")  && !GetAssociationName(property).Contains("LastModifierUserId") && !GetAssociationName(property).Contains("LastModifiedDate") && !GetAssociationName(property).Contains("Description")) {
+                if (!GetAssociationName(property).Contains("ImageUrl")) { #>
+                <#
+                        if (property.IsAssociation && GetRelatedModelMetadata(property) == null) {
+                            continue;
+                        }
+                        #>
+                    <td>
+                        
+                        <# if (property.IsAssociation) { #>
+                            @if(item.<#= property.PropertyName #> != null) {
+                                @item.<#= GetValueExpression(property) #>
+                            } else {
+                                <text>-</text>
+                            }
+                        <# } else { #>
+                            @item.<#= GetValueExpression(property) #>
+                        <# } #>
+                    </td>
+                <# } else { #>
+                    <td>
+                        @if(!string.IsNullOrEmpty(item.<#= GetValueExpression(property) #>)) {
+                            <img src="@item.<#= GetValueExpression(property) #>" height="100px" />
+                        } else {
+                            <text>تصویر موجود نیست!</text>
+                        }
+                    </td>
+                <# }
+            }
+        } #>
+        <td>
+            @Html.ActionLink("ویرایش", "Edit", new { id = item.<#= GetPrimaryKeyName() #> }, new { @class = "btn btn-warning" })
+            @Html.ActionLink("حذف", "Delete", new { id = item.<#= GetPrimaryKeyName() #> }, new { @class = "btn btn-danger" })
+        </td>
+    </tr>
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<#@ include file="ModelMetadataFunctions.cs.include.t4" #>
+
+

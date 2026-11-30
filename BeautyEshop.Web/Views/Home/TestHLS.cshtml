@@ -1,0 +1,172 @@
+﻿
+@{
+	Layout = null;
+}
+
+
+<!doctype html>
+<html lang="fa">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>پخش‌کننده M3U8 با انتخاب کیفیت</title>
+	<style>
+		body {
+			font-family: sans-serif;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			min-height: 100vh;
+			margin: 0;
+			background: #0f172a;
+			color: #e6eef8
+		}
+
+		.player-wrap {
+			width: 100%;
+			max-width: 960px;
+			padding: 16px;
+			box-sizing: border-box
+		}
+
+		video {
+			width: 100%;
+			height: auto;
+			border-radius: 12px;
+			box-shadow: 0 8px 30px rgba(2,6,23,.6)
+		}
+
+		.controls {
+			margin-top: 10px;
+			display: flex;
+			gap: 8px;
+			align-items: center;
+			flex-wrap: wrap
+		}
+
+		input[type="text"] {
+			flex: 1;
+			padding: 8px;
+			border-radius: 8px;
+			border: 1px solid rgba(255,255,255,.08);
+			background: rgba(255,255,255,.02);
+			color: inherit
+		}
+
+		button, select {
+			padding: 8px 12px;
+			border-radius: 8px;
+			border: none;
+			cursor: pointer;
+			background: #2563eb;
+			color: white
+		}
+
+		select {
+			background: #1e293b;
+			color: #fff
+		}
+
+		small {
+			display: block;
+			margin-top: 8px;
+			color: rgba(255,255,255,.6)
+		}
+	</style>
+</head>
+<body>
+	<div class="player-wrap">
+		<h2>پخش‌کننده HLS (.m3u8) با انتخاب کیفیت</h2>
+
+		<video id="video" controls crossorigin playsinline></video>
+
+		<div class="controls">
+			<input id="url" type="text" placeholder="آدرس فایل .m3u8 را اینجا قرار بدید" value="http://85.198.11.25/storage/videos/9/hls/master.m3u8">
+			<button id="load">بارگذاری و پخش</button>
+			<select id="quality">
+				<option value="auto">خودکار</option>
+			</select>
+		</div>
+
+		<small>نکته: در مرورگرهای غیر-Safari به hls.js نیاز است. سرویس‌دهندهٔ فایل m3u8 باید هدرهای CORS مناسب ارسال کند (Access-Control-Allow-Origin).</small>
+	</div>
+
+	<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+	<script>
+		const video = document.getElementById('video');
+		const urlInput = document.getElementById('url');
+		const loadBtn = document.getElementById('load');
+		const qualitySelect = document.getElementById('quality');
+
+		let hls;
+
+		async function loadAndPlay(m3u8Url) {
+			if (!m3u8Url) {
+				alert('لطفاً یک آدرس .m3u8 وارد کنید.');
+				return;
+			}
+
+			if (video.canPlayType('application/vnd.apple.mpegurl')) {
+				video.src = m3u8Url;
+				try { await video.play(); } catch (e) { }
+				return;
+			}
+
+			if (window.Hls && Hls.isSupported()) {
+				if (hls) {
+					try { hls.destroy(); } catch (e) { }
+					hls = null;
+				}
+
+				hls = new Hls();
+				hls.attachMedia(video);
+				hls.on(Hls.Events.MEDIA_ATTACHED, function () {
+					hls.loadSource(m3u8Url);
+				});
+
+				hls.on(Hls.Events.MANIFEST_PARSED, function (event, data) {
+					populateQualityOptions(data.levels);
+					try { video.play(); } catch (e) { }
+				});
+
+				hls.on(Hls.Events.ERROR, function (event, data) {
+					console.error('hls.js error', data);
+					if (data && data.type === 'networkError') {
+						alert('خطای شبکه: لطفاً CORS و دسترسی URL را بررسی کنید.');
+					}
+				});
+
+				return;
+			}
+
+			alert('مرورگر شما HLS را پشتیبانی نمی‌کند.');
+		}
+
+		function populateQualityOptions(levels) {
+			qualitySelect.innerHTML = '<option value="auto">خودکار</option>';
+			levels.forEach((level, index) => {
+				const option = document.createElement('option');
+				const resolution = level.height ? `${level.height}p` : `${Math.round(level.bitrate / 1000)} kbps`;
+				option.value = index;
+				option.textContent = resolution;
+				qualitySelect.appendChild(option);
+			});
+			qualitySelect.value = 'auto';
+		}
+
+		qualitySelect.addEventListener('change', () => {
+			if (!hls) return;
+			if (qualitySelect.value === 'auto') {
+				hls.currentLevel = -1;
+			} else {
+				hls.currentLevel = parseInt(qualitySelect.value);
+			}
+		});
+
+		loadBtn.addEventListener('click', () => loadAndPlay(urlInput.value.trim()));
+		urlInput.addEventListener('keydown', e => { if (e.key === 'Enter') loadAndPlay(urlInput.value.trim()); });
+
+		loadAndPlay(urlInput.value);
+	</script>
+</body>
+</html>

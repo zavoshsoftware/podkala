@@ -1,0 +1,519 @@
+﻿@model BeautyEshop.Web.ViewModels._BaseViewModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    <meta name="description" content="@ViewBag.Description">
+    <link rel="canonical" href="@ViewBag.Canonical" />
+    <meta name="robots" content="index, follow" />
+    <link rel="shortcut icon" href="/Assets/Site/images/favicon.png" sizes="32x32">
+    <link rel="apple-touch-icon-precomposed" href="/Assets/Site/images/favicon.png" sizes="199x199">
+    <link rel="stylesheet" href="@AssetVersion.Url("~/assets/Site/bootstrap-5.3.3/css/bootstrap.rtl.min.css")">
+    <!-- SwiperLibrary.css صفحاتی که کاروسل دارن باید همینجا (قبل از main.css) اضافه بشه،
+         نه توی @@section styles معمولی - چون main.css خودش قواعدی داره که override کننده‌ی
+         استایل پیش‌فرض Swiper هستن (مثلاً چیدمان چندتایی .category-swiper-slides کنار هم)
+         و اگه بعد از main.css لود بشه، این override دیگه اثر نمی‌کنه و Swiper با چیدمان
+         پیش‌فرض خودش (یک آیتم در هر بار) رندر می‌شه -->
+    @RenderSection("stylesBeforeMain", false)
+    <link rel="stylesheet" href="@AssetVersion.Url("/assets/Site/css/main.css")">
+    @{ var iranSansCssUrl = AssetVersion.Url("~/assets/Site/css/IransansX-all-fonts.css"); }
+    <!-- این فایل فقط @@font-face تعریف می‌کنه (فونت پیش‌فرض fallback با sans-serif جایگزین
+         میشه)، پس بلاک‌کردن رندر صفحه براش لازم نیست؛ با preload+onload به‌صورت async
+         لود می‌شه تا از مسیر بحرانی رندر خارج بشه -->
+    <link rel="preload" as="style" href="@iranSansCssUrl" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="@iranSansCssUrl"></noscript>
+
+    @RenderSection("styles", false)
+
+    <!-- Google Tag Manager -->
+    <script>
+    (function (w, d, s, l, i) {
+            w[l] = w[l] || []; w[l].push({
+                'gtm.start':
+                    new Date().getTime(), event: 'gtm.js'
+            }); var f = d.getElementsByTagName(s)[0],
+                j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src =
+                    'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
+        })(window, document, 'script', 'dataLayer', 'GTM-MMZJCHH2');</script>
+    <!-- End Google Tag Manager -->
+</head>
+<body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript>
+        <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MMZJCHH2"
+                height="0" width="0" style="display:none;visibility:hidden"></iframe>
+    </noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+
+
+    <header class="pb-2">
+        <div class="container-fluid p-0" style="margin-bottom:7px;">
+            <div class="motion-home">
+                <img class="motion-desktop w-100" src="~/assets/Admin/assets/images/motion/StickyDesktop-2.gif" data-mode="video" alt="Desktop Banner" />
+                <img class="motion-mobile w-100" src="~/assets/Admin/assets/images/motion/StickyMobile3.gif" data-mode="video" alt="Mobile Banner" />
+            </div>
+        </div>
+
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <!-- Logo -->
+                <div class="logo me-2">
+                    <button class="btn position-relative px-0" id="navbarOpenBtn">
+                        <i class="menu-bar-icon" aria-hidden="true"></i>
+                    </button>
+                    <a href="/">
+                        <img src="/assets/Site/images/zheen-logo.png" alt="ژین بیوتی" width="150" style="padding-left: 10px">
+                    </a>
+                </div>
+                <!-- Search Box with Icon -->
+                <div class="search-container" style="position: relative;">
+                    <form class="search-box d-flex align-items-center" action="#" method="post" role="search">
+                        <button class="btn search-button" type="submit" aria-label="Submit search">
+                            <i class="custom-icon-base search-icon"></i>
+                        </button>
+                        <input class="form-control search-input"
+                               type="search"
+                               name="query"
+                               placeholder="جستجوی محصول در ژین"
+                               aria-label="Search for products" />
+                    </form>
+                    <div class="search-results" id="searchResults" aria-live="polite"></div>
+                </div>
+            </div>
+            <!-- Login and Cart Buttons -->
+            <div class="d-flex align-items-center">
+                <!-- Live Search Icon Modal (Mobile) -->
+                <button class="btn search-button d-lg-none" id="openSearchModal" type="button" aria-label="Live Search Modal">
+                    <i class="custom-icon-base search-icon"></i>
+                </button>
+                @if (User.Identity.IsAuthenticated)
+                {
+                    <div class="account-dropdown">
+                        <a href="#" class="account-dropdown-toggle" id="accountDropdownButton" data-bs-toggle="dropdown"
+                           aria-expanded="false">
+                            <i class="custom-icon-base user-icon" style="vertical-align: sub;"></i>
+                        </a>
+                        <ul class="account-dropdown-menu" aria-labelledby="accountDropdownButton">
+                            <li class="account-dropdown-item">
+                                <a class="nav-link account-dropdown-link profile-link" href="/profile?tab=userInfo">
+                                    <i class="custom-profile-icon profile-user-icon"></i>اطلاعات
+                                    کاربری
+                                </a>
+                            </li>
+                            <li class="account-dropdown-item">
+                                <a class="nav-link account-dropdown-link profile-link" href="/profile?tab=orders">
+                                    <i class="custom-profile-icon profile-order-icon"></i>سفارش‌های
+                                    من
+                                </a>
+                            </li>
+                            <li class="account-dropdown-item">
+                                <a class="nav-link account-dropdown-link profile-link" href="/profile?tab=favorites">
+                                    <i class="custom-profile-icon profile-favorite-icon"></i>علاقه‌مندی‌ها
+                                </a>
+                            </li>
+                            <li class="account-dropdown-item">
+                                <a class="nav-link account-dropdown-link profile-link" href="/profile?tab=addresses">
+                                    <i class="custom-profile-icon profile-address-icon"></i>آدرس‌های
+                                    من
+                                </a>
+                            </li>
+                            <li class="account-dropdown-item">
+                                <a class="nav-link account-dropdown-link profile-link" href="/profile?tab=invite-friends">
+                                    <i class="custom-profile-icon profile-group-icon"></i>دعوت به
+                                    دوستان
+                                </a>
+                            </li>
+                            <li class="account-dropdown-item">
+                                <a class="nav-link account-dropdown-link" href="#" data-bs-toggle="modal"
+                                   data-bs-target="#logoutModal">
+                                    <i class="custom-profile-icon profile-signout-icon"></i>خروج
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a href="/login" class="btn me-2 login-button ">
+                        <i class="fa sign-in-icon" aria-hidden="true"></i>
+                        <span>ورود</span>
+                    </a>
+
+                    <div class="account-dropdown d-lg-none d-block">
+                        <a href="/login" class="account-dropdown-toggle">
+                            <i class="custom-icon-base user-icon" style="vertical-align: sub;"></i>
+                        </a>
+                    </div>
+                }
+                <!--
+                Icon -->
+                <a href="/basket" class="position-relative mx-2">
+                    <i class="custom-icon-base basket-icon m-0"></i>
+                    @if (Model.BasketCount != 0)
+                    {
+                        <span class="basket-badge"><i>@Model.BasketCount</i></span>
+                    }
+                    else
+                    {
+                        <span class="basket-badge"></span>
+                    }
+                </a>
+            </div>
+        </div>
+    </header>
+    <div class="search-modal" id="searchModal">
+        <div class="search-modal-content">
+            <div class="search-modal-header">
+                <button class="search-close-modal" id="closeSearchModal">&times;</button>
+                <span>جستجـو</span>
+            </div>
+            <div class="search-modal-body">
+                <div id="searchContainerModal" class="search-container">
+                    <form id="searchBoxModal" class="search-box" action="#" method="post" role="search">
+                        <button class="btn search-button pe-0" type="submit" aria-label="Submit search">
+                            <i class="custom-icon-base search-icon"></i>
+                        </button>
+                        <input class="form-control search-input" type="search" name="query" placeholder="جستجوی محصول در ژین" aria-label="Search for products" />
+                    </form>
+                    <div class="search-results-mobile" id="searchResultsMobile" aria-live="polite"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header: Second Section (Navigation Menu with Black Background) -->
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: black;">
+        <div class="container ps-0">
+            <ul class="navbar-nav">
+                <li class="nav-item desktop-nav-item">
+                    <a class="nav-link active" aria-current="page" href="/brand"> <i class="brand-menu-icon"></i>برند</a>
+                </li>
+                <li class="nav-item desktop-nav-item">
+                    <a class="nav-link active" aria-current="page" href="/sale">فروش ویژه</a>
+                </li>
+                @foreach (var productGroup in Model.ProductGroups)
+                {
+                    <li class="nav-item desktop-nav-item">
+
+                        <a class="nav-link" href="/category/@productGroup.ParentProductGroup.UrlParam">@productGroup.ParentProductGroup.Title</a>
+                        <div class="mega-menu">
+                            <div class="container">
+                                <span class="mega-menu-heading">
+                                    <a href="/category/@productGroup.ParentProductGroup.UrlParam">
+                                        همه محصولات @productGroup.ParentProductGroup.Title
+                                    </a>
+                                </span>
+                                <div class="mega-menu-context">
+                                    @{
+                                        var tagBuilder = new TagBuilder("div");
+                                        tagBuilder.AddCssClass("mega-column");
+                                        string openMegaColumn = tagBuilder.ToString(TagRenderMode.StartTag);
+                                        string closeMegaColumn = tagBuilder.ToString(TagRenderMode.EndTag);
+                                        bool isMegaColumnCreated = false;
+                                    }
+                                    @foreach (var childProductGroup in productGroup.ChildProductGroups)
+                                    {
+                                        if (childProductGroup.ProductGroups.Where(c => c.IsActive && c.IsDeleted == false).Count() > 0)
+                                        {
+                                            <div class="mega-column">
+                                                <span class="mg-menu-lv2">
+                                                    <a href="/category/@productGroup.ParentProductGroup.UrlParam/@childProductGroup.UrlParam">
+                                                        @childProductGroup.Title
+                                                    </a>
+                                                </span>
+                                                <ul>
+                                                    @foreach (var secondChilds in childProductGroup.ProductGroups.Where(c => c.IsActive && c.IsDeleted == false))
+                                                    {
+                                                        <li><a href="/category/@productGroup.ParentProductGroup.UrlParam/@childProductGroup.UrlParam/@secondChilds.UrlParam">@secondChilds.Title</a></li>
+                                                    }
+                                                </ul>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            if (isMegaColumnCreated == false)
+                                            {
+                                                @Html.Raw(openMegaColumn)
+                                                isMegaColumnCreated = true;
+                                            }
+                                            <span class="mg-menu-lv2">
+                                                <a href="/category/@productGroup.ParentProductGroup.UrlParam/@childProductGroup.UrlParam">
+                                                    @childProductGroup.Title
+                                                </a>
+                                            </span>
+                                        }
+                                    }
+                                    @if (isMegaColumnCreated)
+                                    {
+                                        @Html.Raw(closeMegaColumn)
+                                    }
+
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                }
+                <li class="nav-item desktop-nav-item">
+                    <a class="nav-link active" aria-current="page" href="/blog">مجله ژین</a>
+                </li>
+
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Mobile Navbar -->
+    <div class="mobile-navbar">
+        <div class="mobile-navbar-header d-flex justify-content-between align-items-center mt-4">
+            <span class="w-100 ms-3 mobile-nav-header-category">دسته‌بندی‌ها</span>
+            <button class="close-btn"><i class="custom-icon-base close-icon"></i></button>
+        </div>
+        <div class="mobile-navbar-content">
+            @foreach (var productGroup in Model.ProductGroups)
+            {
+                <div class="menu-item">
+                    <span class="mobile-nav-header mobile-navbar-accordion" role="button">همه محصولات @productGroup.ParentProductGroup.Title</span>
+                    <div class="mobile-navbar-accordion-panel">
+                        <ul class="menu-item-links">
+                            @foreach (var childProductGroup in productGroup.ChildProductGroups)
+                            {
+                                <li>
+                                    @if (childProductGroup.ProductGroups.Where(c => c.IsActive && c.IsDeleted == false).Count() > 0)
+                                    {
+                                        <span class="sub-accordion-header" role="button">@childProductGroup.Title</span>
+                                        <ul class="sub-accordion-panel">
+                                            @foreach (var item in childProductGroup.ProductGroups.Where(c => c.IsActive && c.IsDeleted == false))
+                                            {
+                                                <li><a href="/category/@productGroup.ParentProductGroup.UrlParam/@childProductGroup.UrlParam/@item.UrlParam">@item.Title</a></li>
+
+                                            }
+                                        </ul>
+                                    }
+                                    else
+                                    {
+                                        <span class="sub-accordion-header" role="link" onclick="window.location.href='/category/@productGroup.ParentProductGroup.UrlParam/@childProductGroup.UrlParam'">@childProductGroup.Title</span>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    @if (ViewBag.HomePage != null && ViewBag.HomePage == true)
+    {
+
+        <!-- Mobile Category Swiper (Hidden by Default) -->
+        <div class="mobile-category-swiper my-swiper-container">
+            <div class="swiper-wrapper swiper-wrapper-category">
+                <div class="swiper-slide category-swiper-slides">
+                    <a href="/brand" class="btn my-category-btn" role="button">برندها</a>
+                </div>
+
+                <div class="swiper-slide category-swiper-slides">
+                    <a href="/sale" class="btn my-category-btn" role="button">فروش ویژه</a>
+                </div>
+
+                @foreach (var popularProductGroup in Model.PopularProductGroups)
+                {
+                    <div class="swiper-slide category-swiper-slides">
+                        <a href="@popularProductGroup.Url" class="btn my-category-btn" role="button">@popularProductGroup.Title</a>
+                    </div>
+                }
+                <div class="swiper-slide category-swiper-slides">
+                    <a href="/blog" class="btn my-category-btn" role="button">مجله ژین</a>
+                </div>
+            </div>
+        </div>
+    }
+    <div id="alertContainer" class="floating-alert-container"></div>
+
+    <main>
+        @RenderBody()
+
+
+        <section class="services py-4">
+            <div class="container">
+                <div class="footer-img-block d-md-none">
+                    <img src="/assets/Site/images/zheen-logo-white.webp" alt="Zheen Logo" class="footer-logo mb-3">
+                </div>
+                <div class="row text-center service-text d-none d-md-flex">
+                    <div class="col-3 col-md-3 service-item d-flex flex-row align-items-center">
+                        <img src="/assets/Site/images/service-picture-1.webp" alt="ارسال رایگان" class="service-icon">
+                        <div>
+                            <p class="service-title">ارسال رایگان</p>
+                            <p class="service-des">سفارشات بالای 5 میلیون تومان</p>
+                        </div>
+                    </div>
+                    <div class="col-3 col-md-3 service-item d-flex flex-row align-items-center">
+                        <img src="/assets/Site/images/service-picture-2.webp" alt="ضمانت تعویض کالا" class="service-icon">
+                        <div>
+                            <p class="service-title">ضمانت تعویض کالا</p>
+                            <p class="service-des">مهلت ۷ روزه جهت تعویض</p>
+                        </div>
+                    </div>
+                    <div class="col-3 col-md-3 service-item d-flex flex-row align-items-center">
+                        <img src="/assets/Site/images/service-picture-3.webp" alt="ضمانت اصالت کالا" class="service-icon">
+                        <div>
+                            <p class="service-title">ضمانت اصالت کالا</p>
+                            <p class="service-des">خرید از نمایندگان رسمی</p>
+                        </div>
+                    </div>
+                    <div class="col-3 col-md-3 service-item d-flex flex-row align-items-center">
+                        <img src="/assets/Site/images/service-picture-4.webp" alt="مشاوره تخصصی" class="service-icon">
+                        <div>
+                            <p class="service-title">نیاز به مشاوره تخصصی دارید؟</p>
+                            <p class="service-des">ارتباط با تیم مشاوره</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    <footer class="footer">
+        <div class="container py-5">
+            <div class="d-flex footer-content">
+                <div class="d-flex footer-content-block-mobile">
+                    <div class="d-flex footer-info">
+                        <!-- Quick Access Links -->
+                        <div class="col-3 mb-4">
+                            <span class="footer-heading footer-accordion" role="button">ژین بیوتی</span>
+                            <div class="footer-accordion-panel">
+                                <ul class="footer-links">
+                                    <li><a href="/category/skin-care/face-care/sun-block-sun-protecter">خرید ضد آفتاب</a></li>
+                                    <li><a href="/category/skin-care/skin-cleaner/face-wash-toner">خرید شوینده صورت</a></li>
+                                    <li><a href="/brand/ordinary">خرید محصولات اوردینری</a></li>
+                                    <li><a href="/category/cosmetics/lips-makeup/lipstick">خرید رژ لب</a></li>
+                                    <li><a href="/category/cosmetics/face-cosmetic/foundation-makeup">خرید کرم پودر</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <!-- About Us Links -->
+                        <div class="col-3 mb-4">
+                            <span class="footer-heading footer-accordion" role="button">درباره ژین بیوتی</span>
+                            <div class="footer-accordion-panel">
+                                <ul class="footer-links ">
+                                    <li><a href="/aboutus">درباره ما</a></li>
+                                    <li><a href="/contactus">تماس با ما</a></li>
+                                    <li><a href="https://zheenbeauty.com/brand/sheglam">محصولات شیگلم</a></li>
+                                    <li><a href="https://zheenbeauty.com/brand/simple">محصولات سیمپل</a></li>
+                                    <li><a href="https://zheenbeauty.com/brand/COSRX">محصولات کوزارکس</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <!-- Guide Links -->
+                        <div class="col-6 mb-4">
+                            <span class="footer-heading footer-accordion" role="button">گواهی نامه ها</span>
+                            <div class="footer-accordion-panel">
+
+                                <a href="/aboutus">
+                                    <img src="~/assets/Site/images/enamad.webp" />
+                                </a>          <a href="/aboutus">
+                                    <img src="~/assets/Site/images/samandehi.webp" />
+                                </a>
+
+                                @*<ul class="footer-links">
+                                                    <li><a href="#">نحوه ثبت سفارش</a></li>
+                                                    <li><a href="#">روش های پرداخت</a></li>
+                                                    <li><a href="#">شیوه های ارسال</a></li>
+                                                    <li><a href="#">شرایط مرجوعی</a></li>
+                                    </ul>*@
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Logo and Description -->
+                <div class="col-12 col-md-5">
+                    <div class="footer-img-block d-none d-md-block">
+                        <img src="/assets/Site/images/zheen-logo-white.webp" alt="فروشگاه اینترنتی ژین بیوتی" class="footer-logo mb-3">
+                    </div>
+                    <div class="row">
+                        <div class="col-12 d-flex justify-content-between p-0 footer-social-address">
+                            <div class="cantact-mr">
+                                <div class="footer-contact mb-3">
+                                    <span><i class="phone-icon me-1"></i>پشتیبانی ژین‌بیوتی: 09360998526 - 02126910970</span>
+                                </div>
+                                <div class="footer-contact mb-3">
+                                    <span>
+                                        <i class="clock-icon me-1"></i>شنبه تا چهارشنبه از ساعت ۹ الی ۲۴ و پنجشنبه
+                                        از ساعت ۹ الی ۲۲
+                                    </span>
+                                </div>
+                                <address class="footer-contact">
+                                    <i class="map-icon"></i>
+                                    آدرس: اشرفی‌اصفهانی، بالاتر از نیایش، کوچه دوم
+                                </address>
+                                <div class="social-icons mt-2">
+                                    <a href="#" class="social-icon" aria-label="صفحه توییتر ژین بیوتی"><i class="fab fa-twitter"></i></a>
+                                    <a href="whatsapp://send?phone=989360998526&text=سلام" class="social-icon" aria-label="ارتباط با ژین بیوتی از واتس اپ"><i class="fab fa-whatsapp"></i></a>
+                                    <a href="https://t.me/zheenbeauty" target="_blank" rel="noopener" class="social-icon" aria-label="کانال تلگرام ژین بیوتی"><i class="fab fa-telegram"></i></a>
+                                    <a href="https://www.instagram.com/zheenbeauty.co" rel="noopener" class="social-icon" aria-label="اینستاگرام ژین بیوتی"><i class="fab fa-instagram"></i></a>
+
+                                    <a href="whatsapp://send?phone=989360998526&text=سلام" class="social-icon" aria-label="ارتباط با ژین بیوتی از واتس اپ">
+
+                                        <img src="~/assets/Site/images/whatssapp.webp" />
+
+                                    </a>
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Contact Info and Social Media -->
+
+        </div>
+    </footer>
+
+    <!-- SignOut Modal -->
+    <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel"
+         aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header profile-logout-modal-header">
+                    <label class="modal-title mb-0" id="logoutModalLabel">خروج از حساب کاربری</label>
+                </div>
+                <div class="modal-body">
+                    آیا از خروج از حساب کاربری خود اطمینان دارید؟
+                </div>
+                <div class="modal-footer profile-logout-modal-footer">
+                    <button type="button" id="cancelLogoutButton" data-bs-dismiss="modal">
+                        انصراف
+                    </button>
+                    <button type="button" onclick="window.location.href='/Accounts/logoff'" id="confirmLogoutButton">
+                        خروج از حساب
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    @*<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css?display=swap">*@
+    <link href="@AssetVersion.Url("~/assets/Admin/assets/iconfonts/font-awesome/css/font-awesome.min.css")" rel="stylesheet" />
+    <!-- fontawesome.min.css حذف شد: all.min.css یک superset از اونه (پایه + solid/regular/brands)
+         و بارگذاری هر دو باعث دانلود و پارس ~80KB CSS کاملاً تکراری می‌شد -->
+    <link href="@AssetVersion.Url("~/assets/Admin/assets/iconfonts/font-awesome/fontawesome/css/all.min.css")" rel="stylesheet" />
+    <!-- SwiperLibrary.js عمداً همچنان اینجا و قبل از script.js لود میشه: script.js
+         بدون گارد و به‌صورت synchronous از کلاس Swiper در همون خط اول استفاده می‌کنه
+         (new Swiper(...) خارج از هر شرط/DOMContentLoaded)، پس اگه این فایل دیرتر لود بشه
+         کل script.js با خطای "Swiper is not defined" از کار میفته - نه فقط کاروسل‌ها -->
+    <script src="@AssetVersion.Url("/assets/Site/js/SwiperLibrary.js")"></script>
+    <script src="@AssetVersion.Url("/assets/Site/bootstrap-5.3.3/js/bootstrap.min.js")"></script>
+    <script src="@AssetVersion.Url("/assets/Admin/lib/jquery/dist/jquery.min.js")"></script>
+    <script src="@AssetVersion.Url("/assets/Site/js/script.js")"></script>
+
+    @RenderSection("scripts", false)
+</body>
+</html>
+
+

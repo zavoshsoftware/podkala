@@ -1,0 +1,165 @@
+﻿@using Jahat.Core.Enums.Request
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- META DATA -->
+    <meta charset="UTF-8">
+    <meta name='viewport' content='width=device-width, initial-scale=1.0, user-scalable=0'>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="Sash – ASP.NET Core Mvc Bootstrap 5  Admin & Dashboard Template">
+    <meta name="author" content="Spruko Technologies Private Limited">
+    <meta name="keywords" content="admin dashboard, admin dashboard template, admin template, bootstrap 5 ASP.NET Core Mvc, ASP.NET Core Mvc, ASP.NET Core Mvc bootstrap admin, ASP.NET Core Mvc template, ASP.NET Core Mvc bootstrap template, ASP.NET Core Mvc admin, ASP.NET Core Mvc admin dashboard, ASP.NET Core Mvc admin dashboard template, ASP.NET Core Mvc admin panel, ASP.NET Core Mvc admin template, ASP.NET Core Mvc dashboard, dashboard template">
+    @* <title>@ViewData["Title"]  Sash</title> *@
+
+    <!-- FAVICON -->
+    <!-- FAVICON -->
+    <!-- FAVICON -->
+    <link rel="shortcut icon" type="image/x-icon" href="~/assets/images/logo-jahat.png" />
+
+    <!-- TITLE -->
+    <title>Jahat</title>
+    <!-- TITLE -->
+    <!-- BOOTSTRAP CSS -->
+    <link id="style" href="~/Content/Supplier/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true" />
+
+    <!-- STYLE CSS -->
+    <link href="~/Content/Supplier/assets/css/style.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/Content/Supplier/assets/css/dark-style.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/Content/Supplier/assets/css/transparent-style.css" rel="stylesheet" asp-append-version="true">
+    <link href="~/Content/Supplier/assets/css/skin-modes.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/Content/toast/toastr.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-3-typeahead/4.0.2/bootstrap3-typeahead.min.css" rel="stylesheet">
+    @* @RenderSection("Styles",false/*required*/) *@
+    @RenderSection("Styles", required: false)
+    <style>
+        #toast-container .toast-close-button {
+            border: transparent !important;
+            background: transparent !important;
+            font-size: 25px;
+        }
+    </style>
+    <!--- FONT-ICONS CSS -->
+    <link href="~/Content/Supplier/assets/css/icons.css" rel="stylesheet" />
+
+    <!-- COLOR SKIN CSS -->
+    <link id="theme" rel="stylesheet" type="text/css" media="all" asp-append-version="true" href="~/Content/Supplier/assets/colors/color1.css" />
+
+    <link href="~/Content/Supplier/assets/css/stepper.min.css" rel="stylesheet" />
+</head>
+<body class="app sidebar-mini rtl light-mode">
+
+    <!-- GLOBAL-LOADER -->
+    <div id="global-loader">
+        <img src="~/Content/Supplier/assets/images/loader.svg" class="loader-img" alt="Loader">
+    </div>
+    <!-- /GLOBAL-LOADER -->
+    <!-- PAGE -->
+    <div class="page">
+        <div class="page-main">
+
+            <!-- app header code -->
+            @Html.Partial("~/Areas/Engineer/Views/Shared/_app-header.cshtml")
+
+            <!-- End app header Code -->
+            <!-- app Sidebar Code -->
+
+            @Html.Partial("~/Areas/Engineer/Views/Shared/_app-sidebar.cshtml")
+            <!-- End app Sidebar Code -->
+            <!--app-content open-->
+            <div class="main-content app-content mt-0">
+                <div class="side-app">
+
+                    <!-- CONTAINER -->
+                    <div class="main-container container-fluid">
+                        @RenderBody()
+                    </div>
+                </div>
+            </div>
+            <!-- CONTAINER END -->
+        </div>
+
+        @Html.Partial("~/Areas/Engineer/Views/Shared/_sidebar-right.cshtml")
+        @Html.Partial("~/Areas/Engineer/Views/Shared/_model.cshtml")
+        @Html.Partial("~/Areas/Engineer/Views/Shared/_footer.cshtml")
+
+    </div>
+
+    <!-- BACK-TO-TOP -->
+    <a href="#top" class="d-print-none" id="back-to-top"><i class="fa fa-angle-up"></i></a>
+
+    <!-- JQUERY JS -->
+    <script src="~/Content/Supplier/assets/js/jquery.min.js"></script>
+
+    <!-- BOOTSTRAP JS -->
+    <script src="~/Content/Supplier/assets/plugins/bootstrap/js/popper.min.js"></script>
+    <script src="~/Content/Supplier/assets/plugins/bootstrap/js/bootstrap.min.js"></script>
+
+
+
+    <script src="~/Content/Supplier/assets/plugins/bootstrap-daterangepicker/daterangepicker.js"></script>
+
+    <script src="~/Content/Supplier/assets/plugins/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+
+    <!-- Perfect SCROLLBAR JS-->
+    <script src="~/Content/Supplier/assets/plugins/p-scroll/perfect-scrollbar.js"></script>
+    <script src="~/Content/Supplier/assets/plugins/p-scroll/pscroll.js"></script>
+    <script src="~/Content/Supplier/assets/plugins/p-scroll/pscroll-1.js"></script>
+
+    <!-- SIDE-MENU JS -->
+    <script src="~/Content/Supplier/assets/plugins/sidemenu/sidemenu.js"></script>
+
+    <!-- TypeHead js -->
+    <script src="~/Content/Supplier/assets/plugins/bootstrap5-typehead/autocomplete.js"></script>
+    <script src="~/Content/Supplier/assets/js/typehead.js"></script>
+
+    <!-- SIDEBAR JS -->
+    <script src="~/Content/Supplier/assets/plugins/sidebar/sidebar.js"></script>
+
+    @* @RenderSection("Scripts",false/*required*/) *@
+    @RenderSection("Scripts", required: false)
+
+
+    <!-- Color Theme js -->
+    <script src="~/Content/Supplier/assets/js/themeColors.js"></script>
+
+    <!-- Sticky js -->
+    <script src="~/Content/Supplier/assets/js/sticky.js"></script>
+
+    <!-- CUSTOM JS -->
+    <script src="~/Content/Supplier/assets/js/custom.js"></script>
+
+    <script src="~/Scripts/toastr.js"></script>
+    <script src="~/Content/toast/toast-config.js"></script>
+
+
+    @if (TempData["Toastr"] != null)
+        {
+            // toastr class include: error, success, info, warning
+            ToastrViewModel toastr = TempData["Toastr"] as ToastrViewModel;
+            <script>
+            toastr.options = {
+                closeButton: true,
+                debug: false,
+                newestOnTop: true,
+                progressBar: true,
+                positionClass: "@Html.Raw(toastr.Position)",
+                preventDuplicates: false,
+                onclick: null,
+                showDuration: "300",
+                hideDuration: "1000",
+                timeOut: "5000",
+                extendedTimeOut: "1000",
+                showEasing: "swing",
+                hideEasing: "linear",
+                showMethod: "fadeIn",
+                hideMethod: "fadeOut"
+            };
+
+            toastr["@Html.Raw(toastr.Class)"]("@Html.Raw(toastr.Text)");
+
+            // You can also use toastr.success or other methods based on your Toastr setup
+            </script>
+        }
+
+</body>
+</html>

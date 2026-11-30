@@ -1,0 +1,190 @@
+﻿@model IEnumerable<BeautyEshop.Models.Entities.User.User>
+@using System.ComponentModel
+@using System.Reflection
+
+
+@{
+
+    var entityName = typeof(BeautyEshop.Models.Entities.User.User)
+                     .GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? "";
+
+ViewBag.Title = "فهرست " + entityName ;
+    
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<div class="page-header">
+    <h1 class="page-title">@entityName</h1>
+    <div>
+        <ol class="breadcrumb">
+           
+            <li class="breadcrumb-item" aria-current="page">  
+            
+                  @Html.ActionLink("داشبورد", "Index","Home")
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">فهرست  @entityName</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+
+                  @Html.ActionLink("افزودن", "Create", null, new { @class = "btn btn-success" })
+                                      
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-modern  text-nowrap mb-0">
+                       
+
+
+                       <thead class="border-top">
+  <tr>
+     
+
+     
+
+     
+
+     
+
+     
+
+    
+         <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.PhoneNumber)</th>
+
+     
+
+    
+         <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.Password)</th>
+
+     
+
+    
+         <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.FirstName)</th>
+
+     
+
+    
+         <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.LastName)</th>
+
+     
+
+    
+         <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.Email)</th>
+
+     
+
+    
+         <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.SecurityRole)</th>
+
+     
+
+    
+         <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.WalletAmount)</th>
+
+     
+
+    
+         <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.Code)</th>
+
+     
+
+    
+         <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.IsActive)</th>
+
+     
+
+    
+         <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.CreationDate)</th>
+
+        <th class="bg-transparent border-bottom-0">عملیات</th>
+  </tr>
+</thead>
+
+
+
+                        <tbody>
+                            
+
+
+
+
+
+                            @foreach (var item in Model)
+{
+    <tr class="border-bottom">
+                                                                                                            <td>
+                        
+                                                    @item.PhoneNumber
+                                            </td>
+                                                    <td>
+                        
+                                                    @item.Password
+                                            </td>
+                                                    <td>
+                        
+                                                    @item.FirstName
+                                            </td>
+                                                    <td>
+                        
+                                                    @item.LastName
+                                            </td>
+                                                    <td>
+                        
+                                                    @item.Email
+                                            </td>
+                                                    <td>
+                        
+                                                    @item.SecurityRoleStr
+                                            </td>
+                                                    <td>
+                        
+                                                    @item.WalletAmount
+                                            </td>
+                                                    <td>
+                        
+                                                    @item.Code
+                                            </td>
+                                                    <td>
+                        
+                                                    @item.IsActiveStr
+                                            </td>
+                                                    <td>
+                        
+	                                                    @item.CreationDateStr - @item.CreationDate.ToString("HH:mm")
+                                            </td>
+                        <td>
+            @Html.ActionLink("ویرایش", "Edit", new { id = item.Id }, new { @class = "btn btn-warning" })
+            @Html.ActionLink("حذف", "Delete", new { id = item.Id }, new { @class = "btn btn-danger" })
+                        @if (User.Identity.IsAuthenticated)
+                        {
+	                        var identity = (System.Security.Claims.ClaimsIdentity) User.Identity;
+	                        string role = identity.FindFirst(System.Security.Claims.ClaimTypes.Role).Value;
+	                        if (role == "SuperAdmin")
+	                        {
+		                        @Html.ActionLink("ارسال پیامک پیگیری سبد خرید", "FollowBasket", new {id = item.Id}, new {@class = "btn btn-primary"})
+	                        }
+                        }
+        </td>
+    </tr>
+}
+
+
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+

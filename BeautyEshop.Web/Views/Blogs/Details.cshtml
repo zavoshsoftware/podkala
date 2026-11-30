@@ -1,0 +1,293 @@
+﻿@model BeautyEshop.Web.ViewModels.Blog.BlogDetailsViewModel
+@{
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Canonical = "https://zheenbeauty.com/blog/detail/" + @Model.Blog.UrlParam;
+    ViewBag.ImgFullPath = "https://zheenbeauty.com" + @Model.Blog.ImageUrl.Replace('\\', '/');
+
+}
+
+@section stylesBeforeMain{
+    <link rel="stylesheet" href="@AssetVersion.Url("/assets/Site/css/SwiperLibrary.css")" />
+}
+@section styles{
+    <link rel="stylesheet" href="@AssetVersion.Url("/assets/Site/css/blog-detail.css")" />
+    <script type="application/ld+json">
+		{
+		"@@context": "https://schema.org",
+		"@@type": "Article",
+		"headline": "@Model.Blog.Title",
+		"author": {
+		"@@type": "Person",
+		"name": "ادمین ژین بیوتی"
+		},
+		"publisher": {
+		"@@type": "Organization",
+		"name":"فروشگاه اینترنتی ژین بیوتی",
+		"logo": {
+		"@@type": "ImageObject",
+		"url": "https://zheenbeauty.com/assets/Site/images/zheen-logo.png"
+		}
+		},
+		"datePublished": "@ViewBag.CreationDateISO",
+		"dateModified": "@ViewBag.ModifiedDateISO",
+		"mainEntityOfPage": {
+		"@@type": "WebPage",
+		"@@id": "@ViewBag.Canonical"
+		},
+		"image": {
+		"@@type": "ImageObject",
+		"url": "@ViewBag.ImgFullPath",
+		"width": 880,
+		"height": 600
+		},
+		"articleSection": "@Model.Blog.BlogGroup.Title",
+		"articleBody": "@Model.Blog.Summary"
+		}
+    </script>
+
+    @if (Model.BlogFaqs != null && Model.BlogFaqs.Count > 0)
+    {
+        <script type="application/ld+json">
+{
+  "@@context": "https://schema.org",
+  "@@type": "FAQPage",
+  "mainEntity": [
+@for (int i = 0; i < Model.BlogFaqs.Count; i++)
+{
+    var faq = Model.BlogFaqs[i];
+    @:    {
+    @:      "@@type": "Question",
+    @:      "name": "@faq.Question",
+    @:      "acceptedAnswer": {
+    @:        "@@type": "Answer",
+    @:        "text": "@faq.Response"
+    @:      }
+    @:    }@((i < Model.BlogFaqs.Count - 1) ? "," : "")
+}
+  ]
+}
+        </script>
+    }
+
+
+}
+<input type="hidden" id="blogId" value="@Model.Blog.Id" />
+<nav aria-label="breadcrumb">
+    <div class="container mt-3 mb-3 page-breadcrumb">
+        <a href="/">ژین</a>
+        <span><i class="expand-icon"></i></span>
+        <a href="/blog">مجله ژین</a>
+        <span><i class="expand-icon"></i></span>
+        <span aria-current="page">@Model.Blog.Title</span>
+    </div>
+</nav>
+
+@*<div class="container blog-detail-container d-flex flex-wrap pt-3">*@
+<div class="container blog-detail-container d-flex flex-lg-wrap pt-3">
+    <!-- Sidebar -->
+    <aside class="blog-sidebar col-12 col-sm-10 col-md-7 col-xl-4 col-lg-5 mb-3">
+        <section class="blog-sidebar-section mb-4">
+            <label class="sidebar-section-title">جدیدترین مطالب</label>
+            <!-- Sidebar Items -->
+            <div class="sidebar-items">
+                @foreach (var blog in Model.NewestBlogs)
+                {
+                    <div class="sidebar-item d-flex">
+                        <a href="/blog/detail/@blog.UrlParam">
+                            <div class="sidebar-image-wrapper me-3">
+                                <img src="@blog.ImageUrl" class="img-fluid rounded" alt="@blog.Title">
+                            </div>
+                        </a>
+                        <div>
+                            <div class="w-100 d-inline-flex justify-content-end">
+                                <img class="sidebar-item-flag" src="~/assets/Site/images/right-flag-band.png" alt="Zheen-flag!">
+                            </div>
+                            <div class="sidebar-item-content">
+                                <a href="/blog/detail/@blog.UrlParam" class="text-decoration-none">
+                                    <h3 class="sidebar-item-title h6">@blog.Title</h3>
+                                </a>
+                                <p class="sidebar-item-excerpt small text-muted">
+                                    @blog.Summary
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            </div>
+            <!-- Add more sidebar items if needed -->
+        </section>
+        <section class="blog-sidebar-section mb-4">
+            <label class="sidebar-section-title">پربازدید ترین‌ها</label>
+            <!-- Sidebar Items -->
+            <div class="sidebar-items">
+                @foreach (var blog in Model.MostPopularBlogs)
+                {
+                    <div class="sidebar-item d-flex">
+                        <a href="/blog/detail/@blog.UrlParam">
+                            <div class="sidebar-image-wrapper me-3">
+                                <img src="@blog.ImageUrl" class="img-fluid rounded" alt="@blog.Title">
+                            </div>
+                        </a>
+                        <div>
+                            <div class="w-100 d-inline-flex justify-content-end">
+                                <img class="sidebar-item-flag" src="~/assets/Site/images/right-flag-band.png" alt="Zheen-flag!">
+                            </div>
+                            <div class="sidebar-item-content">
+                                <a href="/blog/detail/@blog.UrlParam" class="text-decoration-none">
+                                    <h3 class="sidebar-item-title h6">@blog.Title</h3>
+                                </a>
+                                <p class="sidebar-item-excerpt small text-muted">
+                                    @blog.Summary
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            </div>
+            <!-- Add more sidebar items if needed -->
+        </section>
+        <section class="blog-sidebar-section mb-4">
+            <label class="sidebar-section-title">محصولات پیشنهادی‌ها</label>
+            <!-- Sidebar Items -->
+            <div class="sidebar-items">
+                @foreach (var product in Model.SuggestionProducts)
+                {
+                    <div class="sidebar-item d-flex">
+                        <a href="/product/@product.UrlParam">
+                            <div class="sidebar-image-wrapper me-3">
+                                <img src="@product.ImageUrl" class="img-fluid rounded" alt="@product.Title"
+                                     srcset="@(string.IsNullOrEmpty(product.MobileImageUrl) ? product.ImageUrl : product.MobileImageUrl) 480w, @(string.IsNullOrEmpty(product.TabletImageUrl) ? product.ImageUrl : product.TabletImageUrl) 900w, @product.ImageUrl 1200w"
+                                     sizes="(max-width: 576px) 480px, (max-width: 992px) 900px, 1200px">
+                            </div>
+                        </a>
+                        <div>
+                            <div class="sidebar-item-content">
+                                <a href="/product/@product.UrlParam" class="text-decoration-none">
+                                    <h3 class="sidebar-item-title sidebar-product-item">
+                                        @product.Title
+                                    </h3>
+                                </a>
+                                <div class="price-box mt-2">
+                                    @if (product.IsInPromotion)
+                                    {
+                                        <div class="d-flex align-items-center">
+                                            <p class="original-price text-muted">@product.AmountStr</p>
+                                        </div>
+                                        <div>
+                                            <p class="discounted-price mb-0">@product.DiscountAmountStr تومان</p>
+                                        </div>
+                                    }
+                                    else
+                                    {
+
+                                        <div>
+                                            <p class="discounted-price mb-0">@product.AmountStr تومان</p>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            </div>
+        </section>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="blog-detail-main col-xl-8 col-lg-7">
+        <section class="blog-main-content">
+            <h1 class="blog-title mb-3">@Model.Blog.Title</h1>
+            <div class="mb-1 blog-calender">
+                <i class="custom-icon-base calender-icon"></i> <span>@Model.Blog.CreationDateStr</span>
+                <span>@Model.Blog.CreationDate.Hour:@Model.Blog.CreationDate.Minute</span>
+            </div>
+            <div class="blog-main-image-wrapper mb-4">
+                <img src="@Model.Blog.ImageUrl" class="img-fluid rounded shadow" alt="@Model.Blog.Title" fetchpriority="high">
+            </div>
+            <article class="blog-article">
+                @Html.Raw(Model.BodyWithProductSliders)
+
+                @if (Model.BlogFaqs != null && Model.BlogFaqs.Count > 0)
+                {
+                    <div class="faq-section">
+                        <p>
+                            <strong>سوالات متداول</strong>
+                        </p>
+
+                        <div class="accordion-container">
+                            @foreach (var faq in Model.BlogFaqs)
+                            {
+                                <div class="accordion-item">
+                                    <button class="accordion-button">@faq.Question</button>
+                                    <div class="accordion-content">
+                                        <p>@faq.Response</p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </article>
+
+        </section>
+    </main>
+</div>
+<div class="container">
+    <section class="blog-comment-section col-12">
+        <h2 class="h4 mb-4">دیدگاه خود را بنویسید.</h2>
+        <div class="w-100">
+            <div class="user-info-input col-12">
+                <label for="text">نام:</label>
+                <input type="text" id="user-name">
+            </div>
+            <div class="user-info-input">
+                <label for="text">دیدگـاه:</label>
+                <textarea class="col-12" name="comment" id="blog-comment" rows="5"></textarea>
+            </div>
+            <div class="text-end mt-4">
+                <button id="commentSubmit">ثبت دیدگـاه</button>
+            </div>
+        </div>
+        <div class="blog-section accordion w-100 mb-4 mt-4" id="commentsAccordion">
+            <div class="blog-comments-header blog-product-section accordion-header d-flex justify-content-between align-items-center"
+                 role="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-collapseOne"
+                 aria-expanded="true" aria-controls="collapseOne">
+                <label><i class="custom-icon-base user-icon" style="vertical-align: sub;"></i>دیدگـاه شمـا</label>
+                <span class="blog-product-mobile-accordion"><i class="custom-icon-base accordion-expand-icon"></i></span>
+            </div>
+            <div id="panelsStayOpen-collapseOne" class="accordion-collapse collapse show"
+                 data-bs-parent="#commentsAccordion">
+                <div class="accordion-body p-0">
+                    @if (!Model.BlogComments.Any())
+                    {
+                        <p class="my-3 ms-3 text-start">اولین نفری باشید که نظر می‌دهید.</p>
+                    }
+                    else
+                    {
+                        foreach (var comment in Model.BlogComments)
+                        {
+                            <div class="blog-user-comment d-flex flex-column">
+                                <h6>@comment.Name</h6>
+                                <p>
+                                    @comment.Message
+                                </p>
+                                <div class="blog-comment-date">
+                                    تاریخ: <span class="lable-color">@comment.CreationDateStr</span>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section scripts{
+    <script src="@AssetVersion.Url("/assets/Site/js/blogDetail.js")"></script>
+
+}

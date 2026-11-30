@@ -1,0 +1,609 @@
+﻿@model BeautyEshop.Web.ViewModels.Home.DashboardViewModel
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+@section styles{
+    <style>
+        .c3-legend-item-tile {
+            display: none;
+        }
+
+        .summary-report-card {
+            height: 88%;
+        }
+#orderTypeChartC3 {
+    direction: rtl;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#orderTypeChartC3 .c3-legend-item {
+    display: flex;
+    align-items: center;
+    margin: 5px 0;
+}
+
+#orderTypeChartC3 .c3-legend-items {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 10px;
+}
+
+    </style>
+
+}
+<!-- PAGE-HEADER -->
+<div class="page-header">
+    <h1 class="page-title">داشبورد</h1>
+    <div>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="javascript:void(0)">داشبورد</a></li>
+            <li class="breadcrumb-item active" aria-current="page">صفحه اصلی</li>
+        </ol>
+    </div>
+</div>
+<div class="side-app">
+    <!-- CONTAINER -->
+    <div class="main-container container-fluid">
+        <!-- PAGE-HEADER -->
+        <!-- PAGE-HEADER END -->
+        <!-- ROW-1 -->
+        <div class="row">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xl-12">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6 col-sm-12 col-xl-3">
+                        <div class="card overflow-hidden summary-report-card">
+                            <div class="card-body">
+                                <div class="d-flex">
+                                    <div class="mt-2">
+                                        <h6 class="">تعداد کاربران</h6>
+                                        <h2 class="mb-0 number-font">@Model.UsersCount</h2>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-sm-12 col-xl-3">
+                        <div class="card overflow-hidden summary-report-card">
+                            <div class="card-body">
+                                <div class="d-flex">
+                                    <div class="mt-2">
+                                        <h6 class="">تعداد سفارشات امروز</h6>
+                                        <h2 class="mb-0 number-font">@Model.TodayOrdersCount</h2>
+                                        <br />
+                                        <small class="small text-primary"> تعداد سفارشات دیروز : @Model.YesterdayOrdersCount </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-sm-12 col-xl-3">
+                        <div class="card overflow-hidden summary-report-card">
+                            <div class="card-body">
+                                <div class="d-flex">
+                                    <div class="mt-2">
+                                        <h6 class="">جمع فروش امروز</h6>
+                                        <h2 class="mb-0 number-font">@Model.TodayOrdersTotalAmount.ToString("n0")</h2>
+                                        <br />
+                                        <small class="small text-primary"> جمع فروش دیروز : @Model.YesterdayTotalOrdersAmount.ToString("n0")  </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-sm-12 col-xl-3">
+                        <div class="card overflow-hidden summary-report-card">
+                            <div class="card-body">
+                                <div class="d-flex">
+                                    <div class="mt-2">
+                                        <h6 class="">جمع فروش ماهانه</h6>
+                                        <h2 class="mb-0 number-font">@Model.ThisMonthOrdersTotalAmount.ToString("n0")</h2>
+                                        <br />
+                                        <small class="small text-primary"> جمع فروش ماه قبل : @Model.LastMonthTotalOrdersAmount.ToString("n0") </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-sm-12 col-xl-3">
+                        <div class="card overflow-hidden summary-report-card">
+                            <div class="card-body">
+                                <div class="d-flex">
+                                    <div class="mt-2">
+                                        <h6 class="">جمع هزینه های امروز</h6>
+                                        <h2 class="mb-0 number-font">@Model.TodayTotalCostsAmount.ToString("n0")</h2>
+                                        <br />
+                                        <small class="small text-primary"> جمع هزینه های دیروز : @Model.YesterdayTotalCostsAmount.ToString("n0")  </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-sm-12 col-xl-3">
+                        <div class="card overflow-hidden summary-report-card">
+                            <div class="card-body">
+                                <div class="d-flex">
+                                    <div class="mt-2">
+                                        <h6 class="">جمع هزینه های ماهانه</h6>
+                                        <h2 class="mb-0 number-font">@Model.ThisMonthTotalCostsAmount.ToString("n0")</h2>
+                                        <br />
+                                        <small class="small text-primary"> جمع هزینه های ماه قبل : @Model.LastMonthTotalCostsAmount.ToString("n0") </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 col-md-6 col-sm-12 col-xl-3">
+                        <div class="card overflow-hidden summary-report-card">
+                            <div class="card-body">
+                                <div class="d-flex">
+                                    <div class="mt-2">
+                                        <h6 class="">تعداد کل سفارشات این ماه</h6>
+                                        <h2 class="mb-0 number-font">@Model.ThisMountTotalOrderCount.ToString("n0")</h2>
+                                        <br />
+                                        <small class="small text-primary">تعداد کل سفارشات ماه قبل : @Model.LastMountTotalOrderCount.ToString("n0") </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 col-md-6 col-sm-12 col-xl-3">
+                        <div class="card overflow-hidden summary-report-card">
+                            <div class="card-body">
+                                <div class="d-flex">
+                                    <div class="mt-2">
+                                        <h6 class="">تعداد کل محصولات فروخته شده این ماه</h6>
+                                        <h2 class="mb-0 number-font">@Model.ThisMountTotalOrderedProductCount.ToString("n0")</h2>
+                                        <br />
+                                        <small class="small text-primary"> تعداد محصولات فروخته شده ماه قبل : @Model.LastMountTotalOrderedProductCount.ToString("n0") </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        var identity = (System.Security.Claims.ClaimsIdentity)User.Identity;
+                        var role = identity.FindFirst(System.Security.Claims.ClaimTypes.Role).Value;
+                        if (role == "SuperAdmin")
+                        {
+
+                            <div class="col-lg-4 col-md-4 col-sm-12 col-xl-4">
+                                <div class="card overflow-hidden summary-report-card">
+                                    <div class="card-body">
+                                        <div class="d-flex">
+                                            <div class="mt-2">
+                                                <h6 class="">جمع کل فروش</h6>
+                                                <h2 class="mb-0 number-font">@Model.TotalSaleAmount.ToString("n0")</h2>
+                                                <br />
+                                                <small class="small text-primary"> تعداد کل سفارشات : @Model.TotalSaleCount </small>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="col-lg-4 col-md-4 col-sm-12 col-xl-4">
+                                <div class="card overflow-hidden summary-report-card">
+                                    <div class="card-body">
+                                        <div class="d-flex">
+                                            <div class="mt-2">
+                                                <h6 class="">جمع کل هزینه ها</h6>
+                                                <h2 class="mb-0 number-font">@Model.TotalCostAmount.ToString("n0")</h2>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-4 col-md-4 col-sm-12 col-xl-4">
+                                <div class="card overflow-hidden summary-report-card">
+                                    <div class="card-body">
+                                        <div class="d-flex">
+                                            <div class="mt-2">
+                                                <h6 class="">میانگین سبد خرید</h6>
+                                                <h2 class="mb-0 number-font">@Model.AvrageBasketAmount.ToString("n0")</h2>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-md-4 col-sm-12 col-xl-4">
+                                <div class="card overflow-hidden summary-report-card">
+                                    <div class="card-body">
+                                        <div class="d-flex">
+                                            <div class="mt-2">
+                                                <h6 class="">تعداد کل محصولات موجود</h6>
+                                                <h2 class="mb-0 number-font">@Model.TotalProductCount</h2>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-4 col-md-4 col-sm-12 col-xl-4">
+                                <div class="card overflow-hidden summary-report-card">
+                                    <div class="card-body">
+                                        <div class="d-flex">
+                                            <div class="mt-2">
+                                                <h6 class="">تعداد کل محصولات موجود یکتا</h6>
+                                                <h2 class="mb-0 number-font">@Model.TotalUniqeProductCount</h2>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-4 col-md-4 col-sm-12 col-xl-4">
+                                <div class="card overflow-hidden summary-report-card">
+                                    <div class="card-body">
+                                        <div class="d-flex">
+                                            <div class="mt-2">
+                                                <h6 class="">جمع مبلغ کل محصولات موجود</h6>
+                                                <h2 class="mb-0 number-font">@Model.TotalProductAmount.ToString("n0")</h2>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        }
+                    }
+
+                </div>
+            </div>
+        </div>
+        <!-- ROW-1 END -->
+        <!-- ROW-2 -->
+        <div class="row">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xl-12">
+                <div class="card overflow-hidden">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="card-title">نمودار سفارشات ماه @Model.SelectedMonthName</h6>
+                            <div class="dropdown">
+                                <select id="monthSelector" class="form-select" style="width: 150px;">
+                                    @foreach (var monthItem in Model.MonthsList)
+                                    {
+                                        <option value="@monthItem.Value" @(monthItem.Selected ? "selected" : "")>
+                                            @monthItem.Text
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div id="chart-orders" class="chartsh"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- ROW-2 END -->
+        <!-- ROW-3 -->
+        <div class="row">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xl-12">
+                <div class="card overflow-hidden">
+                    <div class="card-body">
+                        <h6 class="card-title">پرفروش‌ترین محصولات</h6>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover table-striped table-vcenter">
+                                <thead class="thead-dark">
+                                    <tr>
+                                        <th class="fw-bold">ردیف</th>
+                                        <th class="fw-bold">بارکد</th>
+                                        <th class="fw-bold">محصول</th>
+                                        <th class="fw-bold">رنگ</th>
+                                        <th class="fw-bold">تعداد انبار</th>
+                                        <th class="fw-bold">قیمت</th>
+                                        <th class="fw-bold">تعداد فروش</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (int i = 0; i < Model.BestSellingProducts.Count; i++)
+                                    {
+                                        var product = Model.BestSellingProducts[i];
+                                        <tr>
+                                            <td>@(i+1)</td>
+                                            <td>@product.Barcode</td>
+                                            <td>
+                                                <img src="@product.ImageUrl" alt="@product.Title" style="width: 50px; height: 50px;" />
+                                                <span>@product.Title</span>
+                                            </td>
+                                            <td>@product.Color</td>
+                                            <td>@product.Quantity</td>
+                                            <td>@product.Amount.ToString("n0")</td>
+                                            <td>@product.SellCount</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- ROW-3 END -->
+        <!-- ROW-4 -->
+        <div class="row d-flex">
+            <!-- برترین مشتریان -->
+            <div class="col-lg-6 col-md-6 col-sm-12 col-xl-6 d-flex">
+                <div class="card overflow-hidden flex-fill">
+                    <div class="card-body">
+                        <h6 class="card-title">برترین مشتریان</h6>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover table-striped table-vcenter">
+                                <thead class="thead-dark">
+                                    <tr>
+                                        <th class="fw-bold">ردیف</th>
+                                        <th class="fw-bold">نام مشتری</th>
+                                        <th class="fw-bold">ارزش کل خریدها</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (int i = 0; i < Model.TopCustomers.Count; i++)
+                                    {
+                                        var customer = Model.TopCustomers[i];
+                                        <tr>
+                                            <td>@(i+1)</td>
+                                            <td>@customer.Name</td>
+                                            <td>@customer.TotalPurchaseAmount.ToString("n0") تومان</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- آخرین مقالات منتشر شده -->
+            <div class="col-lg-6 col-md-6 col-sm-12 col-xl-6 d-flex">
+                <div class="card overflow-hidden flex-fill">
+                    <div class="card-body">
+                        <h6 class="card-title">آخرین مقالات منتشر شده</h6>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover table-striped table-vcenter">
+                                <thead class="thead-dark">
+                                    <tr>
+                                        <th class="fw-bold">عنوان مقاله</th>
+                                        <th class="fw-bold">عملیات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var article in Model.LatestArticles)
+                                    {
+                                        <tr>
+                                            <td>@article.Title</td>
+                                            <td>
+                                                <a href="/blog/detail/@article.UrlParam" class="btn btn-sm btn-primary">
+                                                    <i class="fa fa-eye"></i>
+                                                </a>
+                                                <a href="/Admin/blogs/Edit/@article.Id" class="btn btn-sm btn-warning">
+                                                    <i class="fa fa-pencil"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- ROW-4 END -->
+        <!-- ROW-5 START -->
+        <div class="row" id="Row5">
+            <div class="col-xl-4 col-md-12">
+                <div class="card">
+                    <div class="card-header border-bottom">
+                        <h4 class="card-title mb-0">سفارشات به تفکیک نوع سفارش</h4>
+                    </div>
+                    <div class="card-body">
+                        <div id="orderTypeChartC3"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-4 col-md-12">
+                <div class="card">
+                    <div class="card-header border-bottom">
+                        <h4 class="card-title mb-0">سفارشات به تفکیک درگاه پرداخت</h4>
+                    </div>
+                    <div class="card-body">
+                        <div id="orderByGatewayChartC3"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-4 col-md-12">
+                <div class="card">
+                    <div class="card-header border-bottom">
+                        <h4 class="card-title mb-0">هزینه ها به تفکیک نوع هزینه</h4>
+                    </div>
+                    <div class="card-body">
+                        <div id="costByCostTypeChartC3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- ROW-5 END -->
+
+
+
+    </div>
+    <!-- CONTAINER END -->
+</div>
+@section Scripts {
+    <!-- C3CHART JS -->
+    <script src="~/assets/Admin/assets/plugins/charts-c3/d3.v5.min.js"></script>
+    <script src="~/assets/Admin/assets/plugins/charts-c3/c3-chart.js"></script>
+
+    <!-- C3 LINE-CHART JS -->
+    <script src="~/assets/Admin/assets/js/charts.js"></script>
+
+    <script>
+        document.getElementById('monthSelector').addEventListener('change', function() {
+        var selectedMonth = this.value;
+        var currentUrl = window.location.pathname;
+
+        window.location.href = currentUrl + '?month=' + selectedMonth;
+    });
+
+    var dailyOrders = [
+        @foreach (var item in Model.DailyOrders)
+        {
+            <text>
+            {
+                Date: '@item.Date',
+                TotalAmount: @item.TotalAmount
+            },
+            </text>
+        }
+    ];
+
+    var chart = c3.generate({
+        bindto: '#chart-orders',
+        data: {
+            json: dailyOrders,
+            keys: {
+                x: 'Date',
+                value: ['TotalAmount']
+            },
+            type: 'area-spline',
+            colors: {
+                TotalAmount: '#6c5ffc'
+            },
+            names: {
+                TotalAmount: 'مبلغ کل'
+            }
+        },
+        axis: {
+            x: {
+                type: 'category',
+                categories: dailyOrders.map(o => o.Date),
+                label: 'روز',
+                tick: {
+                    format: function (x) {
+                        return dailyOrders[x].Date.split(' ')[0];
+                    }
+                }
+            },
+            y: {
+                label: 'مبلغ سفارشات (تومان)',
+                tick: {
+                    format: d3.format(",")
+                }
+            }
+        },
+        legend: {
+            show: true
+        },
+        padding: {
+            bottom: 0,
+            top: 0
+        },
+        tooltip: {
+            format: {
+                title: function (x) {
+                    return dailyOrders[x].Date;
+                },
+                value: function (value, ratio, id) {
+                    return d3.format(",")(value) + ' تومان';
+                }
+            }
+        }
+    });
+
+
+
+
+
+    </script>
+
+    <script src="~/assets/Admin/assets/js/apexcharts.js"></script>
+
+    <script>
+var chart = c3.generate({
+    bindto: '#orderTypeChartC3',
+    data: {
+        columns: [
+            @foreach (var item in Model.OrderByTypePercentages)
+            {
+                <text>['@item.OrderTypeTitle', @item.Percentage],</text>
+            }
+        ],
+        type: 'pie'
+    },
+    pie: {
+        label: {
+            format: function (value, ratio, id) {
+                return d3.format('.1f')(ratio * 100) + '%';
+            }
+        }
+    },
+    legend: {
+        show: false 
+    }
+});
+
+
+    </script>
+    <script>
+var chart1 = c3.generate({
+    bindto: '#orderByGatewayChartC3',
+    data: {
+        columns: [
+            @foreach (var item in Model.OrderByPaymentGatewayPercentages)
+            {
+                <text>['@item.GatewayTitle', @item.Percentage],</text>
+            }
+        ],
+        type: 'pie'
+    },
+    pie: {
+        label: {
+            format: function (value, ratio, id) {
+                return d3.format('.1f')(ratio * 100) + '%';
+            }
+        }
+    },
+    legend: {
+        show: false 
+    }
+});
+
+
+    </script>
+    <script>
+var chart2 = c3.generate({
+    bindto: '#costByCostTypeChartC3',
+    data: {
+        columns: [
+            @foreach (var item in Model.CostTypePercentages)
+            {
+                <text>['@item.CostTypeTitle', @item.Percentage],</text>
+            }
+        ],
+        type: 'pie'
+    },
+    pie: {
+        label: {
+            format: function (value, ratio, id) {
+                return d3.format('.1f')(ratio * 100) + '%';
+            }
+        }
+    },
+    legend: {
+        show: false 
+    }
+});
+
+
+    </script>
+}

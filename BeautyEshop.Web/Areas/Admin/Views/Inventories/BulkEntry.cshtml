@@ -1,0 +1,170 @@
+﻿@model BeautyEshop.Web.Areas.Admin.Controllers.InventoriesController.BulkInventoryEntryViewModel
+
+@using System.Collections.Generic
+@using System.Web.Mvc
+
+@{
+    ViewBag.Title = "ورود کالا";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <style>
+        .entry-row { background: #fafafa; }
+        .entry-row td { vertical-align: middle; }
+        .product-select { min-width: 360px; }
+        .sync-option { border: 1px solid #d9e2ef; border-radius: 8px; padding: 14px; background: #f7faff; }
+        .select2-container { width: 100% !important; }
+    </style>
+}
+
+<div class="page-header">
+    <h1 class="page-title">ورود کالا</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                @if (TempData["BulkEntrySuccess"] != null)
+                {
+                    <div class="alert alert-success">@TempData["BulkEntrySuccess"]</div>
+                }
+
+                @using (Html.BeginForm("BulkEntry", "Inventories", FormMethod.Post, new { id = "bulk-entry-form" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">فاکتور</label>
+                            @Html.DropDownListFor(m => m.InventoryEntryId, (SelectList)ViewBag.InventoryEntryId,
+                                "فاکتور را انتخاب کنید...", new { @class = "form-control select2" })
+                            @Html.ValidationMessageFor(m => m.InventoryEntryId, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <div class="sync-option w-100">
+                                <label class="mb-0">
+                                    @Html.CheckBoxFor(m => m.UpdateProductStockAndPurchasePrice, new { @class = "form-check-input me-2" })
+                                    موجودی و قیمت خرید محصول سایت هم به‌روزرسانی شود
+                                </label>
+                                <div class="text-muted mt-1">
+                                    در صورت فعال بودن، موجودی Child افزایش می‌یابد، قیمت خرید آن اصلاح می‌شود و موجودی Parent دوباره محاسبه می‌شود.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="entry-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:55%">محصول</th>
+                                    <th style="width:15%">تعداد</th>
+                                    <th style="width:20%">قیمت خرید هر واحد</th>
+                                    <th style="width:10%">عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="entry-rows">
+                            @if (Model.Items != null)
+                            {
+                                for (var i = 0; i < Model.Items.Count; i++)
+                                {
+                                    <tr class="entry-row">
+                                        <td>
+                                            @Html.DropDownList(
+                                                "Items[" + i + "].ProductId",
+                                                new SelectList((IEnumerable<SelectListItem>)ViewBag.ChildProducts, "Value", "Text", Model.Items[i].ProductId),
+                                                "محصول را انتخاب کنید...",
+                                                new { @class = "form-control product-select" })
+                                        </td>
+                                        <td><input name="Items[@i].Quantity" type="number" min="1" step="1" class="form-control item-quantity" value="@(Model.Items[i].Quantity > 0 ? Model.Items[i].Quantity.ToString() : "")" /></td>
+                                        <td><input name="Items[@i].PurchasePrice" type="number" min="0" step="1" class="form-control item-price" value="@(Model.Items[i].PurchasePrice > 0 ? Model.Items[i].PurchasePrice.ToString("0") : "")" /></td>
+                                        <td><button type="button" class="btn btn-danger remove-row">حذف</button></td>
+                                    </tr>
+                                }
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <button type="button" id="add-row" class="btn btn-info">افزودن ردیف</button>
+                    <button type="submit" class="btn btn-success">ثبت ورود کالا</button>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-none" aria-hidden="true">
+    @Html.DropDownList(
+        "product-options-template",
+        new SelectList((IEnumerable<SelectListItem>)ViewBag.ChildProducts, "Value", "Text"),
+        "محصول را انتخاب کنید...",
+        new { id = "product-options-template" })
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var rowsContainer = $('#entry-rows');
+
+            function initializeProductSelect(element) {
+                $(element).select2({
+                    dir: 'rtl',
+                    placeholder: 'نام، رنگ یا بارکد محصول را جست‌وجو کنید...',
+                    language: { noResults: function () { return 'محصولی پیدا نشد'; } }
+                });
+            }
+
+            function reindexRows() {
+                rowsContainer.find('.entry-row').each(function (index) {
+                    $(this).find('.product-select').attr('name', 'Items[' + index + '].ProductId');
+                    $(this).find('.item-quantity').attr('name', 'Items[' + index + '].Quantity');
+                    $(this).find('.item-price').attr('name', 'Items[' + index + '].PurchasePrice');
+                });
+            }
+
+            function addRow() {
+                var row = $('<tr class="entry-row">' +
+                    '<td><select class="form-control product-select">' + $('#product-options-template').html() + '</select></td>' +
+                    '<td><input type="number" min="1" step="1" class="form-control item-quantity" /></td>' +
+                    '<td><input type="number" min="0" step="1" class="form-control item-price" /></td>' +
+                    '<td><button type="button" class="btn btn-danger remove-row">حذف</button></td>' +
+                    '</tr>');
+                rowsContainer.append(row);
+                reindexRows();
+                initializeProductSelect(row.find('.product-select'));
+            }
+
+            rowsContainer.find('.product-select').each(function () { initializeProductSelect(this); });
+            if (!rowsContainer.find('.entry-row').length) addRow();
+
+            $('#add-row').on('click', addRow);
+            rowsContainer.on('click', '.remove-row', function () {
+                $(this).closest('tr').remove();
+                if (!rowsContainer.find('.entry-row').length) addRow();
+                reindexRows();
+            });
+
+            $('#bulk-entry-form').on('submit', function (event) {
+                reindexRows();
+                var valid = true;
+                var selectedProducts = {};
+                rowsContainer.find('.entry-row').each(function () {
+                    var productId = $(this).find('.product-select').val();
+                    var quantity = Number($(this).find('.item-quantity').val());
+                    var price = Number($(this).find('.item-price').val());
+                    if (!productId || quantity <= 0 || !Number.isInteger(quantity) || price < 0) valid = false;
+                    if (productId && selectedProducts[productId]) valid = false;
+                    selectedProducts[productId] = true;
+                });
+                if (!valid) {
+                    event.preventDefault();
+                    ErrorToast('تمام ردیف‌ها را کامل کنید؛ محصول تکراری و تعداد نامعتبر مجاز نیست.');
+                }
+            });
+        });
+    </script>
+}

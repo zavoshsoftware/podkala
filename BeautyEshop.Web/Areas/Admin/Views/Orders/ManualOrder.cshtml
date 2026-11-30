@@ -1,0 +1,294 @@
+﻿@model BeautyEshop.Web.ViewModels.Order.ManualOrderViewModel
+@using Core.Enums
+@{
+    ViewBag.Title = "ثبت سفارش دستی";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+@section styles{
+    <link href="~/assets/Admin/assets/css/select2.css" rel="stylesheet" />
+    <style>
+        .alert-success {
+            color: black;
+        }
+
+        .side-app {
+            background-color: white;
+            margin: 2rem;
+            border-radius: 10px;
+        }
+    </style>
+}
+<h2 style="padding: 1rem;">ثبت سفارش دستی</h2>
+@if (ViewBag.SuccessSave != null)
+{
+    if (ViewBag.SuccessSave == true)
+    {
+        <div class="alert alert-success">سفارش شما با موفقیت ثبت شد</div>
+    }
+    else
+    {
+        <div class="alert alert-danger text-dark">@ViewBag.ErrorMessage</div>
+    }
+}
+<div style="display:none" id="error-alert" class="alert alert-danger"></div>
+<ul class="nav nav-tabs mb-3" id="orderTypeTabs">
+    <li class="nav-item">
+        <a class="nav-link active" id="normal-tab" href="#">سفارش عادی</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" id="tapsi-tab" href="#">سفارش سایر فروشگاه ها</a>
+    </li>
+</ul>
+
+@using (Html.BeginForm("ManualOrder", "Orders", FormMethod.Post, new { @id = "manual-order-form" }))
+{
+    @Html.AntiForgeryToken()
+<div class="form-horizontal">
+    @Html.ValidationSummary(true)
+
+    @Html.HiddenFor(model => model.IsTapsi, new { id = "IsTapsi" })
+    <div class="form-group">
+        @Html.LabelFor(model => model.FirstName, new { @class = "control-label col-md-2" })
+        <div class="col-md-10">
+            <input type="text" class="form-control w-50" name="FirstName" />
+            @Html.ValidationMessageFor(model => model.FirstName)
+        </div>
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(model => model.LastName, new { @class = "control-label col-md-2" })
+        <div class="col-md-10">
+            <input type="text" class="form-control w-50" name="LastName" />
+            @Html.ValidationMessageFor(model => model.LastName)
+        </div>
+    </div>
+    <div id="normal-fields">
+        
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.PhoneNumber, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                <input type="text" class="form-control w-50" name="PhoneNumber" />
+                @Html.ValidationMessageFor(model => model.PhoneNumber)
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.DiscountCodes, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.DropDownListFor(model => model.DiscountCodeId, Model.DiscountCodes, "انتخاب کد تخفیف", new { @class = "form-control select2" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.Cities, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                @Html.DropDownListFor(model => model.CityId, Model.Cities, "انتخاب شهر", new { @class = "form-control select2" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.ShipmentAmount, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                <input type="number" class="form-control w-50" value="0" name="ShipmentAmount" min="0" />
+                @Html.ValidationMessageFor(model => model.ShipmentAmount)
+            </div>
+        </div>
+
+
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(model => model.OrderType, new { @class = "control-label col-md-2" })
+        <div class="col-md-10">
+            <select name="OrderType" id="orderType" class="form-select" style="background-color:white;color:black">
+                @foreach (var orderType in Model.OrderTypes)
+                {
+                    <option value="@((int)orderType)" @((int)orderType == 1 ? "selected" : "")>
+                        @(EnumExtensions.GetDisplayName(orderType))
+                    </option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(model => model.Products, new { @class = "control-label col-md-2" })
+        <div class="col-md-10">
+            @Html.DropDownListFor(model => model.ProductId, Model.Products, "انتخاب محصول", new { @class = "form-control select2" })
+        </div>
+    </div>
+
+    <div id="user-address-div">
+        <div class="form-group">
+            @Html.LabelFor(model => model.Address, new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.TextAreaFor(model => model.Address, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.Address)
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.PostalCode, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                <input type="text" class="form-control w-50" name="PostalCode" />
+                @Html.ValidationMessageFor(model => model.PostalCode)
+            </div>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <h4>محصولات انتخاب شده</h4>
+        <table class="table table-bordered" id="selected-products-table">
+            <thead>
+                <tr>
+                    <th>محصول</th>
+                    <th>قیمت</th>
+                    <th>تعداد</th>
+                    <th>حذف</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div id="hiddenInputsContainer" style="display:none"></div>
+
+    <div class="form-group" id="buttons">
+        <div class="col-md-offset-2 col-md-10">
+            <input type="button" onclick="SubmitManualOrder()" value="ایجاد" class="btn btn-primary" />
+            @Html.ActionLink("بازگشت به فهرست", "Index")
+        </div>
+    </div>
+</div>
+}
+
+@section scripts{
+    <script src="~/assets/Admin/assets/js/select2.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#ProductId').select2({
+                dir: "rtl"
+            });
+            $('#CityId').select2({
+                dir: "rtl"
+            });
+            $('#DiscountCodeId').select2({
+                dir: "rtl"
+            });
+        });
+
+        var selectedProducts = [];
+        $("#ProductId").change(function () {
+            var selectedProductId = $(this).val();
+            var selectedProductText = $("#ProductId option:selected").text();
+            if (selectedProductId === '') {
+                return;
+            }
+            var existingProduct = selectedProducts.find(p => p.ProductId == selectedProductId);
+            if (existingProduct) {
+                existingProduct.Quantity += 1;
+                updateProductRow(existingProduct);
+                updateHiddenInputs();
+            } else {
+                var newProduct = {
+                    ProductId: selectedProductId,
+                    Name: selectedProductText,
+                    Quantity: 1,
+                    Price: 0
+                };
+                selectedProducts.push(newProduct);
+                addProductRow(newProduct);
+                updateHiddenInputs();
+                $.ajax({
+                    url: '/Admin/Orders/GetProductPrice',
+                    type: 'GET',
+                    data: { productId: selectedProductId },
+                    success: function (data) {
+                        newProduct.Price = parseFloat(data);
+                        $("#price-input-" + newProduct.ProductId).val(newProduct.Price.toFixed(4));
+                        updateHiddenInputs();
+                    },
+                    error: function () {
+                        alert("خطا در دریافت قیمت از سرور.");
+                    }
+                });
+            }
+        });
+        function addProductRow(product) {
+            var table = $("#selected-products-table tbody");
+            var row = `
+                    <tr id="product-row-${product.ProductId}">
+                        <td>${product.Name}</td>
+                        <td>
+                            <input type="text" id="price-input-${product.ProductId}" class="price-input form-control" data-productid="${product.ProductId}" value="${product.Price}" />
+                        </td>
+                        <td id="product-quantity-${product.ProductId}">${product.Quantity}</td>
+                        <td>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="removeProduct('${product.ProductId}')">حذف</button>
+                        </td>
+                    </tr>
+                `;
+            table.append(row);
+        }
+        function updateProductRow(product) {
+            $("#product-quantity-" + product.ProductId).text(product.Quantity);
+        }
+        $(document).on('change', '.price-input', function () {
+            var productId = $(this).data('productid');
+            var newPrice = parseFloat($(this).val());
+            var product = selectedProducts.find(p => p.ProductId == productId);
+            if (product) {
+                product.Price = newPrice;
+                updateHiddenInputs();
+            }
+        });
+        function removeProduct(productId) {
+            selectedProducts = selectedProducts.filter(p => p.ProductId != productId);
+            $("#product-row-" + productId).remove();
+            updateHiddenInputs();
+        }
+        function updateHiddenInputs() {
+            var container = $("#hiddenInputsContainer");
+            container.empty();
+            for (var i = 0; i < selectedProducts.length; i++) {
+                var prod = selectedProducts[i];
+                container.append(`<input type="hidden" name="SelectedProducts[${i}].ProductId" value="${prod.ProductId}" />`);
+                container.append(`<input type="hidden" name="SelectedProducts[${i}].Quantity" value="${prod.Quantity}" />`);
+                container.append(`<input type="hidden" name="SelectedProducts[${i}].Price" value="${prod.Price}" />`);
+            }
+        }
+        function SubmitManualOrder() {
+            if (selectedProducts.length < 1) {
+                alert("لطفا محصول یا محصولات مورد نظر خود را انتخاب کنید");
+                return;
+            }
+            $("#manual-order-form").submit();
+        }
+        document.addEventListener("DOMContentLoaded", function () {
+            const normalTab = document.getElementById("normal-tab");
+            const tapsiTab = document.getElementById("tapsi-tab");
+            const normalFields = document.getElementById("normal-fields");
+            const isTapsiInput = document.getElementById("IsTapsi");
+
+            normalTab.addEventListener("click", function (e) {
+                e.preventDefault();
+                normalTab.classList.add("active");
+                tapsiTab.classList.remove("active");
+                normalFields.style.display = "block";
+                isTapsiInput.value = "false";
+            });
+
+            tapsiTab.addEventListener("click", function (e) {
+                e.preventDefault();
+                tapsiTab.classList.add("active");
+                normalTab.classList.remove("active");
+                normalFields.style.display = "none";
+                isTapsiInput.value = "true";
+            });
+            normalFields.style.display = "block";
+            isTapsiInput.value = "false";
+        });
+    </script>
+}
+

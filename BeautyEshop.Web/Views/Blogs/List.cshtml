@@ -1,0 +1,191 @@
+﻿@model BeautyEshop.Web.ViewModels.Blog.BlogListViewModel
+@{
+    ViewBag.Title = "مجله ژین بیوتی";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Canonical = "https://zheenbeauty.com/blog";
+}
+@section styles{
+    <style>
+        .blog-list-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 10px;
+        }
+
+        .beauty-card {
+            margin-bottom: 1.5rem;
+        }
+
+        .beauty-card-content h6 {
+            margin-bottom: 5px;
+        }
+
+        .beauty-card-content p {
+            margin-bottom: 5px;
+        }
+
+        @@media (max-width: 991px) {
+            .blog-list-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @@media (max-width: 577px) {
+            .blog-list-container {
+                grid-template-columns: 1fr;
+            }
+
+            .beauty-card {
+                max-width: 288px;
+            }
+        }
+        /* Pagination container */
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #81998C;
+            /* Border color */
+            border-radius: 10px;
+            padding: 5px;
+            gap: 8px;
+            /* Space between elements */
+        }
+
+            /* Common styles for pagination buttons */
+            .pagination-container button,
+            .pagination-container .dots {
+                background: none;
+                border: none;
+                color: #4A4A4A;
+                /* Text color */
+                font-size: 16px;
+                cursor: pointer;
+            }
+
+        /* Page number buttons */
+        .page-number {
+            padding: 5px 10px;
+            border-radius: 8px;
+            transition: background 0.2s ease;
+        }
+
+            /* Active page button */
+            .page-number.active {
+                background-color: #81998C;
+                /* Active background color */
+                color: white;
+            }
+
+        /* Dots between numbers */
+        .dots {
+            color: #4A4A4A;
+            font-size: 18px;
+        }
+
+        /* Navigation buttons (< and >) */
+        .page-nav {
+            font-size: 18px;
+            color: #4A4A4A;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+            /* Hover effect for navigation buttons */
+            .page-nav:hover {
+                color: #81998C;
+            }
+
+
+        /* ---------------------------------------------------- */
+    </style>
+}
+
+<!-- Back to top button -->
+<a id="backToTopButton"></a>
+
+<nav aria-label="breadcrumb">
+    <div class="container mt-3 mb-3 page-breadcrumb">
+        <a href="/">ژین</a>
+        <span><i class="expand-icon"></i></span>
+        <span aria-current="page">@(Model.BlogGroup!=null?$"{Model.BlogGroup.Title}" : "مقالات")</span>
+    </div>
+</nav>
+
+<section class="container blog-list-container py-3">
+    @foreach (var blog in Model.Blogs)
+    {
+        <div class="beauty-card">
+            <div class="d-flex">
+                <div class="image-container">
+                    <a href="/blog/detail/@blog.UrlParam">
+                        <img src="@blog.ImageUrl" alt="@blog.Title">
+                    </a>
+                </div>
+                <div class="blog-flag">
+                    <img src="~/assets/Site/images/flag-band.png" alt="Zheen-Flag!">
+                </div>
+            </div>
+            <div class="beauty-card-content text-start">
+                <div class="mb-1 blog-calender"><i class="custom-icon-base calender-icon"></i> <span>@blog.CreationDateStr</span> <span>@blog.CreationDate.Hour:@blog.CreationDate.Minute</span></div>
+                <a href="/blog/detail/@blog.UrlParam">
+                    <h6>@blog.Title</h6>
+                </a>
+                <p class="beauty-paragraph">
+                    @blog.Summary
+                </p>
+            </div>
+            <a href="/blog/detail/@blog.UrlParam" class="read-more">ادامه مطلب</a>
+        </div>
+    }
+
+</section>
+
+@if (Model.PageItems != null && Model.PageItems.Count > 0)
+{
+    <div class="d-flex w-100 justify-content-center py-5">
+        <div class="pagination-container" style="direction: ltr;">
+            <!-- دکمه قبل -->
+            @if (ViewBag.PageId > 1)
+            {
+                <button class="page-nav" onclick="navigateToPage(@(ViewBag.PageId - 1))"><i class="expand-icon"></i></button>
+            }
+
+            <!-- صفحات -->
+            @foreach (var pageItem in Model.PageItems)
+            {
+                if (pageItem.PageId == -1)
+                {
+                    <span class="dots">...</span>
+                }
+                else if (pageItem.IsCurrentPage)
+                {
+                    <button class="page-number active">@pageItem.PageId</button>
+                }
+                else
+                {
+                    <button class="page-number" onclick="navigateToPage(@pageItem.PageId)">@pageItem.PageId</button>
+                }
+            }
+
+            <!-- دکمه بعد -->
+
+            @if (ViewBag.PageId < @Model.PageItems.Max(p => p.PageId))
+            {
+                <button class="page-nav" onclick="navigateToPage(@(ViewBag.PageId + 1))"><i class="expand-icon" style="transform: rotate(180deg)"></i></button>
+            }
+
+        </div>
+    </div>
+}
+
+@section scripts{
+    <script>
+        function navigateToPage(pageId) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('pageid', pageId);
+            window.location.href = url.toString();
+        }
+    </script>
+}

@@ -1,0 +1,261 @@
+﻿@model BeautyEshop.Web.ViewModels.Home.HomeViewModel
+@{
+    ViewBag.Title = "سوالات متداول";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Canonical = "https://zheenbeauty.com/faq";
+}
+@section styles{
+    <style>
+        .category-buttons {
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 20px;
+            gap: 10px;
+            overflow-x: auto;
+        }
+            .category-buttons::-webkit-scrollbar {
+                width: 0;
+                height: 0;
+            }
+            .category-buttons::-webkit-scrollbar-track {
+                background: transparent;
+            }
+
+        .category-title {
+            background-color: #fafafa;
+            border: 1px solid #c9c9c9;
+            padding: 8px 16px;
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            transition: background-color 0.3s;
+            border-radius: 8px;
+            color: #737373;
+            min-width: fit-content;
+        }
+
+
+            .category-title.active {
+                border: 1px solid #81998C;
+            }
+
+        .category-questions {
+            display: none;
+        }
+
+            .category-questions.active {
+                display: block;
+            }
+
+        .accordion-button:not(.collapsed) .expand-icon {
+            transform: rotate(90deg);
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .expand-icon {
+            transition: transform 0.2s ease-in-out;
+            transform: rotate(-90deg);
+            position: absolute;
+            left: 0;
+        }
+
+        .accordion-collapse {
+            height: 0;
+            overflow: hidden;
+            transition: height 0.3s ease; /* Adjust the duration and easing as needed */
+        }
+
+            .accordion-collapse.show {
+                height: auto; /* Allow the height to adjust automatically when open */
+            }
+
+        .accordion-item {
+            padding: 15px;
+            border-bottom: 1px solid #c9c9c9;
+        }
+
+        .accordion-body{
+            padding-top: 15px;
+        }
+        .container h1 {
+            font-size: 22px;
+        }
+        .faq-content h2 {
+            font-size: 20px;
+        }
+
+        @@media (max-width: 577px) {
+            .category-title {
+                font-size: 12px;
+            }
+            .accordion-button{
+                font-size: 15px;
+            }
+            .accordion-body {
+                font-size: 14px;
+            }
+            .container h1 {
+                font-size: 20px;
+            }
+            .faq-content h2{
+                font-size: 18px;
+            }
+        }
+    </style>
+}
+<div class="container py-5">
+    <h1 class="mb-3">پرسش‌های متداول</h1>
+    <div class="category-buttons pe-2">
+        <button class="category-title active" data-category="همه-سوالات">همه‌ سوالات</button>
+        <button class="category-title" data-category="ثبت-سفارش">ثبت سفارش</button>
+        <button class="category-title" data-category="ثبت-سفارش">ثبت سفارش</button>
+        <button class="category-title" data-category="ثبت-سفارش">ثبت سفارش</button>
+        <button class="category-title" data-category="ثبت-سفارش">ثبت سفارش</button>
+    </div>
+
+    <div class="faq-content">
+        <h2 class="mt-4">همه سوالات</h2>
+        <div class="category-questions active"  id="همه-سوالات">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button">
+                        آیا ژین اصالت کالاها را تضمین می‌کند؟
+                        <i class="custom-icon-base expand-icon"></i>
+                    </button>
+                </h2>
+                <div class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        بله، ژین اصالت تمام کالاهای ارائه شده در سایت را تضمین می‌کند. ما فقط با فروشندگان معتبر همکاری می‌کنیم و تمام محصولات قبل از ارسال بررسی می‌شوند.
+                    </div>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button">
+                        آیا ژین اصالت کالاها را تضمین می‌کند؟
+                        <i class="custom-icon-base expand-icon"></i>
+                    </button>
+                </h2>
+                <div class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        بله، ژین اصالت تمام کالاهای ارائه شده در سایت را تضمین می‌کند. ما فقط با فروشندگان معتبر همکاری می‌کنیم و تمام محصولات قبل از ارسال بررسی می‌شوند.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category-questions" id="ثبت-سفارش">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button">
+                        آیا ژین اصالت کالاها را تضمین می‌کند؟
+                        <i class="custom-icon-base expand-icon"></i>
+                    </button>
+                </h2>
+                <div class="accordion-collapse collapse">
+                    <div class="accordion-body">
+                        بله، ژین اصالت تمام کالاهای ارائه شده در سایت را تضمین می‌کند. ما فقط با فروشندگان معتبر همکاری می‌کنیم و تمام محصولات قبل از ارسال بررسی می‌شوند.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+@section scripts{
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const categoryButtons = document.querySelectorAll('.category-title');
+            const categoryQuestions = document.querySelectorAll('.category-questions');
+
+            // Handle category switching
+            categoryButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const category = button.getAttribute('data-category');
+
+                    // Remove active class from all buttons and question sections
+                    categoryButtons.forEach(btn => btn.classList.remove('active'));
+                    categoryQuestions.forEach(questions => questions.classList.remove('active'));
+
+                    // Add active class to clicked button and corresponding questions
+                    button.classList.add('active');
+                    document.getElementById(category)?.classList.add('active');
+                });
+            });
+
+            // Handle accordion toggling within active category
+            document.addEventListener('click', (event) => {
+                const button = event.target.closest('.accordion-button');
+                if (!button) return;
+
+                // Ensure the clicked button belongs to an active category-questions section
+                const accordionItem = button.closest('.accordion-item');
+                const categoryQuestionsActive = button.closest('.category-questions.active');
+                if (!categoryQuestionsActive) return;
+
+                const collapse = accordionItem.querySelector('.accordion-collapse');
+
+                if (collapse.classList.contains('show')) {
+                    // Collapse the content smoothly
+                    collapse.style.height = `${collapse.scrollHeight}px`; // Set height explicitly to enable transition
+                    requestAnimationFrame(() => {
+                        collapse.style.height = '0'; // Collapse to height 0
+                    });
+
+                    collapse.addEventListener(
+                        'transitionend',
+                        () => {
+                            collapse.classList.remove('show'); // Remove 'show' class after transition
+                            collapse.style.height = ''; // Reset inline styles
+                        },
+                        { once: true }
+                    );
+                    button.classList.add('collapsed');
+                } else {
+                    // Close other open accordions within the same active category
+                    categoryQuestionsActive
+                        .querySelectorAll('.accordion-collapse.show')
+                        .forEach((openCollapse) => {
+                            openCollapse.style.height = `${openCollapse.scrollHeight}px`;
+                            requestAnimationFrame(() => {
+                                openCollapse.style.height = '0';
+                            });
+                            openCollapse.addEventListener(
+                                'transitionend',
+                                () => {
+                                    openCollapse.classList.remove('show');
+                                    openCollapse.style.height = '';
+                                },
+                                { once: true }
+                            );
+                            openCollapse
+                                .closest('.accordion-item')
+                                .querySelector('.accordion-button')
+                                .classList.add('collapsed');
+                        });
+
+                    // Open the clicked accordion smoothly
+                    collapse.classList.add('show');
+                    collapse.style.height = '0'; // Set initial height to 0 for transition
+                    requestAnimationFrame(() => {
+                        collapse.style.height = `${collapse.scrollHeight}px`; // Expand to full height
+                    });
+
+                    collapse.addEventListener(
+                        'transitionend',
+                        () => {
+                            collapse.style.height = ''; // Reset inline styles after transition
+                        },
+                        { once: true }
+                    );
+                    button.classList.remove('collapsed');
+                }
+            });
+        });
+
+
+    </script>
+}

@@ -1,0 +1,45 @@
+﻿@model BeautyEshop.Web.Controllers.BrandListViewModel
+@{
+	ViewBag.Title = "برندهای فروشگاه اینترنتی ژین بیوتی";
+	Layout = "~/Views/Shared/_Layout.cshtml";
+	ViewBag.Canonical = "https://zheenbeauty.com/brand";
+}
+@section styles{
+	<link href="@AssetVersion.Url("~/assets/Site/css/brand-list.css")" rel="stylesheet" />
+}
+
+<div class="container py-5">
+
+	<div class="brandlist-search-section mb-4">
+		<button class="brandlist-search-btn">جستجــو</button>
+		<input class="brandlist-search-input" type="text" placeholder="برند خود را جستجـو کنید.">
+	</div>
+	@foreach (var brandGroup in Model.BrandGroups)
+	{
+		<div class="brandlist-section">
+			<h3 class="brandlist-title-section">@brandGroup.Title</h3>
+			<div class="brandlist-item-section">
+				@foreach (var brand in brandGroup.Brands.Where(c => c.IsActive && c.IsDeleted == false && c.UrlParam != "other"))
+				{
+
+					<div class="brandlist-item">
+						<div class="brandlist-brandlogo">
+							<a href="/brand/@brand.UrlParam">
+								<img src="@brand.ImageUrl" alt="@brand.Title"
+										 class="brandlist-brand-logo img-fluid" />
+							</a>
+						</div>
+						<h6 class="brandlist-item-title"><a href="#"><span>@brand.TitleEn</span> | <span>@brand.Title</span></a></h6>
+					</div>
+				}
+
+			</div>
+		</div>
+
+	}
+
+</div>
+
+@section scripts{
+	<script src="@AssetVersion.Url("~/assets/Site/js/brandList.js")"></script>
+}

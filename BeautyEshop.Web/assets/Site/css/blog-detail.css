@@ -1,0 +1,454 @@
+﻿/*p {
+    margin-bottom: 0 !important;
+}*/
+
+/* Sidebar */
+.blog-sidebar {
+    padding: 0;
+}
+
+.sidebar-items {
+    border: 1px solid #81998C;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+
+.sidebar-item {
+    padding: .5rem .5rem .5rem 0;
+    border-bottom: 1px solid #81998C;
+}
+
+label.sidebar-section-title{
+    display:block;
+}
+.sidebar-item:last-child {
+    border: none;
+}
+
+.sidebar-item-flag {
+    width: 200px;
+    height: auto;
+    object-fit: cover;
+}
+
+.sidebar-section-title {
+    padding: .75rem;
+    border: 1px solid #81998C;
+    border-bottom: none;
+    background-color: #81998C63;
+    border-top-right-radius: 10px;
+    border-top-left-radius: 10px;
+    font-weight: 500;
+    color: #000;
+    margin-bottom: 0;
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+/* Sidebar Items */
+.sidebar-item {
+    align-items: center;
+}
+
+.sidebar-image-wrapper img {
+    max-width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 0.5rem;
+}
+
+.sidebar-item-content {
+    padding-left: 1rem;
+}
+
+.sidebar-item-title {
+    color: #81998C;
+    margin-bottom: 0;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: 14px;
+    line-height: 1.555555;
+    min-height: calc(3* .9em);
+}
+
+.sidebar-item-excerpt {
+    text-align: justify;
+    font-size: 12px;
+    color: #000;
+    line-height: 1.5;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    min-height: calc(5* .9em);
+    margin-bottom: 0;
+}
+
+/* Main Content */
+.blog-detail-main {
+    padding: 0 1rem 0 0;
+}
+
+    .blog-detail-main p:has(img) {
+        text-align: center;
+    }
+
+    .blog-detail-main p img {
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        border-radius: 10px;
+    }
+
+.blog-main-image-wrapper img {
+    height: auto;
+    object-fit: cover;
+    width: 100%;
+}
+
+.blog-title {
+    font-weight: 600;
+}
+
+.blog-article {
+    line-height: 1.8;
+    color: #495057;
+    text-align: justify;
+}
+
+    .blog-article p {
+        margin: 12px 0;
+        font-size: 1rem
+}
+
+.blog-detail-main h1, h2, h3, h4, h5, h6 {
+    color: #81998C;
+}
+
+.blog-detail-main h1 {
+    font-size: 1.375rem;
+}
+
+.blog-detail-main h2 {
+    margin-top: 6px;
+    font-size: 1.6rem;
+    font-weight: 500;
+}
+
+.blog-detail-main h3 {
+    margin-top: 8px;
+    font-size: 1.4rem;
+    font-weight: 500;
+}
+
+.blog-detail-main h4 {
+    font-size: 1.063rem;
+}
+
+.blog-detail-main h5 {
+    font-size: 1rem;
+}
+
+.blog-detail-main h6 {
+    font-size: 0.875rem;
+}
+
+.sidebar-product-item {
+    font-size: 13px;
+    color: #000;
+}
+
+/* .order-discount-badge {
+    position: relative;
+    top: -10px;
+    font-size: 14px;
+    padding: .2rem .4rem;
+    border-top-left-radius: .5rem;
+    border-top-right-radius: .5rem;
+    border-bottom-left-radius: .5rem;
+} */
+
+.price-box {
+    font-size: 14px;
+    width: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+}
+
+.original-price {
+    text-decoration-line: line-through;
+    text-decoration-color: #F35151;
+    margin-left: 0.4rem;
+    margin-bottom: 0;
+}
+
+.user-info-input {
+    margin-top: 5px;
+}
+
+    .user-info-input input {
+        margin-bottom: 30px;
+        border: solid 1px #81998C;
+        border-radius: 3px;
+        height: 50px;
+        padding: 0 15px;
+        width: 100%;
+        font-size: 16px;
+    }
+
+        .user-info-input input:focus-visible {
+            box-shadow: 0 0 8px rgba(129, 153, 140, 0.5);
+            outline: none;
+        }
+
+    .user-info-input label {
+        font-size: 14px;
+        margin-right: 8px;
+        font-weight: 300;
+        position: absolute;
+        margin-top: -10px;
+        background: #fff;
+        padding: 0 5px;
+    }
+
+#blog-comment {
+    border: 1px solid #81998C;
+    border-radius: 3px;
+    padding: 1rem;
+}
+
+    #blog-comment:focus-visible {
+        outline: none;
+    }
+
+
+    #blog-comment:hover {
+        border-color: #6E897B;
+    }
+
+#commentSubmit {
+    padding: .5rem 1rem;
+    color: #fff;
+    background-color: #81998C;
+    border-radius: 10px;
+    border: none;
+}
+
+    #commentSubmit:hover {
+        background-color: #6E897B;
+    }
+
+/* ------ Users Comments Section */
+.blog-section {
+    border: 1px #81998C solid;
+    border-radius: 10px;
+}
+
+.blog-product-section {
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+}
+
+.blog-section > :first-child {
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+.blog-product-card {
+    padding: .7rem 2.5rem;
+    border-bottom: 1px #81998C solid;
+}
+
+    .blog-product-card:last-child {
+        border-bottom: none;
+    }
+
+label.blog-comments-header {
+    display: block;
+}
+
+.blog-product-icon {
+    background: url('../images/Box_alt_fill.png') no-repeat center center;
+    background-size: contain;
+}
+
+.blog-color-box {
+    width: 25px;
+    height: 25px;
+    border-radius: 4px;
+}
+
+.blog-comments-header {
+    color: #000000;
+    background-color: #81998C63;
+    padding: 1rem;
+}
+
+    .blog-comments-header .accordion-expand-icon {
+        transition: transform 0.3s ease;
+    }
+
+    .blog-comments-header[aria-expanded="true"] .accordion-expand-icon {
+        transform: rotate(180deg) !important;
+    }
+
+.blog-user-comment p {
+    font-size: 14px;
+    text-align: justify;
+    line-height: 1.7;
+}
+
+.blog-comment-date {
+    font-size: 14px;
+}
+
+.blog-user-comment {
+    border-bottom: 1px solid #81998C;
+    padding: 1rem 1.25rem;
+}
+
+    .blog-user-comment:last-child {
+        border-bottom: none;
+    }
+
+.blog-comments-header h5 {
+    margin-bottom: 0;
+}
+
+.blog-calender {
+    font-size: 16px;
+}
+
+@media (max-width: 1400px) {
+    .sidebar-image-wrapper img {
+        max-width: 90px;
+        height: 90px;
+    }
+}
+
+@media (max-width: 992px) {
+    .blog-detail-container {
+        flex-direction: column-reverse;
+    }
+
+    .blog-detail-main {
+        padding: 0;
+    }
+
+    .blog-calender {
+        font-size: 15px;
+    }
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .blog-sidebar {
+        padding-top: 2rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .blog-title {
+        font-size: 18px;
+    }
+
+    .blog-calender {
+        font-size: 14px;
+    }
+
+    .blog-article p {
+        font-size: 14px;
+    }
+
+    .sidebar-item-flag {
+        width: 160px;
+    }
+}
+
+.blog-main-content img {
+    max-width: 100%
+}
+
+.suggestion {
+    width: 100%;
+    padding: 12px 4px;
+    background-color: #6e897b;
+    color: #fff;
+    opacity: 0.8;
+    border-right: 4px solid black;
+}
+.suggestion a{
+    color: #fff;
+    opacity: 1;
+}
+@media(min-width:990px){
+    .product-card{
+        max-width:none;
+    }
+}
+
+.faq-section {
+    margin-top: 40px;
+}
+
+.accordion-container {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.accordion-item {
+    border: 1px solid #81998C;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    background-color: #f9f9f9;
+}
+
+.accordion-button {
+    background-color: #81998C;
+    color: white;
+    cursor: pointer;
+    padding: 16px 20px;
+    width: 100%;
+    text-align: right;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    outline: none;
+    transition: background-color 0.3s ease;
+    position: relative;
+}
+
+    .accordion-button::after {
+        content: '+';
+        font-size: 18px;
+        position: absolute;
+        left: 20px;
+        transition: transform 0.3s ease;
+    }
+
+    .accordion-button.active::after {
+        content: '-';
+        transform: rotate(180deg);
+    }
+
+.accordion-content {
+    display: none;
+    padding: 15px 20px;
+    background-color: #ffffff;
+    color: #333;
+    border-top: 1px solid #81998C;
+}
+
+@media (max-width: 768px) {
+    .accordion-button {
+        font-size: 14px;
+        padding: 14px 16px;
+    }
+
+    .accordion-content {
+        font-size: 14px;
+    }
+}

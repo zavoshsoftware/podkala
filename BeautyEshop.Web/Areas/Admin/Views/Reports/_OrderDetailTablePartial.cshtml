@@ -1,0 +1,88 @@
+﻿@model IEnumerable<BeautyEshop.Web.ViewModels.Order.OrderDetailReportViewModel>
+<html lang="en">
+<head>
+    <!-- META DATA -->
+    <meta charset="UTF-8">
+    <meta name='viewport' content='width=device-width, initial-scale=1.0, user-scalable=0'>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <!-- TITLE -->
+    <!-- BOOTSTRAP CSS -->
+    <link id="style" href="~/assets/Admin/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true" />
+
+    <!-- STYLE CSS -->
+    <link href="~/assets/Admin/assets/css/style.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/assets/Admin/assets/css/dark-style.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/assets/Admin/assets/css/transparent-style.css" rel="stylesheet" asp-append-version="true">
+    <link href="~/assets/Admin/assets/css/skin-modes.css" rel="stylesheet" asp-append-version="true" />
+    <!--- FONT-ICONS CSS -->
+    <link href="~/assets/Admin/assets/css/icons.css" rel="stylesheet" />
+
+
+    <!-- COLOR SKIN CSS -->
+    <link id="theme" rel="stylesheet" type="text/css" media="all" asp-append-version="true" href="~/assets/Admin/assets/colors/color1.css" />
+    <style>
+
+        .table-bordered, .text-wrap table, .table-bordered th, .text-wrap table th, .table-bordered td, .text-wrap table td {
+            border: 1px solid black;
+            margin-bottom: 0 !important;
+        }
+
+            .table-bordered th {
+                background-color: #333 !important;
+                color: white !important;
+            }
+
+
+        @@media print {
+
+            @@page {
+                margin: 0;
+            }
+            *{
+                font-size:.75rem
+            }
+
+            body {
+                margin: 0;
+                padding: 0;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body style="direction:rtl">
+    <table class="table table-bordered table-modern text-nowrap mb-0 ">
+        <thead class="border-top bg-dark text-white">
+            <tr>
+                <th class="bg-transparent border-bottom-0">نام کالا</th>
+                <th class="bg-transparent border-bottom-0">تاریخ فاکتور</th>
+                <th class="bg-transparent border-bottom-0">شماره سفارش</th>
+                <th class="bg-transparent border-bottom-0">نوع سفارش</th>
+                <th class="bg-transparent border-bottom-0">تعداد</th>
+                <th class="bg-transparent border-bottom-0">قیمت</th>
+                <th class="bg-transparent border-bottom-0">مبلغ کل</th>
+                <th class="bg-transparent border-bottom-0">وضعیت</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr class="border-bottom">
+                    <td>@item.Title</td>
+                    <td>@item.CreationDate</td>
+                    <td>@item.OrderId</td>
+                    <td>@item.OrderType</td>
+                    <td>@item.Quantity</td>
+                    <td>@item.Amount.ToString("n0") تومان</td>
+                    <td>@item.RowAmount.ToString("n0") تومان</td>
+                    <td>@item.IsPaid</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</body>
+</html>
+

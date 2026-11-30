@@ -1,0 +1,331 @@
+﻿@model BeautyEshop.Models.Entities.Product.Product
+
+@{
+ 
+    ViewBag.Title = "جزئیات " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString());
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+ 
+
+
+
+
+
+
+
+
+
+<div class="page-header">
+    <h1 class="page-title">@Html.DisplayNameFor(model => model).ToString()</h1>
+    <div>
+        <ol class="breadcrumb"> 
+            
+            <li class="breadcrumb-item" aria-current="page">  
+            
+                  @Html.ActionLink("داشبورد", "Index","Home")
+            </li>
+            <li class="breadcrumb-item" aria-current="page">  
+            
+                  @Html.ActionLink("فهرست " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString()), "Index")
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">جزئیات @Html.DisplayNameFor(model => model)</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+
+              جزئیات   @Html.DisplayNameFor(model => model)
+                                      
+            </div>
+            <div class="card-body">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div>
+
+    <dl class="dl-horizontal">
+        <dt>
+            @Html.DisplayNameFor(model => model.Brand.Title)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Brand.Title)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Color.Title)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Color.Title)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Parent.Title)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Parent.Title)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.ProductGroup.Title)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.ProductGroup.Title)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Order)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Order)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Title)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Title)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.ImageUrl)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.ImageUrl)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.SecondImageUrl)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.SecondImageUrl)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Barcode)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Barcode)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.NetAmount)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.NetAmount)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.VatAmount)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.VatAmount)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Amount)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Amount)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.IsInPromotion)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.IsInPromotion)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.DiscountAmount)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.DiscountAmount)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.DiscountPercent)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.DiscountPercent)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Quantity)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Quantity)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.HasTag)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.HasTag)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.TagTitle)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.TagTitle)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Visit)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Visit)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.IsAvailable)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.IsAvailable)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Body)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Body)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.UsingMethod)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.UsingMethod)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.MadeInBy)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.MadeInBy)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.IsActive)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.IsActive)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.CreationDate)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.CreationDate)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.CreatorUserId)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.CreatorUserId)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.LastModifierUserId)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.LastModifierUserId)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.LastModifiedDate)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.LastModifiedDate)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.IsDeleted)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.IsDeleted)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.DeletionDate)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.DeletionDate)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Description)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Description)
+        </dd>
+
+    </dl>
+</div>
+<p>
+    @Html.ActionLink("ویرایش", "Edit", new { id = Model.Id }) 
+
+
+
+
+
+
+ </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+</p>

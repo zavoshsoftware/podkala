@@ -1,0 +1,137 @@
+﻿@model BeautyEshop.Models.Entities.Content.TextType
+
+@{
+    ViewBag.Title = "حذف " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString());
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+} 
+
+
+
+<div class="page-header">
+    <h1 class="page-title">@Html.DisplayNameFor(model => model).ToString()</h1>
+    <div>
+        <ol class="breadcrumb"> 
+            
+            <li class="breadcrumb-item" aria-current="page">  
+            
+                  @Html.ActionLink("داشبورد", "Index","Home")
+            </li>
+            <li class="breadcrumb-item" aria-current="page">  
+            
+                  @Html.ActionLink("فهرست " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString()), "Index")
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">حذف @Html.DisplayNameFor(model => model)</li>
+        </ol>
+    </div>
+</div>
+
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+
+              حذف @Html.DisplayNameFor(model => model)
+                                      
+            </div>
+            <div class="card-body">
+
+
+             
+<div>    
+    <hr />
+    <div class="form-horizontal">        
+    
+         <div class="form-group">
+            @Html.LabelFor(model => model.Title, new { @class = "control-label col-md-2" })
+      
+      <div class="col-md-10">
+            @Html.DisplayFor(model => model.Title)
+    </div>
+
+      
+      </div>
+
+         <div class="form-group">
+            @Html.LabelFor(model => model.Name, new { @class = "control-label col-md-2" })
+      
+      <div class="col-md-10">
+            @Html.DisplayFor(model => model.Name)
+    </div>
+
+      
+      </div>
+
+         <div class="form-group">
+            @Html.LabelFor(model => model.ImageUrl, new { @class = "control-label col-md-2" })
+      
+      <div class="col-md-10">
+            <img src="@Model.ImageUrl" alt="Image" width = "100" />
+    </div>
+
+      
+      </div>
+
+         <div class="form-group">
+            @Html.LabelFor(model => model.IsActive, new { @class = "control-label col-md-2" })
+      
+      <div class="col-md-10">
+            @Html.DisplayFor(model => model.IsActive)
+    </div>
+
+      
+      </div>
+
+         <div class="form-group">
+            @Html.LabelFor(model => model.CreationDate, new { @class = "control-label col-md-2" })
+      
+      <div class="col-md-10">
+            @Html.DisplayFor(model => model.CreationDate)
+    </div>
+
+      
+      </div>
+
+         <div class="form-group">
+            @Html.LabelFor(model => model.LastModifiedDate, new { @class = "control-label col-md-2" })
+      
+      <div class="col-md-10">
+            @Html.DisplayFor(model => model.LastModifiedDate)
+    </div>
+
+      
+      </div>
+
+         <div class="form-group">
+            @Html.LabelFor(model => model.Description, new { @class = "control-label col-md-2" })
+      
+      <div class="col-md-10">
+            @Html.DisplayFor(model => model.Description)
+    </div>
+
+      
+      </div>
+
+  </div>  
+
+    @using (Html.BeginForm()) {
+        @Html.AntiForgeryToken()
+
+       <div class="form-group" id="buttons">
+            <div class="col-md-offset-2 col-md-10">
+                <input type="submit" value="تایید حذف" class="btn btn-primary" /> 
+            </div>
+        </div>
+    }
+</div>
+
+
+
+ </div>
+        </div>
+    </div>
+</div>
+
+
+
+

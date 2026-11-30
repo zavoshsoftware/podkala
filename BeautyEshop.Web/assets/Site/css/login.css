@@ -1,0 +1,163 @@
+/* Scoped styles for the sign-up page */
+input[type="number"] {
+    -moz-appearance: textfield; /* Firefox */
+    -webkit-appearance: none; /* Safari and Chrome */
+    appearance: none; /* Standard */
+}
+
+    /* Remove spinner buttons in older Safari versions */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+/* Remove spinner buttons in Firefox */
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+
+
+.login-page * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.login-page {
+    height: 85vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.border-container {
+    width: 40%;
+    border: 2px solid #81998C;
+    border-radius: 15px;
+    padding: 7rem 0rem;
+}
+
+.form-container {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.login-page .container {
+    position: relative;
+}
+
+.login-page .background-stone {
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0.5;
+    max-width: 100vw;
+}
+
+.login-page .zheen-logo-sign-up {
+    max-width: 160px;
+    position: relative;
+    top: -68px;
+}
+
+.login-page form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    max-width: 400px;
+}
+
+.login-page h1 {
+    font-size: 1.5em;
+    margin-bottom: 30px;
+    color: #333;
+}
+
+.login-page label {
+    font-size: 0.9em;
+    color: #666;
+    margin-bottom: 15px;
+}
+
+.login-page input[type="tel"] {
+    background: transparent;
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 20px;
+    border: 1px solid #81998C;
+    border-radius: 5px;
+    font-size: 0.9em;
+}
+
+    .login-page input[type="tel"]:focus-visible {
+        outline: none;
+        border: 1px solid #81998C;
+        box-shadow: 0 0 0 2px rgba(165, 184, 160, 0.5);
+    }
+
+.login-page .login-btn {
+    background-color: #81998C;
+    color: white;
+    border: none;
+    padding: 10px;
+    width: 100%;
+    border-radius: 10px;
+    font-size: 1em;
+    cursor: pointer;
+}
+
+.login-page .sign-up-btn:hover {
+    background-color: #759182;
+}
+
+.spinner {
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-left-color: #fff;
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    display: inline-block;
+    vertical-align: middle;
+    animation: spin 1s linear infinite;
+    margin-left: 8px;
+}
+
+.login-error {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 20%;
+    padding: 10px 15px;
+    background-color: #e74c3c;
+    color: #fff; 
+    text-align: center;
+    border-radius: 5px;
+    font-size: 14px;
+    z-index: 9999;
+    display: none; 
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+
+
+@media (max-width: 991px) {
+    .border-container {
+        width: 100%;
+        margin: 0 .7rem;
+    }
+}

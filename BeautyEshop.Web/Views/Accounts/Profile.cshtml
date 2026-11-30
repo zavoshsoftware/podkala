@@ -1,0 +1,77 @@
+﻿@model BeautyEshop.Web.ViewModels.Home.HomeViewModel
+@{
+    ViewBag.Title = "profile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var userAgent = Request.UserAgent.ToLower();
+    if (userAgent.Contains("mobile") || userAgent.Contains("android") || userAgent.Contains("iphone"))
+    {
+        ViewBag.IsMobile = true;
+    }
+    else
+    {
+        ViewBag.IsMobile = false;
+    }
+}
+
+
+@section styles{
+    <link href="@AssetVersion.Url("~/assets/Site/css/profile.css")" rel="stylesheet" />
+}
+
+<section class="profile-page py-4">
+    <div class="container">
+        <div class="row">
+            <!-- Sidebar -->
+            <aside class="col-md-3 col-12 profile-sidebar">
+                <ul class="nav flex-column nav-pills">
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link profile-link @(ViewBag.ActiveTab == "userInfo" ? "active" : "")"
+                           href="/profile?tab=userInfo">
+                            <i class="custom-icon-base profile-user-icon"></i>اطلاعات کاربری
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link profile-link @(ViewBag.ActiveTab == "orders" ? "active" : "")"
+                           href="/profile?tab=orders">
+                            <i class="custom-icon-base profile-order-icon"></i>سفارش‌های من
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link profile-link @(ViewBag.ActiveTab == "favorites" ? "active" : "")"
+                           href="/profile?tab=favorites">
+                            <i class="custom-icon-base profile-favorite-icon"></i>علاقه‌مندی‌ها
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link profile-link @(ViewBag.ActiveTab == "addresses" ? "active" : "")"
+                           href="/profile?tab=addresses">
+                            <i class="custom-icon-base profile-address-icon"></i>آدرس‌های من
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link profile-link @(ViewBag.ActiveTab == "invite-friends" ? "active" : "")"
+                           href="/profile?tab=invite-friends">
+                            <i class="custom-icon-base profile-group-icon"></i>دعوت به دوستان
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="#" data-bs-toggle="modal"
+                           data-bs-target="#logoutModal">
+                            <i class="custom-icon-base profile-signout-icon"></i>خروج
+                        </a>
+                    </li>
+                </ul>
+            </aside>
+
+            <!-- Tabs Content (MAIN SECTION OF THE PAGE) -->
+            <main class="col-md-9 col-12 tab-content profile-tab-section" id="profileTabContent">
+
+            </main>
+        </div>
+    </div>
+</section>
+
+
+@section scripts{
+    <script src="@AssetVersion.Url("~/assets/Site/js/profile.js")"></script>
+}

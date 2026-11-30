@@ -1,0 +1,152 @@
+﻿@model BeautyEshop.Models.Entities.Payment.Payment
+
+@{
+    ViewBag.Title = "ویرایش " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString());
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<div class="page-header">
+    <h1 class="page-title">@Html.DisplayNameFor(model => model).ToString()</h1>
+    <div>
+        <ol class="breadcrumb"> 
+            
+            <li class="breadcrumb-item" aria-current="page">  
+            
+                  @Html.ActionLink("داشبورد", "Index","Home")
+            </li>
+            <li class="breadcrumb-item" aria-current="page">  
+            
+                  @Html.ActionLink("فهرست " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString()), "Index")
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">ویرایش @Html.DisplayNameFor(model => model)</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+
+              ویرایش   @Html.DisplayNameFor(model => model)
+                                      
+            </div>
+            <div class="card-body">
+
+
+
+
+
+
+@using (Html.BeginForm("Edit","Payments",FormMethod.Post, new { enctype = "multipart/form-data" })) 
+{
+    @Html.AntiForgeryToken()
+    
+    <div class="form-horizontal">        
+        <hr />
+        @Html.ValidationSummary(true)
+        @Html.HiddenFor(model => model.Id)
+        @Html.HiddenFor(model => model.CreatorUserId)
+        @Html.HiddenFor(model => model.LastModifierUserId)
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.ReferenceNumber, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+        @Html.EditorFor(model => model.ReferenceNumber, new { htmlAttributes = new { @class = "form-control" } })
+
+                @Html.ValidationMessageFor(model => model.ReferenceNumber)
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.SaleReferenceId, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+        @Html.EditorFor(model => model.SaleReferenceId, new { htmlAttributes = new { @class = "form-control" } })
+
+                @Html.ValidationMessageFor(model => model.SaleReferenceId)
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.PaymentStatus, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+        @Html.EditorFor(model => model.PaymentStatus, new { htmlAttributes = new { @class = "form-control" } })
+
+                @Html.ValidationMessageFor(model => model.PaymentStatus)
+            </div>
+        </div>
+
+        <div class="form-group">
+			<div class="col-md-2">
+            </div>
+            <div class="col-md-10">
+      @Html.EditorFor(model => model.IsSuccess, new { htmlAttributes = new { @class = "form-check-input" } })
+                @Html.ValidationMessageFor(model => model.IsSuccess)
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.Amount, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+        @Html.EditorFor(model => model.Amount, new { htmlAttributes = new { @class = "form-control" } })
+
+                @Html.ValidationMessageFor(model => model.Amount)
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.OrderId, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+
+
+                  @Html.DropDownList("OrderId", null ,"انتخاب کنید...", new { @class = "form-control form-select select2", data_bs_placeholder = "Select" })
+                
+
+
+                @Html.ValidationMessageFor(model => model.OrderId)
+            </div>
+        </div>
+
+        <div class="form-group">
+			<div class="col-md-2">
+            </div>
+            <div class="col-md-10">
+      @Html.EditorFor(model => model.IsActive, new { htmlAttributes = new { @class = "form-check-input" } })
+                @Html.ValidationMessageFor(model => model.IsActive)
+            </div>
+        </div>
+
+	 @Html.HiddenFor(model => model.CreationDate)
+        <div class="form-group">
+            @Html.LabelFor(model => model.Description, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+        @Html.EditorFor(model => model.Description, new { htmlAttributes = new { @class = "form-control" } })
+
+                @Html.ValidationMessageFor(model => model.Description)
+            </div>
+        </div>
+
+        <div class="form-group" id="buttons">
+            <div class="col-md-offset-2 col-md-10">
+                <input type="submit" value="ثبت" class="btn btn-primary" />
+				
+                </div>
+        </div>
+    </div>
+}
+
+
+
+ </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+

@@ -1,0 +1,273 @@
+﻿@model BeautyEshop.Web.ViewModels.Snapp.OrderDetailEditViewModel
+@{
+    ViewBag.Title = "ویرایش فاکتور";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+@section styles{
+    <style>
+        .form-control:disabled, .form-control[readonly] {
+            color: grey;
+        }
+        .alert{
+            color:white;
+        }
+    </style>
+}
+<div class="row">
+
+    <div class="col-md-7">
+
+        <div class="card" style="margin-top:3rem">
+            <div class="card-header">فاکتور</div>
+            <div class="card-body">
+                <table id="factor" class="table table-bordered table-responsive">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th scope="col">نام محصول</th>
+                            <th scope="col">تعداد</th>
+                            @*<th scope="col">توضیحات</th>*@
+                            <th scope="col">قیمت واحد</th>
+                            <th scope="col">قیمت کل</th>
+                            <th scope="col">#</th>
+                            @*<th scope="col">توضیحات</th>*@
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var detail in Model.OrderDetails)
+                        {
+                            <tr>
+                                <td>@detail.Product.Title</td>
+                                <td><input class='form-control' type='text' value='@detail.Quantity' onchange="changeQuantity('@detail.Id')" id='quantity_@detail.Id'></td>
+                                @*<td>@detail.Description</td>*@
+                                <td id="price_@detail.Id">@detail.Amount.ToString("n0")</td>
+                                <td id="amount_@detail.Id">@detail.RowAmount.ToString("n0")</td>
+                                @*<td><i onclick="removeRow('@detail.Product.Id','PrintFactor');" class="fa fa-remove"></i></td>*@
+                                <td><a href="/paymentsnapp/remove/@detail.Product.Id?orderCode=@detail.Order.Id" class="remove">×</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+            </div>
+            @if (Model.SubTotal != "")
+            {
+                <div class="panel-footer">
+                    <table>
+                        @*<tr>
+                                    <td></td>
+                                    <td><input type="button" value="به روز رسانی جمع کل" onclick="updateFactor();" class="btn btn-warning" /></td>
+                            </tr>*@
+                        <tr>
+                            <td>جمع کل</td>
+                            <td id="total">@Model.SubTotal</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                تخفیف
+                            </td>
+                            <td>
+                                <input type="text" class="form-control" id="decreasedAmount" value="@(Model.DiscountAmount.HasValue?Model.DiscountAmount.Value.ToString("n0"):"0")" onKeyUp="return changeTotalOrder()" />
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                هزینه ارسال
+                            </td>
+                            <td>
+                                <input type="text" readonly class="form-control" id="ShippmentAmount" value="@(Model.ShippmentAmount.HasValue?Model.ShippmentAmount.Value.ToString("n0"):"0")" onKeyUp="return changeTotalOrder()" />
+                            </td>
+                        </tr>
+
+
+                        <tr>
+                            <td>
+                                جمع کل فاکتور
+                            </td>
+                            <td>
+                                <input type="text" class="form-control" id="totalAmount" readonly="readonly" value="@Model.TotalAmount" />
+                            </td>
+                        </tr>
+
+
+
+                        <tr>
+                            <td></td>
+                            <td>
+                                <input type="button" class="btn btn-success top-buffer bottom-buffer my-5" onclick="showChangeStatusModal()" value="ویرایش پرداخت" />
+                            </td>
+                        </tr>
+                    </table>
+                    <p class="alert alert-success" id="submit-succes">ثبت اطلاعات با موفقیت انجام شد.</p>
+                    <p class="alert alert-danger" id="submit-error"></p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="modal" style="display:none;margin-top:4rem!important" id="updateModal" role="dialog" tabindex="-1" aria-labelledby="updateModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">ویرایش سفارش</h4>
+            </div>
+            <div class="modal-body">
+                <p>
+                    <b>آیا از ویرایش سفارش خود مطمئن هستید؟</b>
+
+                </p>
+            </div>
+            <div class="modal-footer" style="direction:ltr">
+                <button type="button" class="btn btn-default" data-dismiss="modal" onclick="updateSnapp(@Model.Code);">بله</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal" onclick="closeUpdateSnappModal();">خیر</button>
+
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts{
+    <script>
+
+        $(document).ready(function () {
+
+            document.getElementById('submit-succes').style.display = "none";
+            document.getElementById('submit-error').style.display = "none";
+
+        });
+
+        function showChangeStatusModal() {
+
+            var updateModal = document.getElementById("updateModal");
+
+            updateModal.style.display = "block";
+
+        }
+
+
+        function closeUpdateSnappModal() {
+            var updateModal = document.getElementById("updateModal");
+            updateModal.style.display = "none";
+        }
+
+
+        function changeTotalOrder() {
+            //alert('c');
+            $('#totalAmount').val('');
+            var total = $('#total').html();
+
+            var shipmentAmount = $('#ShippmentAmount').val();
+            shipmentAmount = clearAmount(shipmentAmount);
+            var decreasedAmount = $('#decreasedAmount').val();
+            decreasedAmount = clearAmount(decreasedAmount);
+
+            if ($('#decreasedAmount').val().length === 0)
+                decreasedAmount = 0;
+            if ($('#ShippmentAmount').val().length === 0)
+                shipmentAmount = 0;
+
+
+            total = clearAmount(total);
+
+
+            //decreasedAmount = clearAmount(decreasedAmount);
+
+
+            var tot = parseInt(total) + parseInt(shipmentAmount) - parseInt(decreasedAmount) < 0 ? 0 : parseInt(total) + parseInt(shipmentAmount) - parseInt(decreasedAmount);
+            console.log('tot:', tot);
+
+
+
+            $('#totalAmount').val(commafy(tot));
+
+
+        }
+
+        function commafy(num) {
+            var str = num.toString().split('.');
+            if (str[0].length >= 5) {
+                str[0] = str[0].replace(/(\d)(?=(\d{3})+$)/g, '$1,');
+            }
+            if (str[1] && str[1].length >= 5) {
+                str[1] = str[1].replace(/(\d{3})/g, '$1 ');
+            }
+            return str.join('.');
+        }
+
+        function clearAmount(amount) {
+            if (amount) {
+                if (amount.includes('تومان'))
+                    amount = amount.replaceAll('تومان', '');
+
+                if (amount.includes(','))
+                    amount = amount.replaceAll(',', '');
+
+                return amount;
+            }
+            return 0;
+        }
+
+        function changeQuantity(id) {
+            var quantity = $('#quantity_' + id).val();
+
+            $.ajax({
+                url: "/Admin/PaymentSnapp/ChangeQuantityOfProductsFromBasket",
+                data: { id: id, quantity: quantity },
+                type: "GET",
+                success: function (result) {
+                    if (result.success) {
+                        $('#amount_' + id).text(result.newAmount);
+
+                        $('#total').text(result.subTotal);
+                        $('#totalAmount').val(result.totalAmount);
+                    } else {
+                        alert(result.message);
+                    }
+                },
+                error: function () {
+                    alert("An error occurred while updating the quantity.");
+                }
+            });
+        }
+        function updateSnapp(code) {
+        var totalAmount = $('#totalAmount').val();
+        var subtotalAmount = $('#total').text();
+        var discountAmount = $('#decreasedAmount').val();
+
+        $.ajax({
+            url: '/Admin/PaymentSnapp/UpdateSnapp',
+            type: 'POST',
+            data: {
+                totalAmount: totalAmount,
+                subtotalAmount: subtotalAmount,
+                discountAmount: discountAmount,
+                code: code
+            },
+            success: function (response) {
+                if (response.success) {
+                    document.getElementById('submit-succes').style.display = "block";
+                    document.getElementById('submit-error').style.display = "none";
+                    closeUpdateSnappModal();
+                } else {
+                    document.getElementById('submit-error').style.display = "block";
+                    document.getElementById('submit-succes').style.display = "none";
+                    document.getElementById('submit-error').innerText = response.message;
+                    closeUpdateSnappModal();
+                }
+            },
+            error: function () {
+                document.getElementById('submit-error').style.display = "block";
+                document.getElementById('submit-error').innerText = "خطایی در ارتباط با سرور رخ داده.";
+            }
+
+
+        });
+    }
+
+    </script>
+}
+
+
+
+

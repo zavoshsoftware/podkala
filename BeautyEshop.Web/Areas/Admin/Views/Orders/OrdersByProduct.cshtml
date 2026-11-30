@@ -1,0 +1,197 @@
+﻿@model IEnumerable<BeautyEshop.Web.ViewModels.Admin.OrderByProductViewModel>
+@using System.ComponentModel
+@using System.Reflection
+
+
+@{
+
+    var entityName = typeof(BeautyEshop.Models.Entities.Order.Order)
+                     .GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? "";
+
+    ViewBag.Title = "فهرست " + entityName;
+
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<div class="page-header">
+    <h1 class="page-title">@entityName</h1>
+    <div>
+        <ol class="breadcrumb">
+
+            <li class="breadcrumb-item" aria-current="page">
+
+                @Html.ActionLink("داشبورد", "Index", "Home")
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">فهرست  @entityName</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+
+                @*@Html.ActionLink("افزودن", "Create", null, new { @class = "btn btn-success" })*@
+
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <ul class="nav nav-tabs mb-4" id="orderTabs">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" data-filter="all">همه سفارشات</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-filter="TapsiShop">سفارشات تپسی</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-filter="nonTapsi">سفارشات غیر تپسی</a>
+                        </li>
+                    </ul>
+
+
+                    <table id="orderTable" class="table table-bordered table-modern text-nowrap mb-0">
+
+
+
+
+                        <thead class="border-top">
+                            <tr>
+
+
+
+
+
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.ProductTitle)</th>
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.ProductColor)</th>
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.Quantity)</th>
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.OrderNumber)</th>
+
+
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.OrderDateStr)</th>
+
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.CustomerName)</th>
+
+
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.CustomerPhone)</th>
+
+                                <th class="bg-transparent border-bottom-0">عملیات</th>
+                            </tr>
+                        </thead>
+
+
+
+                        <tbody>
+
+
+
+
+
+
+                            @foreach (var item in Model)
+                            {
+                                <tr class="border-bottom order-row" data-ordertype="@item.OrderType">
+
+
+                                    <td>
+                                        @item.ProductTitle
+                                    </td>
+                                    <td>
+
+                                        @if (!string.IsNullOrEmpty(item.ProductColor))
+                                        {
+                                            @item.ProductColor
+                                        }
+                                        else
+                                        {
+                                            <text>-</text>
+                                        }
+                                    </td>
+                                    <td>
+                                        @item.Quantity
+                                    </td>
+                                    <td>
+
+                                        @item.OrderNumber
+                                    </td>
+                                    <td>
+
+                                        @item.OrderDateStr
+                                    </td>
+
+
+
+                                    <td>
+
+                                        @item.CustomerName
+                                    </td>
+
+
+
+
+                                    <td>
+
+                                        @item.CustomerPhone
+                                    </td>
+                                    <td>
+                                        @Html.ActionLink("جزئیات سفارش", "Details", new { id = item.OrderNumber }, new { @class = "btn btn-primary" })
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        var orderTypeFilter = 'all';
+        var table;
+
+        $(document).ready(function () {
+            // فقط اگر جدول قبلاً initialize نشده
+            if (!$.fn.DataTable.isDataTable('#orderTable')) {
+                table = $('#orderTable').DataTable({
+                    language: {
+                        url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/fa.json'
+                    }
+                });
+            } else {
+                table = $('#orderTable').DataTable(); // اگر قبلاً initialize شده، فقط بهش دسترسی بگیر
+            }
+
+            // تابع فیلتر سفارشی بر اساس OrderType
+            $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+                var row = table.row(dataIndex).node();
+                var orderType = $(row).data('ordertype');
+
+                if (orderTypeFilter === 'all') return true;
+                if (orderTypeFilter === 'TapsiShop' && orderType === 'TapsiShop') return true;
+                if (orderTypeFilter === 'nonTapsi' && orderType !== 'TapsiShop') return true;
+
+                return false;
+            });
+
+            // کلیک روی تب‌ها
+            $('#orderTabs .nav-link').on('click', function (e) {
+                e.preventDefault();
+
+                $('#orderTabs .nav-link').removeClass('active');
+                $(this).addClass('active');
+
+                orderTypeFilter = $(this).data('filter');
+                table.draw(); // جدول رو دوباره رسم کن با فیلتر جدید
+            });
+        });
+    </script>
+}

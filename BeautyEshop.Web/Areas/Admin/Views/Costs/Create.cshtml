@@ -1,0 +1,222 @@
+﻿@model BeautyEshop.Models.Entities.Cost.Cost
+
+@{
+    ViewBag.Title = "افزودن " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString());
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+@section styles{
+    <link rel="stylesheet" href="~/assets/Admin/css/jalalidatepicker.min.css" />
+}
+
+
+<div class="page-header">
+    <h1 class="page-title">@Html.DisplayNameFor(model => model).ToString()</h1>
+    <div>
+        <ol class="breadcrumb">
+
+            <li class="breadcrumb-item" aria-current="page">
+
+                @Html.ActionLink("داشبورد", "Index", "Home")
+            </li>
+            <li class="breadcrumb-item" aria-current="page">
+
+                @Html.ActionLink("فهرست " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString()), "Index")
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">افزودن   @Html.DisplayNameFor(model => model)</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+
+                افزودن   @Html.DisplayNameFor(model => model)
+
+            </div>
+            <div class="card-body">
+
+
+
+                @using (Html.BeginForm("Create", "Costs", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                {
+                    @Html.AntiForgeryToken()
+
+                <div class="form-horizontal pt-5">
+                    @Html.ValidationSummary(true)
+
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Title, new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+
+
+                            @Html.EditorFor(model => model.Title, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                            @Html.ValidationMessageFor(model => model.Title)
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.CostTypeId, new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+
+                            @Html.DropDownList("CostTypeId", null, "انتخاب کنید...", new { @class = "form-control form-select select2", data_bs_placeholder = "Select" })
+
+                            @Html.ValidationMessageFor(model => model.CostTypeId)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.OrderId, new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+
+                            @Html.DropDownList("OrderId", null, "انتخاب کنید...", new { @class = "form-control form-select select2", data_bs_placeholder = "Select" })
+
+                            @Html.ValidationMessageFor(model => model.OrderId)
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Amount, new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+
+
+                            @Html.EditorFor(model => model.Amount, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                            @Html.ValidationMessageFor(model => model.Amount)
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.CostDate, new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+
+                            <input type="text" id="CostDate" class="form-control" name="CostDateText" data-jdp />
+                        </div>
+                    </div>
+
+
+
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Attachment, new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+
+
+
+                            <div class="row">
+                                <div class="col-6">
+                                    <input accept="image/*" class="form-control" id="fileupload_Attachment" name="fileupload_Attachment" type="file" value="">
+                                </div>
+                                <div class="col-6">
+                                    <div class="input-group-append bg-transparent">
+                                        <span class="input-group-text bg-transparent">
+                                            <img id="preview-Attachment" src="" alt="Preview-Attachment" class="img-fluid" style="max-height: 100px;">
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <script>
+                                document.addEventListener('DOMContentLoaded', function () {
+                                    var fileInput = document.getElementById('fileupload_Attachment');
+                                    var previewImg = document.getElementById('preview-Attachment');
+
+                                    fileInput.addEventListener('change', function () {
+                                        var file = this.files[0];
+                                        if (file) {
+                                            var reader = new FileReader();
+                                            reader.onload = function (e) {
+                                                previewImg.src = e.target.result;
+                                                previewImg.style.display = 'block';
+                                            }
+                                            reader.readAsDataURL(file);
+                                        } else {
+                                            previewImg.src = '';
+                                            previewImg.style.display = 'none';
+                                        }
+                                    });
+                                });
+                            </script>
+
+
+
+
+                            @Html.ValidationMessageFor(model => model.Attachment)
+                        </div>
+                    </div>
+
+
+
+                    <div class="form-group">
+                        <div class="col-md-2">
+                        </div>
+                        <div class="col-md-10">
+
+
+
+
+                            @Html.LabelFor(model => model.IsActive)
+
+                            @Html.EditorFor(model => model.IsActive, new { htmlAttributes = new { @class = "form-check-input" } })
+
+
+                            @Html.ValidationMessageFor(model => model.IsActive)
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Description, new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+
+
+                            @Html.EditorFor(model => model.Description, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                            @Html.ValidationMessageFor(model => model.Description)
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="buttons">
+                        <div class="col-md-offset-2 col-md-10">
+                            <input type="submit" value="ایجاد" class="btn btn-success" />
+
+                        </div>
+                    </div>
+                </div>
+
+                }
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="~/Scripts/jquery-1.10.2.min.js"></script>
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+@section Scripts{
+    <script src="~/assets/Admin/js/jalalidatepicker.min.js"></script>
+    <script>
+        jalaliDatepicker.startWatch({
+            // تنظیمات مورد نیاز، در صورت لزوم
+        });
+
+
+        $('form').submit(function (e) {
+
+            var costDate = document.getElementById('CostDate');
+            if (costDate == null || costDate.value.length <= 0 || costDate == "") {
+                ErrorToast('لطفا تاریخ انقضا را پر کنید');
+                e.preventDefault(); // Prevent form submission
+            }
+        });
+    </script>
+}
+
+
+
+
+

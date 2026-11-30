@@ -1,0 +1,170 @@
+﻿@model IEnumerable<BeautyEshop.Web.Areas.Admin.Controllers.InventoriesController.StocktakingProductViewModel>
+
+@{
+    ViewBag.Title = "انبارگردانی سریع محصولات";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+@section styles {
+    <style>
+        .stock-image { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+        .stock-status { min-width: 95px; display: inline-block; }
+        .stock-row.inactive { background-color: #f3f4f6; opacity: .8; }
+        .stock-row.saving { background-color: #fff7d6; }
+        .stock-row.saved { background-color: #e8f7ed; transition: background-color 1s ease; }
+        .stock-row.failed { background-color: #fde8e8; }
+        .quantity-input { min-width: 100px; direction: ltr; }
+        .price-old { text-decoration: line-through; color: #777; }
+    </style>
+}
+
+<div class="page-header">
+    <h1 class="page-title">@ViewBag.Title</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header d-block">
+                <label for="product-search" class="form-label">جست‌وجوی عنوان محصول</label>
+                <input id="product-search" type="search" class="form-control" placeholder="عنوان محصول Parent را وارد کنید..." autocomplete="off" />
+                <small class="text-muted">تعداد نمایش‌داده‌شده: <span id="visible-count">@Model.Count()</span></small>
+            </div>
+            <div class="card-body">
+                @Html.AntiForgeryToken()
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle text-nowrap mb-0">
+                        <thead>
+                            <tr>
+                                <th>تصویر</th>
+                                <th>عنوان</th>
+                                <th>رنگ</th>
+                                <th>موجودی</th>
+                                <th>قیمت</th>
+                                <th>وضعیت</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stock-rows">
+                        @foreach (var item in Model)
+                        {
+                            <tr class="stock-row @(!item.IsActive ? "inactive" : "")" data-title="@item.ParentTitle.ToLowerInvariant()">
+                                <td>
+                                    @if (!String.IsNullOrWhiteSpace(item.ImageUrl))
+                                    {
+                                        <img class="stock-image" src="@Url.Content(item.ImageUrl)" alt="@item.ParentTitle" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <span>بدون تصویر</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div>@item.ParentTitle</div>
+                                    <small class="text-muted">Child ID: @item.ProductId</small>
+                                    @if (!item.IsActive) { <span class="badge bg-secondary">غیرفعال</span> }
+                                </td>
+                                <td>@item.ColorTitle</td>
+                                <td>
+                                    <input class="form-control quantity-input" type="number" min="0" step="1"
+                                           value="@item.Quantity.ToString("0")" data-product-id="@item.ProductId" data-original-value="@item.Quantity.ToString("0")" />
+                                </td>
+                                <td>
+                                    @if (item.Price.HasValue && item.DiscountedPrice.HasValue && item.DiscountedPrice.Value < item.Price.Value)
+                                    {
+                                        <div class="price-old">@((item.Price ?? 0).ToString("N0")) تومان</div>
+                                        <div class="text-danger fw-bold">@item.DiscountedPrice.Value.ToString("N0") تومان</div>
+                                    }
+                                    else
+                                    {
+                                        <span>@((item.Price ?? 0).ToString("N0")) تومان</span>
+                                    }
+                                </td>
+                                <td><span class="stock-status">آماده ویرایش</span></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        (function () {
+            var token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+            var searchInput = document.getElementById('product-search');
+            var rows = Array.prototype.slice.call(document.querySelectorAll('.stock-row'));
+
+            searchInput.addEventListener('input', function () {
+                var query = this.value.trim().toLocaleLowerCase('fa-IR');
+                var visibleCount = 0;
+                rows.forEach(function (row) {
+                    var isVisible = !query || row.getAttribute('data-title').toLocaleLowerCase('fa-IR').indexOf(query) !== -1;
+                    row.style.display = isVisible ? '' : 'none';
+                    if (isVisible) visibleCount++;
+                });
+                document.getElementById('visible-count').textContent = visibleCount;
+            });
+
+            document.querySelectorAll('.quantity-input').forEach(function (input) {
+                input.addEventListener('focus', function () { this.select(); });
+                input.addEventListener('keydown', function (event) {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        this.blur();
+                    }
+                });
+                input.addEventListener('blur', function () {
+                    var currentInput = this;
+                    var row = currentInput.closest('tr');
+                    var status = row.querySelector('.stock-status');
+                    var value = currentInput.value.trim();
+                    var originalValue = currentInput.getAttribute('data-original-value');
+
+                    if (value === originalValue) return;
+                    if (value === '' || Number(value) < 0 || !Number.isInteger(Number(value))) {
+                        row.classList.add('failed');
+                        status.textContent = 'مقدار نامعتبر';
+                        currentInput.focus();
+                        return;
+                    }
+
+                    row.classList.remove('failed', 'saved');
+                    row.classList.add('saving');
+                    status.textContent = 'در حال ذخیره...';
+                    currentInput.disabled = true;
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("UpdateStocktakingQuantity", "Inventories")',
+                        data: {
+                            __RequestVerificationToken: token,
+                            productId: currentInput.getAttribute('data-product-id'),
+                            quantity: value
+                        },
+                        success: function (response) {
+                            row.classList.remove('saving');
+                            if (response && response.success) {
+                                row.classList.add('saved');
+                                currentInput.setAttribute('data-original-value', value);
+                                status.textContent = response.message;
+                                setTimeout(function () { row.classList.remove('saved'); }, 1800);
+                            } else {
+                                row.classList.add('failed');
+                                status.textContent = response && response.message ? response.message : 'ذخیره نشد';
+                            }
+                        },
+                        error: function () {
+                            row.classList.remove('saving');
+                            row.classList.add('failed');
+                            status.textContent = 'خطای ارتباط با سرور';
+                        },
+                        complete: function () { currentInput.disabled = false; }
+                    });
+                });
+            });
+        })();
+    </script>
+}

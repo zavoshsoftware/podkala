@@ -1,0 +1,189 @@
+﻿@model BeautyEshop.Models.Entities.Inventory.InventoryDetail
+@using BeautyEshop.Web.Helpers
+@{
+    ViewBag.Title = "ویرایش " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString());
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+@section styles{
+    <link rel="stylesheet" href="~/assets/Admin/css/jalalidatepicker.min.css" />
+}
+
+
+<div class="page-header">
+    <h1 class="page-title">@Html.DisplayNameFor(model => model).ToString()</h1>
+    <div>
+        <ol class="breadcrumb">
+
+            <li class="breadcrumb-item" aria-current="page">
+
+                @Html.ActionLink("داشبورد", "Index", "Home")
+            </li>
+            <li class="breadcrumb-item" aria-current="page">
+
+                @Html.ActionLink("فهرست " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString()), "Index")
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">ویرایش @Html.DisplayNameFor(model => model)</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+
+                ویرایش   @Html.DisplayNameFor(model => model)
+
+            </div>
+            <div class="card-body">
+
+
+
+
+
+
+                @using (Html.BeginForm("Edit", "InventoryDetails", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                {
+                    @Html.AntiForgeryToken()
+
+                <div class="form-horizontal">
+                    <hr />
+                    @Html.ValidationSummary(true)
+                    @Html.HiddenFor(model => model.Id)
+                    @Html.HiddenFor(model => model.InventoryId)
+                    @Html.HiddenFor(model => model.InventoryDetailType)
+                    @Html.HiddenFor(model => model.LastModifierUserId)
+                    @Html.HiddenFor(model => model.CreatorUserId)
+                    @*<div class="form-group">
+            @Html.LabelFor(model => model.InventoryId, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+
+
+                  @Html.DropDownList("InventoryId", null ,"انتخاب کنید...", new { @class = "form-control form-select select2", data_bs_placeholder = "Select" })
+
+
+
+                @Html.ValidationMessageFor(model => model.InventoryId)
+            </div>
+        </div>*@
+
+                    @*<div class="form-group">
+            @Html.LabelFor(model => model.RefrenceId, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+        @Html.EditorFor(model => model.RefrenceId, new { htmlAttributes = new { @class = "form-control" } })
+
+                @Html.ValidationMessageFor(model => model.RefrenceId)
+            </div>
+        </div>*@
+
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Stock, new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.Stock, new { htmlAttributes = new { @class = "form-control" } })
+
+                            @Html.ValidationMessageFor(model => model.Stock)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.PurchasePrice, new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+
+
+                            @Html.EditorFor(model => model.PurchasePrice, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                            @Html.ValidationMessageFor(model => model.PurchasePrice)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Barcode, new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+
+
+                            @Html.EditorFor(model => model.Barcode, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                            @Html.ValidationMessageFor(model => model.Barcode)
+                        </div>
+                    </div>
+                    @*<div class="form-group">
+            @Html.LabelFor(model => model.InventoryDetailType, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+        @Html.EditorFor(model => model.InventoryDetailType, new { htmlAttributes = new { @class = "form-control" } })
+
+                @Html.ValidationMessageFor(model => model.InventoryDetailType)
+            </div>
+        </div>*@
+
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.TransactionDate, new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            <input class="form-control" value="@(Model.TransactionDate!=null?DateConvertor.ToPersianDate(Model.TransactionDate):"")" name="TransactionDateText" type="text" id="TransactionDate" data-jdp />
+
+                            @Html.ValidationMessageFor(model => model.TransactionDate)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.InventoryEntryId, new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+
+                            @Html.DropDownList("InventoryEntryId", null, "انتخاب کنید...", new { @class = "form-control form-select select2", data_bs_placeholder = "Select" })
+
+                            @Html.ValidationMessageFor(model => model.InventoryEntryId)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-2">
+                        </div>
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.IsActive, new { htmlAttributes = new { @class = "form-check-input" } })
+                            @Html.ValidationMessageFor(model => model.IsActive)
+                        </div>
+                    </div>
+
+                    @Html.HiddenFor(model => model.CreationDate)
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Description, new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.Description, new { htmlAttributes = new { @class = "form-control" } })
+
+                            @Html.ValidationMessageFor(model => model.Description)
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="buttons">
+                        <div class="col-md-offset-2 col-md-10">
+                            <input type="submit" value="ثبت" class="btn btn-primary" />
+
+                        </div>
+                    </div>
+                </div>
+                }
+
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<script src="~/Scripts/jquery-1.10.2.min.js"></script>
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+@section Scripts{
+    <script src="~/assets/Admin/js/jalalidatepicker.min.js"></script>
+    <script>
+        jalaliDatepicker.startWatch({
+            // تنظیمات مورد نیاز، در صورت لزوم
+        });
+    </script>
+}
+
+
+
+

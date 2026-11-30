@@ -1,0 +1,263 @@
+﻿@{
+    string role = "NoRole";
+    if (User.Identity.IsAuthenticated)
+    {
+        var identity = (System.Security.Claims.ClaimsIdentity)User.Identity;
+        role = identity.FindFirst(System.Security.Claims.ClaimTypes.Role).Value;
+    }
+}
+<!--APP-SIDEBAR-->
+<div class="sticky">
+    <div class="app-sidebar__overlay" data-bs-toggle="sidebar"></div>
+    <div class="app-sidebar">
+        <div class="side-header">
+            <a class="header-brand1" asp-controller="Home" asp-action="Index">
+                <h1 style=" color: #13bfa6; FONT-WEIGHT: 900;">
+                    Zhean
+                </h1>
+            </a>
+            <!-- LOGO -->
+        </div>
+        <div class="main-sidemenu">
+            <div class="slide-left disabled" id="slide-left">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     fill="#7b8191" width="24" height="24" viewBox="0 0 24 24">
+                    <path d="M13.293 6.293 7.586 12l5.707 5.707 1.414-1.414L10.414 12l4.293-4.293z" />
+                </svg>
+            </div>
+            @if (role != "NoRole")
+            {
+                <ul class="side-menu">
+                    <li class="sub-category">
+                        <h3>عمومی</h3>
+                    </li>
+                    <li class="slide">
+                        <a class="side-menu__item has-link" data-bs-toggle="slide" href="/Admin/Home/Index">
+                            <i class="side-menu__icon fe fe-home"></i><span class="side-menu__label">داشبورد</span>
+                        </a>
+                    </li>
+
+                    @*@if (role == "SuperAdmin" || role == "Monitoring")
+        {
+            <li class="slide">
+                <a class="side-menu__item has-link" data-bs-toggle="slide" href="/Admin/Home/OrdersByDateReport">
+                    <i class="side-menu__icon fe fe-home"></i><span class="side-menu__label">گزارشات بر اساس تاریخ</span>
+                </a>
+            </li>
+        }*@
+
+
+
+                    <li class="slide">
+                        <a class="side-menu__item has-link" data-bs-toggle="slide" href="/Admin/Reports/FactorReport">
+                            <i class="side-menu__icon fe fe-home"></i><span class="side-menu__label">گزارشات فاکتورها</span>
+                        </a>
+                    </li>
+
+                    <li class="slide">
+                        <a class="side-menu__item has-link" data-bs-toggle="slide" href="/Admin/Reports/OrderDetailReportByType">
+                            <i class="side-menu__icon fe fe-filter"></i><span class="side-menu__label">گزارشات بر اساس نوع سفارش</span>
+                        </a>
+                    </li>
+
+                    <li class="slide">
+                        <a class="side-menu__item has-link" data-bs-toggle="slide" href="/Admin/Reports/BrandProductReport">
+                            <i class="side-menu__icon fe fe-filter"></i><span class="side-menu__label">گزارش محصولات بر اساس برند</span>
+                        </a>
+                    </li>
+
+                    @if (role != "Monitoring")
+                    {
+                        <li class="sub-category">
+                            <h3>اختصاصی</h3>
+                        </li>
+                        <li class="slide">
+                            <a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0)">
+                                <i class="side-menu__icon fe fe-box"></i><span class="side-menu__label">مدیریت محصولات</span><i class="angle fe fe-chevron-right"></i>
+                            </a>
+                            <ul class="slide-menu">
+
+                                <li><a asp-controller="Cards" asp-action="Index" class="slide-item" href="/Admin/ProductGroups"> گروه‌های محصولات</a></li>
+                                <li><a asp-controller="Calendar" asp-action="Index" class="slide-item" href="/Admin/Products"> محصولات</a></li>
+                                <li><a asp-controller="Calendar" asp-action="Index" class="slide-item" href="/Admin/Colors"> رنگ‌های محصولات</a></li>
+                                <li><a asp-controller="Calendar" asp-action="Index" class="slide-item" href="/Admin/Brands"> برندها</a></li>
+                                <li><a asp-controller="Calendar" asp-action="Index" class="slide-item" href="/Admin/ProductComments"> نظرات محصولات</a></li>
+                                <li><a asp-controller="Calendar" asp-action="Index" class="slide-item" href="/Admin/Tags">تگ‌ها</a></li>
+                                <li><a asp-controller="Calendar" asp-action="Index" class="slide-item" href="/Admin/UnavailableProductForms">فرم های موجود شد خبرم کن</a></li>
+
+
+                                @if (role == "SuperAdmin")
+                                {
+                                    <li><a asp-controller="Calendar" asp-action="Index" class="slide-item" href="/Admin/Products/PriceIncreaseByBrand">افزایش قیمت محصولات برندها</a></li>
+                                }
+                            </ul>
+                        </li>
+
+	                    <li class="slide">
+		                    <a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0)">
+			                    <i class="side-menu__icon fe fe-layers"></i><span class="side-menu__label">مدیریت محتوا</span><i class="angle fe fe-chevron-right"></i>
+		                    </a>
+		                    <ul class="slide-menu">
+
+			                    <li><a class="slide-item" href="/Admin/TextTypes/Index"> گروه‌های متنی</a></li>
+			                    <li><a class="slide-item" href="/Admin/SliderItems/Index">آیتم های اسلایدر</a></li>
+		                    </ul>
+	                    </li>
+	                    if (role == "SuperAdmin")
+	                    {
+		                    <li class="slide">
+			                    <a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0)">
+				                    <i class="side-menu__icon fe fe-layers"></i><span class="side-menu__label">مدیریت هزینه ها</span><i class="angle fe fe-chevron-right"></i>
+			                    </a>
+			                    <ul class="slide-menu">
+
+				                    <li><a class="slide-item" href="/Admin/CostTypes/Index">مدیریت نوع هزینه ها</a></li>
+				                    <li><a class="slide-item" href="/Admin/Costs/Index">مدیریت هزینه ها</a></li>
+			                    </ul>
+		                    </li>
+	                    }
+	                    <li class="slide">
+                            <a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0)">
+                                <i class="side-menu__icon fe fe-layers"></i><span class="side-menu__label">مدیریت اکسل</span><i class="angle fe fe-chevron-right"></i>
+                            </a>
+                            <ul class="slide-menu">
+                                <li><a class="slide-item" href="/Admin/ExcelData/ImportProductPriceChangeExcel"> آپلود تغییرات قیمت ها</a></li>
+
+                            </ul>
+                        </li>
+
+	                    <li class="slide">
+		                    <a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0)">
+			                    <i class="side-menu__icon fe fe-book"></i><span class="side-menu__label">مدیریت مقالات</span><i class="angle fe fe-chevron-right"></i>
+		                    </a>
+		                    <ul class="slide-menu">
+
+			                    <li><a class="slide-item" href="/Admin/BlogGroups/Index"> گروه‌های مقالات</a></li>
+			                    <li><a class="slide-item" href="/Admin/Blogs/Index"> مقالات</a></li>
+			                    <li><a class="slide-item" href="/Admin/BlogComments/Index"> دیدگاه های مقالات</a></li>
+
+		                    </ul>
+	                    </li>
+	                    if (role == "SuperAdmin")
+	                    {
+		                    <li class="slide">
+			                    <a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0)">
+				                    <i class="side-menu__icon fe fe-book"></i><span class="side-menu__label">مدیریت انبار ها</span><i class="angle fe fe-chevron-right"></i>
+			                    </a>
+			                    <ul class="slide-menu">
+
+				                    <li><a class="slide-item" href="/Admin/Inventories/Index"> انبار</a></li>
+				                    <li><a class="slide-item" href="/Admin/Inventories/BulkEntry"> ورود کالا</a></li>
+				                    <li><a class="slide-item" href="/Admin/Inventories/Stocktaking"> انبارگردانی سریع</a></li>
+				                    <li><a class="slide-item" href="/Admin/InventoryEntries/Index"> فاکتورها</a></li>
+
+			                    </ul>
+		                    </li>
+	                    }
+	                    <li class="slide">
+                            <a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0)">
+                                <i class="side-menu__icon fe fe-book"></i><span class="side-menu__label">مدیریت سفارشات</span><i class="angle fe fe-chevron-right"></i>
+                            </a>
+                            <ul class="slide-menu">
+
+                                <li><a class="slide-item" href="/Admin/orders/"> همه سفارشات</a></li>
+                                <li><a class="slide-item" href="/Admin/orders?id=1"> سفارشات در انتظار پرداخت</a></li>
+                                <li><a class="slide-item" href="/Admin/orders?id=2"> سفارشات در حال پردازش</a></li>
+                                <li><a class="slide-item" href="/Admin/orders?id=6"> سفارشات آماده ارسال</a></li>
+                                <li><a class="slide-item" href="/Admin/orders?id=3"> سفارشات ارسال شده</a></li>
+                                <li><a class="slide-item" href="/Admin/orders?id=4"> سفارشات تحویل شده</a></li>
+                                <li><a class="slide-item" href="/Admin/orders/ManualOrder"> ثبت سفارش دستی</a></li>
+                                <li><a class="slide-item" href="/Admin/orders/Carts"> سبدهای خرید (قبل از پرداخت)</a></li>
+
+                            </ul>
+                        </li>
+                        @*<li class="slide">
+                <a class="side-menu__item" href="/Admin/users/">
+                    <i class="side-menu__icon fe-user"></i><span class="side-menu__label">مدیریت کاربران</span>
+                </a>
+            </li>
+            <li class="slide">
+                <a class="side-menu__item" href="/Admin/ProductComments">
+                    <i class="side-menu__icon fe-user"></i><span class="side-menu__label">مدیریت نظرات</span>
+                </a>
+            </li>*@
+                        <li class="slide">
+                            <a class="side-menu__item" href="/Admin/ShipmentTypes/">
+                                <i class="side-menu__icon fe-user"></i><span class="side-menu__label">مدیریت روش های حمل و نقل</span>
+                            </a>
+                        </li>
+                        <li class="slide">
+                            <a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0)">
+                                <i class="side-menu__icon fe fe-dollar-sign"></i><span class="side-menu__label">مدیریت پرداخت</span><i class="angle fe fe-chevron-right"></i>
+                            </a>
+                            <ul class="slide-menu">
+
+                                <li>
+                                    <a class="slide-item" href="/Admin/Payments">
+                                        <i class="side-menu__icon fe fe-dollar-sign"></i><span class="side-menu__label">مدیریت پرداخت ها</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="slide-item" href="/Admin/PaymentGateways">
+                                        <i class="side-menu__icon fe fe-dollar-sign"></i><span class="side-menu__label">مدیریت درگاه ها</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="slide">
+                            <a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0)">
+                                <i class="side-menu__icon fe fe-dollar-sign"></i><span class="side-menu__label">مدیریت کد های تخفیف</span><i class="angle fe fe-chevron-right"></i>
+                            </a>
+                            <ul class="slide-menu">
+
+                                <li>
+                                    <a class="slide-item" href="/Admin/DiscountCodes">
+                                        <i class="side-menu__icon fe fe-dollar-sign"></i><span class="side-menu__label">مدیریت کد های تخفیف</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="slide">
+                            <a class="side-menu__item" href="/Admin/Users/">
+                                <i class="side-menu__icon fe-user"></i><span class="side-menu__label">مدیریت کاربران</span>
+                            </a>
+                        </li>
+                        <li class="slide">
+                            <a class="side-menu__item" href="/Admin/UsersProductVisits/">
+                                <i class="side-menu__icon fe-user"></i><span class="side-menu__label">مدیریت بازدید محصولات</span>
+                            </a>
+                        </li>
+                        <li class="slide">
+                            <a class="side-menu__item" href="/Admin/ProductPriceChangeHistories">
+                                <i class="side-menu__icon fe-user"></i><span class="side-menu__label">تاریخچه تغییر قیمت محصولات</span>
+                            </a>
+                        </li>
+                        <li class="slide">
+                            <a class="side-menu__item" href="/Admin/SettingValues/">
+                                <i class="side-menu__icon fe-user"></i><span class="side-menu__label">مدیریت تنظیمات</span>
+                            </a>
+                        </li>
+                        <li class="slide">
+                            <a class="side-menu__item" href="/Admin/Packs/">
+                                <i class="side-menu__icon fe fe-package"></i><span class="side-menu__label">مدیریت بسته بندی ها</span>
+                            </a>
+                        </li>
+                    }
+                    <li class="slide">
+                        <a class="side-menu__item" href="/accounts/LogOff">
+                            <i class="side-menu__icon fe fe-log-out"></i><span class="side-menu__label">خروج</span>
+                        </a>
+                    </li>
+                </ul>
+            }
+
+            <div class="slide-right" id="slide-right">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="#7b8191"
+                     width="24" height="24" viewBox="0 0 24 24">
+                    <path d="M10.707 17.707 16.414 12l-5.707-5.707-1.414 1.414L13.586 12l-4.293 4.293z" />
+                </svg>
+            </div>
+        </div>
+    </div>
+    <!--/APP-SIDEBAR-->
+</div>

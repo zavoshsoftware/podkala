@@ -1,0 +1,140 @@
+﻿@model BeautyEshop.Web.ViewModels.Admin.UploadFile
+
+
+@using BeautyEshop.Web.Areas.Admin.Controllers
+
+@{
+    ViewBag.Title = "ایمپورت فایل اکسل";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+
+<h2>@ViewBag.Title</h2>
+<style>
+    .alert {
+        font-size: 100%;
+    }
+
+    .excel-main-content {
+        border-radius: 10px;
+        margin-top: 1rem;
+        background-color: white;
+        padding:5%;
+    }
+
+    .price-decrease-row > td {
+        background-color: #f8d7da !important;
+        color: #842029 !important;
+        border-top: 2px solid #dc3545 !important;
+        border-bottom: 2px solid #dc3545 !important;
+    }
+
+    .price-decrease-row > td:first-child {
+        border-right: 4px solid #dc3545 !important;
+    }
+
+    .price-decrease-warning {
+        font-weight: bold;
+        color: #b02a37;
+    }
+</style>
+@using (Html.BeginForm(null, null, FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+
+    @Html.AntiForgeryToken();
+
+    <div class="container excel-main-content">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-horizontal">
+                    @Html.ValidationSummary("", new { @class = "text-danger" })
+                    @if (ViewBag.Successful == true)
+                    {
+                        <div class="alert alert-success text-dark text-center" style="font-weight:bold" dir="rtl">قیمت ها با موفقیت به روز رسانی شدند.</div>
+                    }
+                    @if (TempData["PriceImportError"] != null)
+                    {
+                        <div class="alert alert-danger text-dark text-center" dir="rtl">@TempData["PriceImportError"]</div>
+                    }
+                    <div class="form-group">
+                        اکسل تخفیفات
+                        <div class="col-md-10">
+                            @Html.TextBoxFor(model => model.ExcelFile, new { type = "file", @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.ExcelFile, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-offset-2 col-md-10">
+                            <input type="submit" value="بارگذاری و پیش‌نمایش" class="btn btn-primary" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 alert alert-info">
+                <h2>قبل از بارگزاری حتما به نکات زیر توجه کنید</h2>
+                <ul>
+                    <li>فقط فایل xlsx قابل قبول است و اطلاعات از اولین شیت خوانده می‌شود.</li>
+                    <li>ستون‌ها به‌ترتیب ParentProductId، Price، DiscountedPrice و DiscountPercent باشند.</li>
+                    <li>قیمت‌ها به تومان هستند. قیمت اصلی و قیمت بعد از تخفیف مبنا هستند و درصد واقعی از روی آن‌ها محاسبه می‌شود.</li>
+                    <li>
+                        فایل نمونه اکسل را از
+                        <a href="@Url.Action("DownloadProductPriceTemplate", "ExcelData")">
+                            اینجا
+                        </a> دانلود کنید.
+                    </li>
+                </ul>
+
+            </div>
+
+        </div>
+    </div>
+}
+
+@if (ViewBag.PreviewRows != null)
+{
+    var previewRows = (System.Collections.Generic.List<ExcelDataController.PriceImportPreviewRow>)ViewBag.PreviewRows;
+    <div class="container excel-main-content" dir="rtl">
+        <h3>پیش‌نمایش تغییرات</h3>
+        <p>با تأیید، Parent و تمام Childهای آن (فعال، غیرفعال و حذف‌شده) در یک تراکنش به‌روزرسانی می‌شوند.</p>
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>ردیف</th><th>شناسه Parent</th><th>محصول</th><th>تعداد محصولات</th>
+                        <th>قیمت فعلی Parent</th><th>قیمت جدید</th><th>قیمت بعد تخفیف</th>
+                        <th>درصد فایل</th><th>درصد محاسبه‌شده</th><th>وضعیت</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var row in previewRows)
+                {
+                    <tr class="@(row.IsPriceDecrease ? "price-decrease-row" : (row.HasPercentWarning ? "table-warning" : ""))">
+                        <td>@row.RowNumber</td><td>@row.ParentProductId</td><td>@row.ParentTitle</td><td>@row.ProductCount</td>
+                        <td>@(row.CurrentPrice.HasValue ? row.CurrentPrice.Value.ToString("N0") : "-")</td>
+                        <td>@row.Price.ToString("N0")</td><td>@row.DiscountedPrice.ToString("N0")</td>
+                        <td>@row.SuppliedDiscountPercent.ToString("0.##")%</td><td>@row.CalculatedDiscountPercent.ToString("0.##")%</td>
+                        <td>
+                            @if (row.IsPriceDecrease)
+                            {
+                                <span class="price-decrease-warning">
+                                    @(row.HasPercentWarning ? "هشدار: کاهش قیمت و اختلاف درصد فایل" : "هشدار: قیمت جدید کمتر از قیمت فعلی است")
+                                </span>
+                            }
+                            else
+                            {
+                                <span>@(row.HasPercentWarning ? "هشدار: درصد فایل متفاوت است" : "معتبر")</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        @using (Html.BeginForm("ConfirmProductPriceChangeExcel", "ExcelData", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="importToken" value="@ViewBag.ImportToken" />
+            <button type="submit" class="btn btn-success" onclick="return confirm('آیا از اعمال این تغییرات مطمئن هستید؟');">تأیید و اعمال تغییرات</button>
+        }
+    </div>
+}

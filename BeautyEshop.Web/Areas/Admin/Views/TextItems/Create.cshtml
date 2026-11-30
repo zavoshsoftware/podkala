@@ -1,0 +1,224 @@
+﻿@model BeautyEshop.Models.Entities.Content.TextItem
+@{
+    ViewBag.Title = "افزودن " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString());
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+
+
+
+<div class="page-header">
+    <h1 class="page-title">@Html.DisplayNameFor(model => model).ToString()</h1>
+    <div>
+        <ol class="breadcrumb"> 
+            
+            <li class="breadcrumb-item" aria-current="page">  
+            
+                  @Html.ActionLink("داشبورد", "Index","Home")
+            </li>
+            <li class="breadcrumb-item" aria-current="page">  
+            
+                  @Html.ActionLink("فهرست " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString()), "Index")
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">افزودن   @Html.DisplayNameFor(model => model)</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+
+              افزودن   @Html.DisplayNameFor(model => model)
+                                      
+            </div>
+            <div class="card-body">
+
+
+
+@using (Html.BeginForm("Create", "TextItems",FormMethod.Post, new { enctype = "multipart/form-data" })) 
+{
+    @Html.AntiForgeryToken()
+    
+    <div class="form-horizontal pt-5">        
+        @Html.ValidationSummary(true)
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.Title, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+            
+            
+@Html.EditorFor(model => model.Title, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                @Html.ValidationMessageFor(model => model.Title)
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.Body, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+            
+            
+                <div class="card">
+                    <div class="card-body">
+                        <textarea class="content-body" id="Body" name="Body">
+          
+        </textarea>
+                    </div>
+                </div>
+
+
+                @Html.ValidationMessageFor(model => model.Body)
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.Summery, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+            
+            
+@Html.EditorFor(model => model.Summery, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                @Html.ValidationMessageFor(model => model.Summery)
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.Name, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+            
+            
+@Html.EditorFor(model => model.Name, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                @Html.ValidationMessageFor(model => model.Name)
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.ImageUrl, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+            
+            
+
+<div class="row">
+    <div class="col-6">
+        <input accept="image/*" class="form-control" id="fileupload_ImageUrl" name="fileupload_ImageUrl" type="file" value="">
+    </div>
+    <div class="col-6">
+        <div class="input-group-append bg-transparent">
+            <span class="input-group-text bg-transparent">
+                <img id="preview-ImageUrl" src="" alt="Preview-ImageUrl" class="img-fluid" style="max-height: 100px;">
+            </span>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var fileInput = document.getElementById('fileupload_ImageUrl');
+        var previewImg = document.getElementById('preview-ImageUrl');
+
+        fileInput.addEventListener('change', function() {
+            var file = this.files[0];
+            if (file) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    previewImg.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            } else {
+                previewImg.src = '';
+                previewImg.style.display = 'none';
+            }
+        });
+    });
+</script>
+
+
+
+
+                @Html.ValidationMessageFor(model => model.ImageUrl)
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.TextTypeId, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                
+                @Html.DropDownList("TextTypeId", null ,"انتخاب کنید...", new { @class = "form-control form-select select2", data_bs_placeholder = "Select" })
+                 
+                @Html.ValidationMessageFor(model => model.TextTypeId)
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.Priority, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+            
+            
+@Html.EditorFor(model => model.Priority, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                @Html.ValidationMessageFor(model => model.Priority)
+            </div>
+        </div>
+
+        <div class="form-group">
+			<div class="col-md-2">
+            </div>
+            <div class="col-md-10">
+            
+            
+
+
+				@Html.LabelFor(model => model.IsActive)
+
+@Html.EditorFor(model => model.IsActive, new { htmlAttributes = new { @class = "form-check-input" } })
+
+
+                @Html.ValidationMessageFor(model => model.IsActive)
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.Description, new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+            
+            
+@Html.EditorFor(model => model.Description, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                @Html.ValidationMessageFor(model => model.Description)
+            </div>
+        </div>
+
+        <div class="form-group" id="buttons">
+            <div class="col-md-offset-2 col-md-10">
+                <input type="submit" value="ایجاد" class="btn btn-success" />
+
+            </div>
+        </div>
+        </div>
+ 
+}
+
+ </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script src="~/Scripts/jquery-1.10.2.min.js"></script>
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+
+
+
+

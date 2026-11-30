@@ -1,0 +1,43 @@
+﻿
+<!-- MyOrders Tab -->
+@*<div id="orders" class="tab-pane fade ">*@
+<div id="orders" class="">
+    <h1>تاریخچه سفارشـات</h1>
+    <!-- Tabs Navigation -->
+    <ul class="nav nav-pills justify-content-center my-4 d-flex w-100" id="orderTabs"
+        role="tablist">
+        <li class="nav-item order-item p-0" role="presentation">
+            <button class="nav-link order-link active" id="waitForPayment-tab" data-bs-toggle="tab"
+                    data-bs-target="#waitForPayment" type="button" role="tab" aria-controls="waitForPayment"
+                    aria-selected="true">
+                در انتظار پرداخت
+            </button>
+        </li>
+        <li class="nav-item order-item p-0" role="presentation">
+            <button class="nav-link order-link" id="inProgress-tab" data-bs-toggle="tab"
+                    data-bs-target="#inProgress" type="button" role="tab" aria-controls="inProgress"
+                    aria-selected="false">
+                در حال پردازش
+            </button>
+        </li>
+        <li class="nav-item order-item p-0" role="presentation">
+            <button class="nav-link order-link" id="readyToSend-tab" data-bs-toggle="tab"
+                    data-bs-target="#readyToSend" type="button" role="tab" aria-controls="readyToSend"
+                    aria-selected="false">
+آماده ارسال            </button>
+        </li>
+        <li class="nav-item order-item p-0" role="presentation">
+            <button class="nav-link order-link" id="sent-tab" data-bs-toggle="tab"
+                    data-bs-target="#sent" type="button" role="tab" aria-controls="sent"
+                    aria-selected="false">
+                ارسال شده
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content text-center" id="orderTabsContent">
+        <!-- Orders are will be loaded here -->
+
+    </div>
+</div>

@@ -1,0 +1,63 @@
+﻿@model IEnumerable<BeautyEshop.Models.Entities.Product.ProductTag>
+
+@{
+    ViewBag.Title = $"تگ های محصول {ViewBag.ProductTitle}";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+
+                تگ های محصول @ViewBag.ProductTitle
+
+            </div>
+            <div class="card-body">
+
+
+
+                @using (Html.BeginForm("Create", "ProductTags", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-horizontal pt-5">
+                        @Html.ValidationSummary(true)
+
+                        <div class="form-group d-flex flex-wrap" style="gap: 10px;">
+                            @foreach (var tag in ViewBag.Tags)
+                            {
+                                long tagId = Convert.ToInt64(tag.Value);
+                                bool isChecked = ViewBag.ProductTags.Contains(tagId);
+
+                                <div class="checkbox" style="flex-basis: 25%; flex-grow: 1;">
+                                    <label>
+                                        <input type="checkbox" name="selectedTags" value="@tag.Value" @(isChecked ? "checked" : "") />
+                                        @tag.Text
+                                    </label>
+                                </div>
+                            }
+                        </div>
+
+                        <input type="hidden" name="productId" value="@ViewBag.ProductId" />
+
+                        <div class="form-group" id="buttons">
+                            <div class="col-md-offset-2 col-md-10">
+                                <input type="submit" value="ایجاد" class="btn btn-success" />
+                            </div>
+                        </div>
+                    </div>
+                }
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+

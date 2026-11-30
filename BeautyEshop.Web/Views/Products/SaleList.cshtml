@@ -1,0 +1,621 @@
+﻿@model BeautyEshop.Web.ViewModels.Product.ProductListByBrandViewModel
+
+@{
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Canonical = "https://zheenbeauty.com/sale";
+    ViewBag.Title = "فروش ویژه ژین بیوتی";
+}
+@section stylesBeforeMain{
+    <link rel="stylesheet" href="@AssetVersion.Url("~/assets/Site/css/SwiperLibrary.css")" />
+}
+@section styles{
+
+    <link href="@AssetVersion.Url("~/assets/Site/css/product.css")" rel="stylesheet" />
+
+    @if (Model.Products != null && Model.Products.Count > 0 && !string.IsNullOrEmpty(Model.Products[0].ImageUrl))
+    {
+        var firstProduct = Model.Products[0];
+        <link rel="preload" as="image"
+              href="@firstProduct.ImageUrl"
+              imagesrcset="@(string.IsNullOrEmpty(firstProduct.MobileImageUrl) ? firstProduct.ImageUrl : firstProduct.MobileImageUrl) 480w, @(string.IsNullOrEmpty(firstProduct.TabletImageUrl) ? firstProduct.ImageUrl : firstProduct.TabletImageUrl) 900w, @firstProduct.ImageUrl 1200w"
+              imagesizes="(max-width: 768px) 48vw, (max-width: 1200px) 32vw, 300px" />
+    }
+
+    <meta property="og:title" content="@ViewBag.Title" />
+    <meta property="og:description" content="@ViewBag.Title" />
+    <meta property="og:image" content="https://zheenbeauty.com/" />
+    <meta property="og:url" content="@ViewBag.Canonical" />
+    <meta property="og:type" content="website" />
+}
+
+<!-- Back to top button -->
+<a id="backToTopButton"></a>
+
+<!-- Product -->
+<nav aria-label="breadcrumb">
+    <div class="container mt-3 mb-3 page-breadcrumb">
+        <a href="/">ژین</a>
+
+        <span><i class="expand-icon"></i></span>
+        <span aria-current="page">فروش ویژه ژین بیوتی</span>
+    </div>
+</nav>
+<section class="py-2">
+    <div class="container d-flex justify-content-between">
+
+        @*<div class="filter-container pe-3">
+            <div class="filter-brand-sidebar">
+                <span>
+                    برندها
+                </span>
+                <ul>
+                    @foreach (var brand in Model.SidebarBrands)
+                    {
+                        <li>
+                            <a href="/brand/@brand.UrlParam">@brand.Title</a>
+                        </li>
+                    }
+
+                </ul>
+            </div>
+
+        </div>*@
+        <div class="product-container">
+            <div class="d-flex justify-content-between sort-filter-block">
+                <div>
+                    <div class="d-flex">
+											<h1 style="margin-bottom:0;">فروش ویژه ژین بیوتی</h1>
+                    </div>
+                </div>
+                <div>
+                    <div class="sort-menu">
+                        <button class="hamburger-icon" onclick="sortToggleDropdown()">
+                            ☰
+                            <span>مرتب‌سازی</span>
+                        </button>
+                        <div id="dropdownMenu" class="dropdown-content">
+                            <p onclick="selectOption(event)">بیشترین بازدید</p>
+                            <p onclick="selectOption(event)">ارزان‌ترین</p>
+                            <p onclick="selectOption(event)">گران‌ترین</p>
+                            <p onclick="selectOption(event)">جدیدترین</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Product list section -->
+            <section>
+                <div class="container p-0" style="min-height: 900px">
+
+                    <!-- Repeat each card-container like before -->
+
+                    @if (Model.Products != null && Model.Products.Count > 0)
+                    {
+                        <div class="card-flex-container">
+                            @{ int productImgIndex = 0; }
+                            @foreach (var product in Model.Products)
+                            {
+                                productImgIndex++;
+
+                                <div class="card-container">
+                                   <div class="card product-card position-relative @(product.IsAvailable == false || product.Quantity == 0 ? "product-unavailable" : "")">
+                                       <div class="product-image-wrapper">
+                                           <a href="/product/@product.UrlParam" class="product-image-wrapper">
+                                               <img src="https://zheenbeauty.com/@product.ImageUrl" class="card-img-top" alt="@product.Title"
+                                                    srcset="https://zheenbeauty.com/@(string.IsNullOrEmpty(product.MobileImageUrl) ? product.ImageUrl : product.MobileImageUrl) 480w, https://zheenbeauty.com/@(string.IsNullOrEmpty(product.TabletImageUrl) ? product.ImageUrl : product.TabletImageUrl) 900w, https://zheenbeauty.com/@product.ImageUrl 1200w"
+                                                    sizes="(max-width: 768px) 48vw, (max-width: 1200px) 32vw, 300px"
+                                                    @(productImgIndex == 1 ? "fetchpriority=high" : "")
+                                                    @(productImgIndex > 4 ? "loading=lazy" : "")>
+
+                                               @if (product.IsAvailable == false || product.Quantity == 0)
+                                               {
+                                                   <div class="unavailable-badge unavailable-badgeCard">
+                                                       ناموجود
+                                                   </div>
+                                               }
+                                           </a>
+
+                                           @if (!(product.IsAvailable == false || product.Quantity == 0))
+                                           {
+                                               <div class="installment-overlay">
+                                                   <div class="installment-price">
+                                                       <span class="installment-price-number">۰</span>
+                                                       <span class="installment-currency">تومانی</span>
+                                                   </div>
+
+                                                   <div class="installment-count">
+                                                       <strong>۴</strong>
+                                                       <span>قسط</span>
+                                                   </div>
+                                               </div>
+                                           }
+                                       </div>
+                                           <!-- Discount Badge, shown only when there's a discount -->
+                                           @if (product.IsInPromotion && product.DiscountPercent != null)
+                                           {
+                                               <div class="discount-badge position-absolute bg-danger text-white p-1">
+                                                   @*۷٪*@
+                                                   @product.DiscountPercent.Value.ToString("n0")%
+                                               </div>
+                                           }
+                                           <div class="card-body text-center d-flex flex-column justify-content-between">
+                                               <div>
+                                                   <!-- Title and Color Indicator -->
+                                                   <div class="card-title-container">
+                                                       <span class="card-title text-start">@product.Brand.Title</span>
+                                                       @if (product.Products.Any(p => p.IsDeleted == false && p.IsActive && p.ColorId != null))
+                                                       {
+                                                           <span class="color-card-text">@product.Products.Count(p => p.IsDeleted == false && p.IsActive && p.ColorId != null).ToString() رنگ </span>
+                                                       }
+                                                       @*<div class="product-color"></div>*@
+                                                   </div>
+                                                   <!-- Description text, clamped to two lines -->
+                                                   <h3 class="card-text text-start">
+                                                       <a href="/product/@product.UrlParam">
+                                                           @product.Title
+                                                       </a>
+                                                   </h3>
+                                               </div>
+
+                                               @if (!(product.IsAvailable == false || product.Quantity == 0))
+                                               {
+                                                   <div>
+                                                       @if (product.IsInPromotion)
+                                                       {
+                                                           <!-- Price Section -->
+                                                           <p class="price-discount text-danger text-end">@product.AmountStr</p>
+                                                           <p class="price text-end">@product.DiscountAmountStr تومان</p>
+                                                       }
+                                                       else
+                                                       {
+                                                           //this is required for margin
+                                                           <p class="price-discount text-danger text-end"></p>
+                                                           <p class="price text-end">@product.AmountStr تومان</p>
+
+                                                       }
+                                                   </div>
+                                               }
+
+                                               @if (!(product.IsAvailable == false || product.Quantity == 0))
+                                               {
+                                                   <div class="card-labels d-flex gap-2 mt-2">
+                                                       @if (product.IsInPromotion)
+                                                       {
+                                                           if (product.DiscountAmount >= 5000000)
+                                                           {
+                                                               <span class="label-free-shipping">ارسال رایگان</span>
+
+                                                           }
+                                                       }
+                                                       else
+                                                       {
+                                                           if (product.Amount >= 5000000)
+                                                           {
+                                                               <span class="label-free-shipping">ارسال رایگان</span>
+
+                                                           }
+                                                       }
+                                                       <span class="label-instalment">خرید اقساطی</span>
+                                                   </div>
+                                               }
+                                           </div>
+                                           @*@if (product.IsAvailable == false || product.Quantity == 0)
+            {
+                <div class="unavailable-badge position-absolute bg-danger text-white p-1">
+                    ناموجود
+                </div>
+            }*@
+                                       </div>
+                                   </div>
+
+                            }
+                        </div>
+                    }
+
+                    else
+                    {
+                        <div class="no-product-block">
+                            <div class="no-product-found">
+                                <img src="~/assets/Site/images/no-product-found-full.png" alt="no-product-found" />
+                            </div>
+                            <h2 class="text-center">محصولی با این برند یافت نشد.</h2>
+                            <div class="suggest-tags-container">
+                                <a href="/brand/sheglam" class="suggest-tag-item">
+                                    شیگلم
+                                </a>
+                                <a href="/brand/note" class="suggest-tag-item">
+                                    نوت
+                                </a>
+                                <a href="/brand/ordinary" class="suggest-tag-item">
+                                    اوردینری
+                                </a>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Repeat for other card-container items... -->
+                </div>
+
+                @if (Model.PageItems != null && Model.PageItems.Count > 0)
+                {
+                    <div class="d-flex w-100 justify-content-center py-5">
+                        <div class="pagination-container" style="direction: ltr;">
+
+                            @if (ViewBag.PageId > 1)
+                            {
+                                <button class="page-nav" onclick="navigateToPage(@(ViewBag.PageId - 1))"><i class="expand-icon"></i></button>
+                            }
+
+                            @foreach (var pageItem in Model.PageItems)
+                            {
+                                if (pageItem.PageId == -1)
+                                {
+                                    <span class="dots">...</span>
+                                }
+                                else if (pageItem.IsCurrentPage)
+                                {
+                                    <button class="page-number active">@pageItem.PageId</button>
+                                }
+                                else
+                                {
+                                    <button class="page-number" onclick="navigateToPage(@pageItem.PageId)">@pageItem.PageId</button>
+                                }
+                            }
+
+                            @if (ViewBag.PageId < @Model.PageItems.Max(p => p.PageId))
+                            {
+                                <button class="page-nav" onclick="navigateToPage(@(ViewBag.PageId + 1))"><i class="expand-icon" style="transform: rotate(180deg)"></i></button>
+                            }
+
+                        </div>
+                    </div>
+                }
+
+            </section>
+        </div>
+    </div>
+</section>
+
+
+@section scripts{
+    <script src="@AssetVersion.Url("~/assets/Site/js/product.js")"></script>
+    <script>
+        function navigateToPage(pageId) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('pageid', pageId);
+            window.location.href = url.toString();
+        }
+
+        document.querySelectorAll('.product-card').forEach(function (card) {
+
+            const priceElement = card.querySelector('.price');
+            const installmentElement = card.querySelector('.installment-price-number');
+
+            if (!priceElement || !installmentElement) return;
+
+            let priceText = priceElement.textContent;
+
+            priceText = priceText
+                .replace(/[۰-۹]/g, function (digit) {
+                    return '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit);
+                })
+                .replace(/[٠-٩]/g, function (digit) {
+                    return '٠١٢٣٤٥٦٧٨٩'.indexOf(digit);
+                });
+
+            const price = parseInt(priceText.replace(/[^\d]/g, ''), 10);
+
+            if (isNaN(price)) return;
+
+            const installment = Math.round(price / 4);
+
+            installmentElement.textContent = installment.toLocaleString('fa-IR');
+        });
+    </script>
+
+     @*<script>
+         const searchInput = document.querySelector(".search-input");
+         // Live Search Input
+         document.addEventListener("DOMContentLoaded", () => {
+             const searchResults = document.getElementById("searchResults");
+
+             // Debounce function to limit API calls
+             let debounceTimeout;
+             const debounce = (callback, delay) => {
+                 clearTimeout(debounceTimeout);
+                 debounceTimeout = setTimeout(callback, delay);
+             };
+
+             // Utility function to construct the full URL for images
+             const getFullImageUrl = (relativePath) => {
+                 if (!relativePath) return ""; // Handle cases where no image URL is provided
+                 return BASE_URL + relativePath.replace(/\\/g, "/"); // Replace backslashes with forward slashes
+             };
+
+             // Fetch results from the API
+             const fetchSearchResults = async (query) => {
+                 try {
+                     if (query.trim() === "") {
+                         searchResults.innerHTML = "";
+                         searchResults.classList.remove("show");
+                         return;
+                     }
+
+                     const response = await fetch("/Home/LiveSearch", {
+                         method: "POST",
+                         headers: {
+                             "Content-Type": "application/json",
+                         },
+                         body: JSON.stringify({
+                             searchParam: query,
+                             totalCount: 6,
+                         }),
+                     });
+
+                     // Check if the response is OK and parse the JSON
+                     if (!response.ok) {
+                         throw new Error(`HTTP error! status: ${response.status}`);
+                     }
+
+                     const data = await response.json();
+                     displayResults(data);
+                     viewAllResultButtons()
+                 } catch (error) {
+                     console.error("مشکلی در دریافت اطلاعات پیش آمده:", error);
+                 }
+             };
+
+             // Display results dynamically
+             const displayResults = (results) => {
+                 if (!results || results.length === 0) {
+                     searchResults.innerHTML = "<p style='padding: 10px; text-align: center; margin-bottom:0;'>نتیجـه‌ای پیـدا نشـد!</p>";
+                     searchResults.classList.add("show");
+                     return;
+                 }
+
+                 let resultsHTML = '';
+
+                 // Define the desired order of search types
+                 const searchTypeOrder = [1, 2, 3]; // 1: Categories, 2: Brands, 3: Products
+
+                 // Iterate through the search types in the desired order
+                 searchTypeOrder.forEach((searchType) => {
+                     const result = results.find(r => r.SearchType === searchType);
+                     if (result) {
+                         resultsHTML += `<div class="search-results-section">`;
+                         if (searchType === 1) {
+                             // Categories
+                             resultsHTML += `<div class="search-results-section-title search-result-category">
+                    <strong>دستـه‌بندی‌ها</strong>
+                    <div><a href="#" class="view-all-products-link">مشاهده  نتایـج</a></div>
+                    </div>`;
+                         } else if (searchType === 2) {
+                             // Brands
+                             resultsHTML += `<div class="search-results-section-title"><strong>برنـدها</strong></div>`;
+                         } else if (searchType === 3) {
+                             // Products
+                             resultsHTML += `<div class="search-results-section-title search-result-title-product">
+                    <strong>محصـولات</strong>
+                    </div>`;
+                         }
+
+                         resultsHTML += `<div class="search-results-items-order">`;
+                         result.SearchItems.forEach((item) => {
+                             resultsHTML += `
+                <div class="search-result-item">
+                    ${item.ImageUrl ? `<img src="${getFullImageUrl(item.ImageUrl)}" alt="${item.Title}" onClick="window.location.href='${item.Url}'" />` : ''}
+                    <a href="${item.Url}" class="search-result-link${searchType === 1 ? ' search-result-link-category' :
+                                     searchType === 3 ? ' search-result-link-product' :
+                                         ''
+                                 }">${item.Title}</a>
+                </div>
+                `;
+                         });
+                         resultsHTML += `</div></div>`;
+                     }
+                 });
+
+                 resultsHTML += `
+    <div class="view-all-results-container">
+        <button class="view-all-results-button">مشاهده همه نتایـج</button>
+    </div>
+    `;
+
+                 searchResults.innerHTML = resultsHTML;
+                 searchResults.classList.add("show");
+             };
+
+             // Event listener for input
+             searchInput.addEventListener("input", (e) => {
+                 debounce(() => fetchSearchResults(e.target.value), 300);
+                 // Delay API call by 300ms
+             });
+
+             // Hide results when clicking outside
+             document.addEventListener("click", (e) => {
+                 if (!searchResults.contains(e.target) && e.target !== searchInput) {
+                     searchResults.classList.remove("show");
+                 }
+             });
+         });
+
+
+
+         function viewAllResultButtons() {
+             const viewAllProductsLink = document.querySelector('.view-all-products-link');
+             const viewAllButton = document.querySelector('.view-all-results-button');
+             viewAllButton.addEventListener('click', function () {
+                 const currentSearchValue = searchInput.value.trim();
+                 if (currentSearchValue) {
+                     const searchUrl = `/search/${encodeURIComponent(currentSearchValue)}`;
+                     window.location.href = searchUrl;
+                 }
+             });
+             viewAllProductsLink.addEventListener('click', function (event) {
+                 event.preventDefault();
+                 const currentSearchValue = searchInput.value.trim();
+                 if (currentSearchValue) {
+                     const searchUrl = `/search/${encodeURIComponent(currentSearchValue)}`;
+                     window.location.href = searchUrl;
+                 }
+             });
+         }
+
+
+         // Mobile Live Search Functionality
+         document.addEventListener('DOMContentLoaded', function () {
+             const searchModal = document.getElementById('searchModal');
+             const closeSearchModal = document.getElementById('closeSearchModal');
+             const searchInputModal = document.querySelector('#searchBoxModal .search-input');
+             const searchResultsMobile = document.getElementById('searchResultsMobile');
+
+             let debounceTimeout;
+
+             // Open modal functionality
+             document.getElementById('openSearchModal').addEventListener('click', () => {
+                 document.body.style.overflow = 'hidden';
+                 searchModal.classList.add('open');
+             });
+
+             // Close modal
+             closeSearchModal.addEventListener('click', () => {
+                 document.body.style.overflow = '';
+                 searchModal.classList.remove('open');
+                 searchResultsMobile.innerHTML = '';
+                 searchInputModal.value = '';
+             });
+
+             // Debounce function
+             const debounce = (callback, delay) => {
+                 clearTimeout(debounceTimeout);
+                 debounceTimeout = setTimeout(callback, delay);
+             };
+
+             // Fetch search results
+             const fetchSearchResults = async (query) => {
+                 if (query.trim() === '') {
+                     searchResultsMobile.innerHTML = '';
+                     return;
+                 }
+
+                 try {
+                     const response = await fetch('/Home/LiveSearch', {
+                         method: 'POST',
+                         headers: { 'Content-Type': 'application/json' },
+                         body: JSON.stringify({ searchParam: query, totalCount: 6 })
+                     });
+
+                     if (!response.ok) {
+                         throw new Error(`HTTP error! status: ${response.status}`);
+                     }
+
+                     const data = await response.json();
+                     displayResults(data);
+                 } catch (error) {
+                     console.error('Error fetching search results:', error);
+                 }
+             };
+
+             // Display results
+             const displayResults = (results) => {
+                 if (!results || results.length === 0) {
+                     searchResultsMobile.innerHTML = "<p style='padding: 10px; text-align: center;'>نتیجـه‌ای پیـدا نشـد!</p>";
+                     return;
+                 }
+
+                 let resultsHTML = '';
+
+                 // Define the desired order of search types
+                 const searchTypeOrder = [1, 2, 3]; // 1: Categories, 2: Brands, 3: Products
+
+                 // Iterate through the search types in the desired order
+                 searchTypeOrder.forEach((searchType) => {
+                     const result = results.find(r => r.SearchType === searchType);
+                     if (result) {
+                         resultsHTML += `<div class="search-results-section">`;
+                         if (searchType === 1) {
+                             // Categories
+                             resultsHTML += `<div class="search-results-section-title search-result-category">
+                    <strong>دستـه‌بندی‌ها</strong>
+                    <div><a href="#" class="view-all-products-link">مشاهده  نتایـج</a></div>
+                    </div>`;
+                         } else if (searchType === 2) {
+                             // Brands
+                             resultsHTML += `<div class="search-results-section-title"><strong>برنـدها</strong></div>`;
+                         } else if (searchType === 3) {
+                             // Products
+                             resultsHTML += `<div class="search-results-section-title search-result-title-product">
+                    <strong>محصـولات</strong>
+                    </div>`;
+                         }
+
+                         resultsHTML += `<div class="search-results-items-order">`;
+                         result.SearchItems.forEach((item) => {
+                             resultsHTML += `
+                    <div class="search-result-item">
+                        ${item.ImageUrl ? `<img src="${getFullImageUrl(item.ImageUrl)}" onClick="window.location.href='${item.Url}'" alt="${item.Title}" />` : ''}
+                        <a href="${item.Url}" class="search-result-link${searchType === 1 ? ' search-result-link-category' :
+                                     searchType === 3 ? ' search-result-link-product' : ''
+                                 }">${item.Title}</a>
+                    </div>
+                `;
+                         });
+                         resultsHTML += `</div></div>`;
+                     }
+                 });
+
+                 resultsHTML += `
+        <div class="view-all-results-container">
+            <button class="view-all-results-button">مشاهده همه نتایـج</button>
+        </div>
+    `;
+
+                 searchResultsMobile.innerHTML = resultsHTML;
+                 addViewAllEventListeners();
+             };
+
+             // Utility function to get full image URL
+             const getFullImageUrl = (relativePath) => {
+                 if (!relativePath) return '';
+                 return BASE_URL + relativePath.replace(/\\/g, '/');
+             };
+
+             // Add event listeners to "View All" buttons
+             const addViewAllEventListeners = () => {
+                 const viewAllProductsLink = searchResultsMobile.querySelector('.view-all-products-link');
+                 const viewAllResultsButton = searchResultsMobile.querySelector('.view-all-results-button');
+
+                 if (viewAllProductsLink) {
+                     viewAllProductsLink.addEventListener('click', (event) => {
+                         event.preventDefault();
+                         navigateToSearchResults();
+                     });
+                 }
+
+                 if (viewAllResultsButton) {
+                     viewAllResultsButton.addEventListener('click', navigateToSearchResults);
+                 }
+             };
+
+             // Navigate to search results page
+             const navigateToSearchResults = () => {
+                 const currentSearchValue = searchInputModal.value.trim();
+                 if (currentSearchValue) {
+                     window.location.href = `/search/${encodeURIComponent(currentSearchValue)}`;
+                 }
+             };
+
+             // Event listener for input
+             searchInputModal.addEventListener('input', (e) => {
+                 debounce(() => fetchSearchResults(e.target.value), 300);
+             });
+
+             //delete local storage for orders tab in profile if user exit from orders profile page
+             if (window.location.pathname !== '/profile' || window.location.search !== '?tab=orders') {
+                 localStorage.removeItem('selectedTab');
+             }
+         });
+
+
+     </script>*@
+}

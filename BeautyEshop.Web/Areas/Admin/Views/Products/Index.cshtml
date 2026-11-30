@@ -1,0 +1,263 @@
+﻿@model IEnumerable<BeautyEshop.Models.Entities.Product.Product>
+@using System.ComponentModel
+@using System.Reflection
+
+
+@{
+
+	var entityName = typeof(BeautyEshop.Models.Entities.Product.Product)
+									 .GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? "";
+
+	ViewBag.Title = "فهرست " + entityName;
+
+	Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+
+<div class="page-header">
+	<h1 class="page-title">@entityName</h1>
+	@*<div>
+				<ol class="breadcrumb">
+
+						<li class="breadcrumb-item" aria-current="page">
+
+									@Html.ActionLink("داشبورد", "Index","Home")
+						</li>
+						<li class="breadcrumb-item active" aria-current="page">فهرست  @entityName</li>
+				</ol>
+		</div>*@
+</div>
+
+<div class="row">
+	<div class="col-md-12">
+		<div class="card">
+			<div class="card-header">
+
+				@Html.ActionLink("افزودن", "Create", null, new { @class = "btn btn-success" })
+
+			</div>
+			<div class="card-body">
+				<div class="table-responsive">
+					<table class="table table-bordered table-modern mb-0">
+
+
+
+						<thead class="border-top">
+							<tr>
+
+								<th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.Order)</th>
+
+
+								@*<th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.Brand.Title)</th>*@
+								<th class="bg-transparent border-bottom-0">عنوان</th>
+								<th class="bg-transparent border-bottom-0">عنوان برند</th>
+
+
+
+
+								<th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.ProductGroup.Title)</th>
+
+
+
+
+
+
+
+
+
+
+
+								<th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.ImageUrl)</th>
+
+
+
+								<th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.Barcode)</th>
+								<th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.Amount)</th>
+
+
+
+
+
+
+
+								<th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.DiscountAmount)</th>
+								<th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.DiscountPercent)</th>
+
+
+
+
+
+
+
+								<th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.Quantity)</th>
+								@if (User.Identity.IsAuthenticated)
+								{
+									var identity = (System.Security.Claims.ClaimsIdentity)User.Identity;
+									string role = identity.FindFirst(System.Security.Claims.ClaimTypes.Role).Value;
+									if (role == "SuperAdmin")
+									{
+										<th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.PurchasePriceStr)</th>
+
+
+									}
+								}
+
+
+
+								<th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.MadeInBy)</th>
+								<th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.IsActive)</th>
+
+
+
+
+								<th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.CreationDateStr)</th>
+
+								<th class="bg-transparent border-bottom-0">عملیات</th>
+							</tr>
+						</thead>
+
+
+
+						<tbody>
+
+
+
+
+
+
+							@foreach (var item in Model)
+							{
+								<tr class="border-bottom">
+									<td>
+
+										@item.Order
+									</td>
+									<td>
+
+										@item.Title
+									</td>
+									<td>
+
+										@if (item.Brand != null)
+										{
+											@item.Brand.Title
+										}
+										else
+										{
+											<text>-</text>
+										}
+									</td>
+						
+									<td>
+
+										@if (item.ProductGroup != null)
+										{
+											@item.ProductGroup.Title
+										}
+										else
+										{
+											<text>-</text>
+										}
+									</td>
+							
+									<td>
+										@if (!string.IsNullOrEmpty(item.ImageUrl))
+										{
+											<img src="@item.ImageUrl" />
+										}
+										else
+										{
+											<text>تصویر موجود نیست!</text>
+										}
+									</td>
+									
+									<td>
+
+										@item.Barcode
+									</td>
+
+									<td>
+
+										@item.AmountStr
+									</td>
+
+									<td>
+
+										@item.DiscountAmountStr
+									</td>
+
+									<td>
+
+										@item.DiscountPercent
+									</td>
+
+									<td>
+
+										@item.Quantity
+									</td>
+						@if (User.Identity.IsAuthenticated)
+						{
+							var identity = (System.Security.Claims.ClaimsIdentity) User.Identity;
+							string role = identity.FindFirst(System.Security.Claims.ClaimTypes.Role).Value;
+							if (role == "SuperAdmin")
+							{
+								<td>
+
+									@item.PurchasePriceStr
+								</td>
+
+							}
+						}
+							<td>
+
+										@item.MadeInBy
+									</td>
+							<td>
+
+										@item.IsActiveStr
+									</td>
+									<td>
+
+										@item.CreationDateStr
+									</td>
+                                    <td>
+                                        @Html.ActionLink("ویرایش", "Edit", new { id = item.Id }, new { @class = "btn btn-warning" })
+                                        @Html.ActionLink("حذف", "Delete", new { id = item.Id }, new { @class = "btn btn-danger" })
+                                        @Html.ActionLink("تصاویر محصول", "index", "ProductImages", new { productId = item.Id }, new { @class = "btn btn-info" })
+                                        @if (item.ParentId == null)
+                                        {
+                                            @Html.ActionLink("ویژگی های محصول", "index", "ProductSpecs", new { productId = item.Id }, new { @class = "btn btn-primary" })
+                                            @Html.ActionLink("تگ های محصول", "index", "ProductTags", new { productId = item.Id }, new { @class = "btn btn-secondary" })
+                                            @Html.ActionLink("سفارشات این محصول", "OrdersByProduct", "Orders", new { productId = item.Id }, new { @class = "btn btn-light" })
+                                        }
+                                    </td>
+								</tr>
+							}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+
+

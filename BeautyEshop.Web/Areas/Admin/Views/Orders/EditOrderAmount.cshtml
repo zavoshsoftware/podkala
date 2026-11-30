@@ -1,0 +1,141 @@
+﻿@model BeautyEshop.Web.Areas.Admin.Data.DataImport.EditOrderAmountViewModel
+@{
+    ViewBag.Title = "ویرایش قیمت سفارش";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+@section styles{
+    <link rel="stylesheet" href="~/assets/Admin/css/jalalidatepicker.min.css" />
+    <link href="~/assets/Admin/assets/css/select2.css" rel="stylesheet" />
+    <style>
+        .alert-success {
+            color: black;
+        }
+
+        .side-app {
+            background-color: white;
+            margin: 2rem;
+            border-radius: 10px;
+        }
+    </style>
+}
+
+<h2 style="padding: 1rem;">ویرایش سفارش</h2>
+@if (ViewBag.SuccessSave != null)
+{
+    if (ViewBag.SuccessSave == true)
+    {
+        <div class="alert alert-success">سفارش شما با موفقیت ویرایش شد</div>
+    }
+    else
+    {
+        <div class="alert alert-danger">@ViewBag.ErrorMessage</div>
+    }
+}
+<div style="display:none" id="error-alert" class="alert alert-danger"></div>
+@using (Html.BeginForm("EditOrderAmount", "Orders", FormMethod.Post, new { @id = "manual-order-form" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="form-horizontal">
+        @Html.ValidationSummary(true)
+        @Html.HiddenFor(c => c.OrderId)
+        @Html.HiddenFor(c => c.SubAmount)
+        @Html.HiddenFor(c => c.TotalAmount)
+        <div class="form-group">
+
+            <div class="form-group">
+                @Html.LabelFor(model => model.SubAmount, new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    <label class="form-control w-50">@Model.SubAmount</label>
+
+                    @Html.ValidationMessageFor(model => model.SubAmount)
+                </div>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(model => model.DiscountAmount, new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    @Html.EditorFor(model => model.DiscountAmount, new { htmlAttributes = new { @class = "form-control" } })
+
+                    @Html.ValidationMessageFor(model => model.DiscountAmount)
+                </div>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(model => model.ShipmentAmount, new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    @Html.EditorFor(model => model.ShipmentAmount, new { htmlAttributes = new { @class = "form-control" } })
+
+                    @Html.ValidationMessageFor(model => model.ShipmentAmount)
+                </div>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(model => model.PaymentAmount, new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    @Html.EditorFor(model => model.PaymentAmount, new { htmlAttributes = new { @class = "form-control" } })
+
+                    @Html.ValidationMessageFor(model => model.PaymentAmount)
+                </div>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(model => model.PaymentDate, new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    <input type="text" class="form-control w-50" id="PaymentDate" name="PaymentDateText" value="@ViewBag.paymentDate"  data-jdp />
+
+                    @Html.ValidationMessageFor(model => model.PaymentDate)
+                </div>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(model => model.Description, new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    @Html.EditorFor(model => model.Description, new { htmlAttributes = new { @class = "form-control" } })
+
+                    @Html.ValidationMessageFor(model => model.Description)
+                </div>
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(model => model.IsPaid, new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    @Html.EditorFor(model => model.IsPaid, new { htmlAttributes = new { @class = "form-control" } })
+
+                </div>
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(model => model.TotalAmount, new { @class = "control-label col-md-2" })
+                <div class="col-md-10">
+                    <label class="form-control w-50">@Model.TotalAmount</label>
+
+                    @Html.ValidationMessageFor(model => model.TotalAmount)
+                </div>
+            </div>
+
+            <div class="form-group" id="buttons">
+                <div class="col-md-offset-2 col-md-10">
+                    <input type="submit" value="ویرایش" class="btn btn-primary" />
+                    @Html.ActionLink("بازگشت به فهرست", "Index")
+                </div>
+            </div>
+
+        </div>
+    </div>
+}
+
+@section scripts{
+    <script src="~/assets/Admin/js/jalalidatepicker.min.js"></script>
+    <script>
+        jalaliDatepicker.startWatch({
+            // تنظیمات مورد نیاز، در صورت لزوم
+        });
+
+
+                //$('form').submit(function (e) {
+
+                //	var expireDate = document.getElementById('ExpireDate');
+                //	if (expireDate == null || expireDate.value.length <= 0 || expireDate == "") {
+                //		ErrorToast('لطفا تاریخ پرداخت را پر کنید');
+                //		e.preventDefault(); // Prevent form submission
+                //	}
+                //});
+    </script>
+}
+

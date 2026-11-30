@@ -1,0 +1,96 @@
+﻿@{
+    ViewBag.Title = "افزایش قیمت محصولات";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                اعمال تخفیف برندها
+            </div>
+            <div class="card-body">
+                @using (Html.BeginForm(null, null, FormMethod.Post, new { enctype = "multipart/form-data", @id = "priceIncreaseForm" }))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-horizontal pt-5">
+                        @Html.ValidationSummary(true)
+
+                        <div class="form-group d-flex flex-wrap" style="gap: 10px;">
+                            @foreach (var brand in ViewBag.BrandId)
+                            {
+                                <div class="checkbox" style="flex-basis: 25%; flex-grow: 1;">
+                                    <label>
+                                        <input type="checkbox" name="brands" value="@brand.Value" />
+                                        @brand.Text
+                                    </label>
+                                </div>
+                            }
+                        </div>
+
+                        <input type="text" id="increasePercent" name="increasePercent" class="form-control text-center mt-5 mb-5" placeholder="درصد افزایش(مثلا:10%)" />
+
+                        <div class="form-group" id="buttons">
+                            <div class="col-md-offset-2 col-md-10">
+                                <input type="button" id="submitForm" value="ایجاد" class="btn btn-success" />
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script>
+        document.getElementById("submitForm").addEventListener("click", function () {
+            var input = document.getElementById("increasePercent").value;
+            var regex = /^(100|[1-9]?[0-9])%$/;
+
+            if (input == null || input.length === 0) {
+                ErrorToast("لطفا درصد افزایش کالاها را بنویسید");
+                return;
+            }
+
+            if (!regex.test(input)) {
+                ErrorToast("لطفا مقدار درصد معتبر وارد کنید");
+                return;
+            }
+
+            var checkboxes = document.querySelectorAll('input[name="brands"]:checked');
+            if (checkboxes.length === 0) {
+                ErrorToast("لطفا حداقل یکی از برندها را انتخاب کنید");
+                return;
+            }
+
+            var selectedBrands = [];
+            checkboxes.forEach(function (checkbox) {
+                selectedBrands.push(checkbox.value);
+            });
+
+            var formData = {
+                increasePercent: input,
+                brands: selectedBrands
+            };
+
+            $.ajax({
+                url: '@Url.Action("PriceIncreaseByBrand", "Products")',
+                type: 'POST',
+                data: JSON.stringify(formData),
+                contentType: 'application/json; charset=utf-8',
+                success: function (response) {
+                    if (response == "success") {
+                        SuccessToast("قیمت کالاها با موفقیت افزایش پیدا کرد");
+                    }
+                    else {
+                        ErrorToast("لطفا تمام مقادیر را وارد کنید")
+                    }
+                },
+                error: function (xhr, status, error) {
+                    ErrorToast("خطایی رخ داد: " + error);
+                }
+            });
+        });
+    </script>
+}

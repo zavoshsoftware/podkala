@@ -1,0 +1,100 @@
+﻿
+@{
+    Layout = null;
+}
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Maintenance</title>
+
+
+    <link href="@AssetVersion.Url("~/assets/Site/css/Maintenance.css")" rel="stylesheet" />
+</head>
+<body>
+    <div class="container">
+
+
+        <div class="logo">
+            <img src="~/assets/Site/images/Group.png" alt="Logo" />
+        </div>
+
+
+        <div class="title">
+            سایت در حال بروزرسانی است
+        </div>
+
+        <div class="subtitle">
+            لطفا بعداً به سایت مراجعه کنید
+        </div>
+
+
+
+        <div class="counter-box">
+
+            <div class="counter-title">
+                زمان بروزرسانی سایت
+            </div>
+
+            <div class="timer">
+                <div class="time-box">
+                    <div id="days">00</div>
+                    <div class="label">روز</div>
+                </div>
+
+                <div class="time-box">
+                    <div id="hours">00</div>
+                    <div class="label">ساعت</div>
+                </div>
+
+                <div class="time-box">
+                    <div id="minutes">00</div>
+                    <div class="label">دقیقه</div>
+                </div>
+
+                <div class="time-box">
+                    <div id="seconds">00</div>
+                    <div class="label">ثانیه</div>
+                </div>
+            </div>
+
+        </div>
+        <div class="bg-image">
+            <img src="~/assets/Site/images/favicon.png" alt="background">
+        </div>
+    </div>
+    <script>
+        const startDate = new Date(2025, 5, 3, 10, 0, 0).getTime();
+        const endDate = new Date(2026, 4, 19, 12, 0, 0).getTime();
+
+        function updateCounter() {
+            const now = new Date().getTime();
+
+            if (now < startDate) {
+                document.querySelector(".counter-title").innerHTML = "بروزرسانی هنوز شروع نشده";
+                return;
+            }
+
+            if (now > endDate) {
+                document.querySelector(".counter-title").innerHTML = "بروزرسانی کامل شد";
+                return;
+            }
+
+            let distance = endDate - now;
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerHTML = days;
+            document.getElementById("hours").innerHTML = hours;
+            document.getElementById("minutes").innerHTML = minutes;
+            document.getElementById("seconds").innerHTML = seconds;
+        }
+
+        setInterval(updateCounter, 1000);
+        updateCounter();
+    </script>
+</body>
+</html>

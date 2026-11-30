@@ -1,0 +1,295 @@
+﻿@model BeautyEshop.Models.Entities.Product.Brand
+
+@{
+    ViewBag.Title = "ویرایش " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString());
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<div class="page-header">
+    <h1 class="page-title">@Html.DisplayNameFor(model => model).ToString()</h1>
+    <div>
+        <ol class="breadcrumb"> 
+            
+            <li class="breadcrumb-item" aria-current="page">  
+            
+                  @Html.ActionLink("داشبورد", "Index","Home")
+            </li>
+            <li class="breadcrumb-item" aria-current="page">  
+            
+                  @Html.ActionLink("فهرست " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString()), "Index")
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">ویرایش @Html.DisplayNameFor(model => model)</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+
+              ویرایش   @Html.DisplayNameFor(model => model)
+                                      
+            </div>
+            <div class="card-body">
+
+
+
+
+
+
+@using (Html.BeginForm("Edit","Brands",FormMethod.Post, new { enctype = "multipart/form-data" })) 
+{
+    @Html.AntiForgeryToken()
+    
+                <div class="form-horizontal">
+                    <hr />
+                    @Html.ValidationSummary(true)
+                    @Html.HiddenFor(model => model.Id)
+                    @Html.HiddenFor(model => model.ImageUrl)
+                    @Html.HiddenFor(model => model.LastModifierUserId)
+                    @Html.HiddenFor(model => model.CreatorUserId)
+
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Title, new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.Title, new { htmlAttributes = new { @class = "form-control" } })
+
+                            @Html.ValidationMessageFor(model => model.Title)
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.TitleEn, new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.TitleEn, new { htmlAttributes = new { @class = "form-control" } })
+
+                            @Html.ValidationMessageFor(model => model.TitleEn)
+                        </div>
+                    </div>
+                        
+                    <div class="form-group">
+	                    @Html.LabelFor(model => model.UrlParam, new { @class = "control-label col-md-2" })
+	                    <div class="col-md-10">
+            
+            
+		                    @Html.EditorFor(model => model.UrlParam, new { htmlAttributes = new { @class = "form-control" } })
+
+
+		                    @Html.ValidationMessageFor(model => model.UrlParam)
+	                    </div>
+                    </div>
+                    <div class="form-group">
+	                    @Html.LabelFor(model => model.TitleTag, new { @class = "control-label col-md-2" })
+	                    <div class="col-md-10">
+            
+            
+		                    @Html.EditorFor(model => model.TitleTag, new { htmlAttributes = new { @class = "form-control" } })
+
+
+		                    @Html.ValidationMessageFor(model => model.TitleTag)
+	                    </div>
+                    </div>
+
+                    <div class="form-group">
+	                    @Html.LabelFor(model => model.MetaDescriptionTag, new { @class = "control-label col-md-2" })
+	                    <div class="col-md-10">
+            
+            
+		                    @Html.EditorFor(model => model.MetaDescriptionTag, new { htmlAttributes = new { @class = "form-control" } })
+
+
+		                    @Html.ValidationMessageFor(model => model.MetaDescriptionTag)
+	                    </div>
+                    </div>
+                    <div class="form-group">
+	                    @Html.LabelFor(model => model.BrandGroupId, new { @class = "control-label col-md-2" })
+	                    <div class="col-md-10">
+                
+		                    @Html.DropDownList("BrandGroupId", null ,"انتخاب کنید...", new { @class = "form-control form-select select2", data_bs_placeholder = "Select" })
+                 
+		                    @Html.ValidationMessageFor(model => model.BrandGroupId)
+	                    </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.ImageUrl, new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            <div class="row">
+                                <div class="col-6">
+                                    <input accept="image/*" class="form-control" id="fileupload_ImageUrl" name="fileupload_ImageUrl" type="file">
+                                </div>
+                                <div class="col-6">
+                                    <div class="input-group-append bg-transparent">
+                                        <span class="input-group-text bg-transparent">
+                                            <img id="preview-ImageUrl" src="@Model.ImageUrl" alt="Preview-ImageUrl" class="img-fluid" style="max-height: 100px;">
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mt-2">
+                                <div class="col-6">
+                                    <button id="delete-image" class="btn btn-danger" type="button" @if (string.IsNullOrEmpty(Model.ImageUrl)) { <text> disabled</text> }>حذف تصویر</button>
+                                </div>
+                            </div>
+
+                            <!-- Bootstrap Modal for Confirmation -->
+                            <div class="modal fade" style="top:40%;" id="deleteConfirmationModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel" aria-hidden="true">
+                                <div class="modal-dialog" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="deleteModalLabel">تایید حذف تصویر</h5>
+                                            <button onclick="$('#deleteConfirmationModal').modal('hide');" type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                        <div class="modal-body">
+                                            آیا از حذف تصویر اطمینان دارید؟
+                                        </div>
+                                        <div class="modal-footer" style="justify-content:flex-start">
+                                            <button type="button" class="btn btn-secondary" onclick="$('#deleteConfirmationModal').modal('hide');" data-dismiss="modal">لغو</button>
+                                            <button type="button" class="btn btn-danger" id="confirm-delete">حذف</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <script>
+document.addEventListener('DOMContentLoaded', function () {
+    var fileInput = document.getElementById('fileupload_ImageUrl');
+    var hiddenImage = document.getElementById('ImageUrl');
+    var previewImg = document.getElementById('preview-ImageUrl');
+    var deleteButton = document.getElementById('delete-image');
+    var confirmDeleteButton = document.getElementById('confirm-delete');
+    var modelImageUrl = '@Model.ImageUrl';
+    var modelId = '@Model.Id';
+    if (modelImageUrl === '') {
+        deleteButton.disabled = true;
+    } else {
+        deleteButton.disabled = false;
+    }
+    fileInput.addEventListener('change', function () {
+        var file = this.files[0];
+        if (file) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                previewImg.src = e.target.result;
+                previewImg.style.display = 'block';
+                deleteButton.disabled = true;
+            }
+            reader.readAsDataURL(file);
+        } else {
+            previewImg.src = '';
+            previewImg.style.display = 'none';
+        }
+    });
+
+    deleteButton.addEventListener('click', function () {
+        if (!deleteButton.disabled) {
+            $('#deleteConfirmationModal').modal('show');
+        }
+    });
+    confirmDeleteButton.addEventListener('click', function () {
+        $.ajax({
+            url: '/Admin/Brands/DeleteImageUrl',
+            type: 'POST',
+            data: { id: modelId },
+            success: function (response) {
+                if (response==="success") {
+                    previewImg.src = '';
+                    deleteButton.disabled = true;
+                    fileInput.value = '';
+                    hiddenImage.value = '';
+                    $('#deleteConfirmationModal').modal('hide');
+                } else {
+                    alert('خطا در حذف تصویر.');
+                }
+            },
+            error: function () {
+                alert('Error occurred while deleting the image.');
+            }
+        });
+    });
+});
+                            </script>
+
+                            @Html.ValidationMessageFor(model => model.ImageUrl)
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Body, new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            <div class="card">
+                                <div class="card-body">
+                                    <textarea class="content-body" id="Body" name="Body">
+          @Html.Raw(Model.Body)
+        </textarea>
+                                </div>
+                            </div>
+
+                            @Html.ValidationMessageFor(model => model.Body)
+                        </div>
+                    </div>
+                    <div class="form-group">
+	                    <div class="col-md-2">
+		                    @Html.LabelFor(model => model.IsInSidebar)
+	                    </div>
+	                    <div class="col-md-10">
+		                    @Html.EditorFor(model => model.IsInSidebar, new { htmlAttributes = new { @class = "form-check-input" } })
+		                    @Html.ValidationMessageFor(model => model.IsInSidebar)
+	                    </div>
+                    </div>
+                    <div class="form-group">
+											<div class="col-md-2">
+												@Html.LabelFor(model => model.IsInHome)
+											</div>
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.IsInHome, new { htmlAttributes = new { @class = "form-check-input" } })
+                            @Html.ValidationMessageFor(model => model.IsInHome)
+                        </div>
+                    </div>
+                    <div class="form-group">
+											<div class="col-md-2">
+												@Html.LabelFor(model => model.IsActive)
+											</div>
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.IsActive, new { htmlAttributes = new { @class = "form-check-input" } })
+                            @Html.ValidationMessageFor(model => model.IsActive)
+                        </div>
+                    </div>
+
+                    @Html.HiddenFor(model => model.CreationDate)
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Description, new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.Description, new { htmlAttributes = new { @class = "form-control" } })
+
+                            @Html.ValidationMessageFor(model => model.Description)
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="buttons">
+                        <div class="col-md-offset-2 col-md-10">
+                            <input type="submit" value="ثبت" class="btn btn-primary" />
+
+                        </div>
+                    </div>
+                </div>
+}
+
+
+
+ </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+

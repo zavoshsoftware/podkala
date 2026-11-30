@@ -1,0 +1,78 @@
+﻿@model BeautyEshop.Web.ViewModels.Account.FavouritesViewModel
+<!-- Favorite Tab -->
+<div id="favorites" class="">
+    <h1>علاقه‌مندی‌ها</h1>
+    @if (Model.Products.Any())
+    {
+        <div class="profile-favorites">
+            <!-- Product Card -->
+
+            @foreach (var product in Model.Products)
+            {
+                <div class="card product-card position-relative">
+                    <a href="/product/@product.UrlParam">
+                        <img src="@product.ImageUrl" class="card-img-top" alt="Product 1"
+                             srcset="@(string.IsNullOrEmpty(product.MobileImageUrl) ? product.ImageUrl : product.MobileImageUrl) 480w, @(string.IsNullOrEmpty(product.TabletImageUrl) ? product.ImageUrl : product.TabletImageUrl) 900w, @product.ImageUrl 1200w"
+                             sizes="(max-width: 576px) 480px, (max-width: 992px) 900px, 1200px">
+                    </a>
+                    <!-- Discount Badge, shown only when there's a discount -->
+                    @if (product.IsInPromotion && product.DiscountPercent != null)
+                    {
+                        <div class="discount-badge position-absolute bg-danger text-white p-1">
+                            @product.DiscountPercent.Value.ToString("n0")%
+                        </div>
+                    }
+                    <div class="card-body text-center d-flex flex-column justify-content-between">
+                        <div>
+                            <!-- Title and Color Indicator -->
+                            <div class="card-title-container">
+                                <h5 class="card-title text-start">
+                                    @(product.Brand?.Title)
+                                </h5>
+                                @*<div class="product-color"></div>*@
+                            </div>
+                            <!-- Description text, clamped to two lines -->
+                            <a class="text-decoration-none text-dark" href="#">
+                                <p class="card-text text-start">
+                                    @product.Title
+
+                                </p>
+                            </a>
+                        </div>
+                        <div>
+                            <!-- Price Section -->
+                            @if (product.IsInPromotion)
+                            {
+                                <p class="price-discount text-danger text-end">@product.AmountStr</p>
+                                <p class="price text-end">@product.DiscountAmountStr تومان</p>
+                            }
+                            else
+                            {
+                                <p class="price-discount text-danger text-end"></p>
+                                <p class="price text-end">@product.AmountStr تومان</p>
+                            }
+                        </div>
+                        <div class="product-actions">
+                            <button class="remove-favorite" data-id="@product.Id" onclick="deleteFavoriteCard(this)">
+                                <i class="custom-icon-base profile-trash-icon" aria-hidden="true"></i>
+                            </button>
+                            <button onclick="window.location.href='/product/@product.UrlParam'" class="add-to-cart">مشاهده</button>
+                        </div>
+                    </div>
+                </div>
+            }
+            <!-- Repeat for more products -->
+        </div>
+
+    }
+    else
+    {
+        <div class="no-product-block">
+            <div class="no-product-found">
+                <img src="~/assets/Site/images/no-favorite-product.png" alt="no-product-found" />
+            </div>
+            <h5 class="no-product-block-text text-center">هنوز هیچ محصولی به علاقه‌مندی‌های شما اضافه نشده است!</h5>
+        </div>
+    }
+</div>
+

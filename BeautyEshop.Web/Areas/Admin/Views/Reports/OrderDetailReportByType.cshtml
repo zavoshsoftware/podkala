@@ -1,0 +1,139 @@
+﻿@using BeautyEshop.Web.Helpers
+@model IEnumerable<BeautyEshop.Web.ViewModels.Order.OrderDetailReportViewModel>
+@{
+    ViewBag.Title = "گزارش سفارشات بر اساس نوع سفارش";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+@section styles{
+    <link rel="stylesheet" href="~/assets/Admin/css/jalalidatepicker.min.css" />
+    <style>
+        .img-fluid {
+            width: 50px;
+            height: auto;
+        }
+
+        .table-responsive .bg-dark th {
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+}
+
+<div class="page-header">
+    <h1 class="page-title">@ViewBag.Title</h1>
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            @Html.ActionLink("داشبورد", "Index", "Home")
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">@ViewBag.Title</li>
+    </ol>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <form method="get" action="@Url.Action("OrderDetailReportByType", "Reports")">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="startDate">تاریخ شروع:</label>
+                                <input class="form-control" name="startDateString" type="text" id="startDate"
+                                       value="@(DateConvertor.ToPersianDate(ViewBag.StartDateString))"  data-jdp />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="endDate">تاریخ پایان:</label>
+                                <input class="form-control" name="endDateString" type="text" id="endDate"
+                                       value="@(DateConvertor.ToPersianDate(ViewBag.EndDateString))"  data-jdp />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="orderType">نوع سفارش:</label>
+                                @Html.DropDownList("orderType", (IEnumerable<SelectListItem>)ViewBag.OrderTypeList, new { @class = "form-control" })
+                            </div>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-center">
+                            <div class="form-group d-flex">
+                                <button type="submit" class="btn btn-primary">جستجو</button>
+                                <button type="button" class="btn btn-secondary" id="printButton">پرینت جدول</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-modern text-nowrap mb-0 ">
+                        <thead class="border-top bg-dark text-white">
+                            <tr>
+                                <th class="bg-transparent border-bottom-0">تصویر</th>
+                                <th class="bg-transparent border-bottom-0">نام کالا</th>
+                                <th class="bg-transparent border-bottom-0">تاریخ فاکتور</th>
+                                <th class="bg-transparent border-bottom-0">شماره سفارش</th>
+                                <th class="bg-transparent border-bottom-0">نوع سفارش</th>
+                                <th class="bg-transparent border-bottom-0">تعداد</th>
+                                <th class="bg-transparent border-bottom-0">قیمت</th>
+                                <th class="bg-transparent border-bottom-0">مبلغ کل</th>
+                                <th class="bg-transparent border-bottom-0">وضعیت</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr class="border-bottom">
+                                    <td><img src="@item.ImageUrl" class="img-fluid" /></td>
+                                    <td>@item.Title</td>
+                                    <td>@item.CreationDate</td>
+                                    <td>@item.OrderId</td>
+                                    <td>@item.OrderType</td>
+                                    <td>@item.Quantity</td>
+                                    <td>@item.Amount.ToString("n0") تومان</td>
+                                    <td>@item.RowAmount.ToString("n0") تومان</td>
+                                    <td>@item.IsPaid</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script src="~/assets/Admin/js/jalalidatepicker.min.js"></script>
+    <script>
+    jalaliDatepicker.startWatch({
+        // تنظیمات مورد نیاز، در صورت لزوم
+    });
+
+        document.getElementById("printButton").addEventListener("click", function () {
+            $.ajax({
+                type: "POST",
+                url: "/Admin/Reports/OrderDetailByOrderTypePrint",
+                data: JSON.stringify({ orderDetailsList: @Html.Raw(Json.Encode(Model)) }),
+                contentType: "application/json; charset=utf-8",
+                success: function (response) {
+                    var newWindow = window.open("", "_blank");
+
+                    newWindow.document.write(response);
+
+                    newWindow.document.close();
+                    newWindow.focus();
+                    newWindow.print();
+                },
+                error: function () {
+                    ErrorToast("خطایی رخ داد، لطفا دوباره تلاش کنید.");
+                }
+            });
+        });
+    </script>
+}
+
+

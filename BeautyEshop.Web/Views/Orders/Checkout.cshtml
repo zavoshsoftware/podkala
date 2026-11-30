@@ -1,0 +1,405 @@
+﻿@model BeautyEshop.Web.ViewModels.Order.CheckoutViewModel
+@{
+    ViewBag.Title = "نهایی سازی خرید از ژین بیوتی";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section styles{
+    <!--select2 library-->
+    <link href="@AssetVersion.Url("~/assets/Admin/assets/css/select2.css")" rel="stylesheet" />
+
+
+    <link href="@AssetVersion.Url("~/assets/Site/bootstrap-5.3.3/css/select2-bootstrap-5-theme.min.css")" rel="stylesheet" />
+    <link href="@AssetVersion.Url("~/assets/Site/css/checkout.css")" rel="stylesheet" />
+
+}
+
+
+
+<div class="container my-3">
+    @*<p class="alert alert-danger mb-4" style="color:#fff">
+        به دلیل تعطیلی اداره پست، سفارشات در تاریخ 15 فروردین 1405 ارسال خواهند شد.
+        </p>*@
+    <div class="checkout-section accordion w-100 mb-4" id="accordionExample">
+        <div class="checkout-header checkout-product-section accordion-header d-flex justify-content-between align-items-center"
+             role="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-collapseOne"
+             aria-expanded="true" aria-controls="collapseOne">
+            <h5><i class="custom-icon-base checkout-product-icon"></i> اقلام سفارش</h5>
+            <span class="checkout-product-mobile-accordion"><i class="custom-icon-base accordion-expand-icon"></i></span>
+        </div>
+        <div id="panelsStayOpen-collapseOne" class="accordion-collapse collapse show"
+             data-bs-parent="#accordionExample">
+            <div class="accordion-body">
+
+
+                @foreach (var product in Model.Products)
+                {
+
+                    <div class="checkout-product-card w-100 d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <div class="checkout-product-img">
+                                <img class="img-fluid" src="@product.Product.Parent.ImageUrl"
+                                     alt="checkout-product-image"
+                                     srcset="@(string.IsNullOrEmpty(product.Product.Parent.MobileImageUrl) ? product.Product.Parent.ImageUrl : product.Product.Parent.MobileImageUrl) 480w, @(string.IsNullOrEmpty(product.Product.Parent.TabletImageUrl) ? product.Product.Parent.ImageUrl : product.Product.Parent.TabletImageUrl) 900w, @product.Product.Parent.ImageUrl 1200w"
+                                     sizes="(max-width: 576px) 480px, (max-width: 992px) 900px, 1200px">
+                            </div>
+                            <div class="checkout-product-info">
+                                <label class="product-title lable-color mb-2">
+                                    <span class="pe-2">
+                                        @product.Product.Title
+                                    </span>
+
+                                </label>
+                                <div class="checkout-color-info d-flex gap-2">
+                                    <span>تعداد:</span>
+                                    <span class="checkout-color-name lable-color"> @product.Quantity </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="checkout-product-price">
+                            <div class="checkout-product-single-price mb-2">قیمت: <span>@product.Amount</span> </div>
+                            <div class="checkout-product-total-price">جمع‌کل: <span>@product.RowAmount</span> </div>
+                        </div>
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+
+    <div class="checkout-section w-100 mb-4 checkout-factor-section">
+        <h5 class="w-100 checkout-title">
+            <i class="custom-icon-base checkout-fs-icon"></i> جزئیـات فاکتور
+        </h5>
+        <div class="checkout-invoice-details">
+            <div class="checkout-invoice-item">
+                <span class="checkout-invoice-label">جمـع فاکتور</span>
+                <span class="checkout-invoice-amount" id="invoiceSubTotal">@Model.SubTotal </span>
+            </div>
+            <div class="checkout-invoice-item">
+                <span class="checkout-invoice-label">تـخفیف</span>
+                <span class="checkout-invoice-amount" id="invoiceDiscount">@Model.DiscountAmount </span>
+            </div>
+            <div class="checkout-invoice-item">
+                <span class="checkout-invoice-label">هزینه ارسـال</span>
+                <span class="checkout-invoice-amount" id="invoiceShipment">@Model.ShipmentAmount </span>
+            </div>
+            <div class="checkout-invoice-item">
+                <span class="checkout-invoice-label">مبلغ استفاده شده از اعتبار</span>
+                <span class="checkout-invoice-amount" id="invoiceWallet">0 تومان </span>
+            </div>
+            <div class="checkout-invoice-item">
+                <span class="checkout-invoice-label">مجموع قابل پرداخت</span>
+                <span class="checkout-invoice-amount" id="invoiceTotal">@Model.Total </span>
+            </div>
+        </div>
+    </div>
+    <div class="checkout-section w-100 mb-4">
+        <h5 class="w-100 checkout-title"><i class="custom-icon-base checkout-customer-icon"></i> اطلاعـات مشتری</h5>
+        <div class="checkout-customer-info d-flex justify-content-center gap-2 flex-wrap pt-3">
+            <div class="checkout-customer-field col-lg-5">
+                <label for="fname">نام:*</label>
+                <input type="text" name="fname" id="fname" value="@Model.User.FirstName">
+            </div>
+            <div class="checkout-customer-field col-lg-5">
+                <label for="lname">نام خانوادگی:*</label>
+                <input type="text" name="lname" id="lname" value="@Model.User.LastName">
+            </div>
+            <div class="checkout-customer-field col-lg-5">
+                <label for="cellnumber">موبایل:*</label>
+                <input type="text" name="cellnumber" id="cellnumber" value="@Model.User.PhoneNumber" readonly title="این همان شماره موبایلی است که با آن وارد شده‌اید و قابل ویرایش نیست.">
+            </div>
+            <div class="checkout-customer-field col-lg-5">
+                <label for="email">ایمیل:</label>
+                <input type="text" name="email" id="email" value="@Model.User.Email">
+            </div>
+        </div>
+    </div>
+
+    <div class="checkout-section w-100 mb-4">
+        <div class="checkout-header d-flex justify-content-between align-items-center">
+            <h5><i class="custom-icon-base checkout-address-icon"></i> ارسـال بـه</h5>
+            @*<button class="checkout-saved-address-btn" type="button" data-bs-toggle="modal"
+                                                data-bs-target="#savedAddressModal ">
+                        آدرس‌های ذخیره شده
+                </button>*@
+        </div>
+        <div class="checkout-address-info d-flex justify-content-center align-items-baseline gap-3 flex-wrap py-3">
+            <div class="flex-column col-md-5 col-12">
+                <div class="checkout-address-field">
+                    <label for="postalCode">کد پستی:</label>
+                    <input type="text" id="postalCode" placeholder="مثال: 3323355378">
+                </div>
+                <div class="checkout-address-field">
+                    <label for="province">استان:</label>
+                    <select id="ddlProvince" class="form-select select2">
+                        <option>انتخاب استان</option>
+                        @foreach (var province in Model.Provinces)
+                        {
+                            <option value="@province.Id">@province.Title</option>
+
+                        }
+                    </select>
+                    @*<input type="text" id="province" placeholder="--- استان ---">*@
+                </div>
+                <div class="checkout-address-field">
+                    <label for="city">شهر:*</label>
+                    <select id="ddlcity" class="form-select select2">
+                        <option value="0">انتخاب شهر</option>
+
+                    </select>
+                </div>
+                <div class="checkout-address-field">
+                    <label for="addressPhone">تلفن:</label>
+                    <input type="text" id="addressPhone" placeholder="مثال: 021-88888888">
+                </div>
+            </div>
+            <div class="checkout-address-field col-md-5 col-12 align-items-baseline">
+                <label for="address">آدرس:*</label>
+                <textarea id="address" placeholder="آدرس خود را وارد کنید." rows="8"></textarea>
+            </div>
+            <div class="checkout-address-field col-md-5 col-12 align-items-baseline">
+                <label for="customerDesc">توضیحات:</label>
+                <textarea id="customerDesc" placeholder="اگر توضیحاتی دارید در این بخش وارد کنید." rows="8"></textarea>
+            </div>
+        </div>
+    </div>
+    @* } *@
+
+    @* Add Address Modal *@
+    <div class="modal fade" id="addAddressModal" tabindex="-1" aria-labelledby="add-address-modal-Label"
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="checkout-header d-flex justify-content-between align-items-center">
+                    <h5 id="saved-address-ModalLabel"><i class="custom-icon-base checkout-address-icon"></i>افـزودن آدرس</h5>
+                    <button type="button" class="add-address-btn">ثـبت</button>
+                </div>
+                <div class="modal-body">
+                    <div class="checkout-address-info d-flex justify-content-center align-items-baseline gap-3 flex-wrap py-3">
+                        <div class="flex-column col-md-5 col-12">
+                            <div class="checkout-address-field">
+                                <label for="postal-code">کد پستی:</label>
+                                <input type="text" id="postal-code" placeholder="مثال: 3323355378">
+                            </div>
+                            <div class="checkout-address-field">
+                                <label for="province">استان:</label>
+                                <input type="text" id="province" placeholder="--- استان ---">
+                            </div>
+                            <div class="checkout-address-field">
+                                <label for="city">شهر:</label>
+                                <input type="text" id="city" placeholder="شیراز">
+                            </div>
+                            <div class="checkout-address-field">
+                                <label for="phone">تلفن:</label>
+                                <input type="text" id="address-phone" placeholder="مثال: 09121231234">
+                            </div>
+                        </div>
+                        <div class="checkout-address-field col-md-5 col-12 align-items-baseline">
+                            <label for="address">آدرس:</label>
+                            <textarea id="address" placeholder="آدرس خود را وارد کنید." rows="8"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="checkout-section w-100 mb-4">
+        <h5 class="w-100 checkout-title">
+            <i class="custom-icon-base checkout-time-icon"></i> شیـوه ارسـال
+        </h5>
+        <div class="checkout-delivery py-sm-4 px-sm-5">
+            <div class="checkout-delivery-type">
+                <div id="immediateDelivery" class="d-flex justify-content-between">
+                    <div>
+                        <p class="alert alert-info" style="text-align: justify">سفارشات از طریق شرکت های پست خصوصی (تیپاکس یا چاپار) ارسال خواهند شد و 3 الی 4 روز کاری بعد از ثبت سفارش به دست شما خواهند رسید. در صورتی که شهر انتخابی شما تهران باشد، می‌توانید گزینه ارسال فوری را انتخاب کنید.</p>
+
+                        <div class="mt-4" style="border: 1px solid #000; padding: 10px; border-radius: 5px">
+                            <div>
+                                <input type="radio" id="postalDeliveryRadio" name="delivery-type-radio" value="postal" checked>
+                                <label for="postalDeliveryRadio"><span>ارسال از طریق تیپاکس</span></label>
+                            </div><p style="font-size: 14px; color: #5e5e5e; text-align: justify">
+                                بین 3 الی 4 روز کاری بعد از سفارش به دست شما خواهد رسید.
+                            </p>
+                            <div class="mt-3">
+                                <input type="radio" id="immediateDeliveryRadio" name="delivery-type-radio" value="immediate" disabled>
+                                <label for="immediateDeliveryRadio" id="immediateDeliveryText"><span>ارسال فوری (فقط شهر تهران)</span></label>
+                            </div>
+                            <p id="immediateDeliveryDescription" style="font-size: 14px; text-align: justify">
+                                ارسال 2 تا 4 ساعت پس از ثبت سفارش در روزهای شنبه تا چهارشنبه قبل از ساعت ۱۷ و پنجشنبه تا ساعت 12 - <b id="immediateDeliveryCost" style="color:red">هزینه ارسال برابر با تعرفه اسنپ، درب منزل به عهده مشتری‌</b>‌ است.
+                            </p>
+
+                        </div>
+
+                        @*<input type="checkbox" id="immediateDeliveryCheckbox" name="delivery-type" value="immediate" style="display:none">*@
+
+                        @*<div class="mt-4" style="border: 1px solid #000; padding: 10px; border-radius: 5px">
+                            <div class="row">
+                                <div class="col-md-10">
+                                    <input type="checkbox" id="isUseWalletCheckbox" @(Model.User.WalletAmount <= 0 || Model.User.WalletAmount == null ? "disabled" : "") name="isUseWallet">
+                                    <label for="isUseWalletCheckbox" id="isUseWalletText"> <span>میخواهم از اعتبارم استفاده کنم</span></label>
+                                </div>
+                                <div class="col-md-2">
+                                    اعتبار شما : @(Model.User.WalletAmount.HasValue ? Model.User.WalletAmount.Value.ToString("n0") : "0")
+                                </div>
+                            </div>
+                        </div>*@
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    @*<p class="alert alert-danger mb-4 text-right " style="color: #fff; direction: rtl;">
+                به دلیل تعطیلی اداره پست، سفارشات در تاریخ 16 فروردین 1404 ارسال خواهند شد.
+        </p>*@
+    <div class="checkout-buttons w-100 text-end">
+
+        <div class="checkout-section w-100 mb-4">
+            <h5 class="w-100 checkout-title">
+                <i class="custom-icon-base checkout-payment-icon"></i> درگـاه پـرداخت
+            </h5>
+            <div class="checkout-payment py-md-4 px-md-5 d-flex align-items-center container-fluid">
+                <div class="bank-selection w-100">
+
+                    @* درگاه اسنپ *@
+                    @{
+                        var snappGateway = Model.PaymentGateways?.FirstOrDefault(g => g.Summary == "snapp");
+                    }
+                    @if (snappGateway != null)
+                    {
+                        <div class="w-50 bank-container"
+                             id="snappPanel"
+                             data-value="@snappGateway.Summary"
+                             onclick="selectBank(this)">
+                            <div class="d-flex justify-content-center align-items-center">
+                                <div class="bank-logo">
+                                    <img src="/assets/Site/images/snappPay.png" alt="@snappGateway.Title">
+                                </div>
+                                <div class="d-block">
+                                    <p class="fw-bolder mx-3" id="snappTitle"></p>
+                                    <p class="d-flex align-items-center ms-3" id="snappDescription"></p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    @* درگاه زرین‌پال *@
+                    @{
+                        var zarinpalGateway = Model.PaymentGateways?.FirstOrDefault(g => g.Summary == "zarinpal");
+                    }
+                    @if (zarinpalGateway != null)
+                    {
+                        <div class="w-50 bank-container selected" id="zarinpal"
+                             data-value="@zarinpalGateway.Summary"
+                             onclick="selectBank(this)">
+                            <div class="d-flex justify-content-center align-items-center">
+                                <div class="bank-logo">
+                                    <img src="/assets/Site/images/zarinpal-logo.png" alt="@zarinpalGateway.Title">
+                                </div>
+                                <div class="d-block">
+                                    <p class="fw-bolder mx-3">@zarinpalGateway.Title</p>
+                                    <p class="d-flex align-items-center ms-3">پرداخت با کارت بانکی</p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    @* درگاه دیجی‌پی *@
+                    @{
+                        var digipayGateway = Model.PaymentGateways?.FirstOrDefault(g => g.Summary == "digipay");
+                    }
+                    @if (digipayGateway != null)
+                    {
+                        <div class="w-50 bank-container"
+                             data-value="@digipayGateway.Summary"
+                             onclick="selectBank(this)">
+                            <div class="d-flex justify-content-center align-items-center">
+                                <div class="bank-logo">
+                                    <img src="@digipayGateway.ImageUrl" alt="@digipayGateway.Title">
+                                </div>
+                                <div class="d-block">
+                                    <p class="fw-bolder mx-3">@digipayGateway.Title</p>
+                                    <p class="d-flex align-items-center ms-3">پرداخت قسطی و اعتباری با دیجی پی</p>
+
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="checkout-buttons w-100 text-end">
+            <a href="/basket" class="back-to-basket-btn">بازگشت و ویرایش سبد خرید</a>
+            <button class="final-payment-btn" id="finalPaymentBtn" type="button" onclick="finalizeOrder(this);">پرداخت و نهایی کردن خرید</button>
+
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Services -->
+@section scripts{
+    <!-- INTERNAL SELECT2 JS -->
+    <script src="@AssetVersion.Url("~/assets/Admin/assets/plugins/select2/select2.full.min.js")"></script>
+    <script src="@AssetVersion.Url("~/assets/Admin/assets/js/select2.js")"></script>
+
+
+    <script src="@AssetVersion.Url("~/assets/Site/js/checkout.js")"></script>
+
+    <script>
+        function setCities(SelectedValue, callType) {
+            var procemessage = "<option value='0'> صبرکنید...</option>";
+            $("#ddlcity").html(procemessage).show();
+            $.ajax(
+                {
+                    url: "/Orders/FillCities",
+                    data: { id: SelectedValue },
+                    cache: false,
+                    type: "POST",
+                    success: function (data) {
+                        var markup = "<option value='0'>انتخاب شهر</option>";
+                        for (var x = 0; x < data.length; x++) {
+                            markup += "<option value=" + data[x].Value + ">" + data[x].Text + "</option>";
+                        }
+                        $("#ddlcity").html(markup).show();
+
+                    },
+                    error: function (reponse) {
+                        alert("error : " + reponse);
+                    }
+                });
+        }
+
+        $('#ddlProvince').on('change',
+            function () {
+                var SelectedValue = $(this).val();
+                if (SelectedValue !== "") {
+                    setCities(SelectedValue, 'onChange');
+                }
+            });
+    </script>
+
+    <script>
+        $(document).ready(function () {
+            $('.select2').select2({
+                theme: 'bootstrap-5'
+            });
+        });
+    </script>
+    @if (TempData["emptyDigipay"] != null && (bool)TempData["emptyDigipay"] == true)
+    {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                ErrorToast("کاربر گرامی شما اعتبار لازم برای استفاده از درگاه دیجی‌پی ندارید");
+            });
+        </script>
+    }
+
+}

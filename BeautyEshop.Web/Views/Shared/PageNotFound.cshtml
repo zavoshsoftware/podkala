@@ -1,0 +1,56 @@
+﻿@model BeautyEshop.Web.ViewModels._BaseViewModel
+@{
+    ViewBag.Title = "404";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+@section styles{
+    <style>
+        .not-found-img {
+            width: auto;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .not-found-error {
+            color: #81998C;
+            font-size: 24px;
+            margin-bottom: 2rem;
+        }
+
+        .back-to-home-btn {
+            color: #000;
+            border: 1px solid #81998C;
+            border-radius: 10px;
+            background-color: transparent;
+            padding: .5rem 1rem;
+            transition: .2s ease-in-out;
+        }
+
+            .back-to-home-btn:hover {
+                color: #fff;
+                border: 1px solid #81998C;
+                border-radius: 10px;
+                background-color: #81998C;
+                padding: .5rem 1rem;
+            }
+
+        @@media (max-width: 991px) {
+            .not-found-img {
+                width: 100%;
+                height: auto;
+                object-fit: contain;
+            }
+        }
+    </style>
+}
+
+<div class="container d-flex flex-column align-items-center mb-4">
+    <img class="not-found-img" src="~/assets/Site/images/not-found-404.png" alt="NOT FOUND 404!" />
+    <h1 class="not-found-error d-inline-flex flex-column align-items-center">
+        <span class="mb-2">خطای 404!</span>
+        <span>صفحه‌ی مورد نظر پیدا نشد.</span>
+    </h1>
+    <button class="back-to-home-btn" onclick="window.location.href='/'">بازگشت به خـانه</button>
+</div>

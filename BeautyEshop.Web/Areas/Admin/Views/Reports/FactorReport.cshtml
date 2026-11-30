@@ -1,0 +1,374 @@
+﻿@model BeautyEshop.Web.ViewModels.Report.FactorReportViewModel
+@section styles {
+    <style>
+
+        .full-factor-row p, h1, h2, h3, h4, h5, h6 {
+            margin-bottom: 0;
+        }
+
+        .full-factor-row .border {
+            background-color: white;
+            height: fit-content;
+            padding: 0;
+        }
+
+            .full-factor-row .border:not(table) {
+                margin-right: 0.01rem !important;
+                margin-left: 0.01rem !important;
+            }
+
+        .table-bordered, .text-wrap table, .table-bordered th, .text-wrap table th, .table-bordered td, .text-wrap table td {
+            border: 1px solid black;
+            margin-bottom: 0 !important;
+        }
+
+            .table-bordered th {
+                background-color: #333 !important;
+                color: white !important;
+            }
+
+        .d-print-none .form-check {
+            padding-right: 0 !important;
+        }
+
+            .d-print-none .form-check .form-check-input {
+                margin-right: 0.5em !important;
+            }
+
+            .d-print-none .form-check .form-check-label {
+                margin-right: 0.5em !important;
+            }
+
+        .border {
+            border: 1px solid black !important;
+            padding: 10px;
+        }
+
+        .address-factor-container {
+            border-radius: 10px;
+            border: 1px solid black !important;
+            background-color: white !important;
+        }
+
+        hr {
+            border-top: 1px solid black !important;
+            margin: 0 !important;
+        }
+
+        .extra-bold {
+            font-weight: 900 !important;
+            color: black !important;
+            margin-top: 1rem;
+        }
+
+        @@media print {
+            @if (Model.FactorDetails != null) {
+                <text>
+            @@page {
+                size: A5 landscape;
+                margin: 0;
+                padding:0;
+            }
+            </text>
+                }
+else
+    {
+            <text>
+@@page {
+        margin: 0;
+        }
+</text>
+    }
+            body {
+                margin: 0;
+                padding: 0;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .full-factor-row {
+                zoom: 0.8;
+                -moz-transform: scale(0.8);
+                -moz-transform-origin: top right;
+                width: 125%;
+            }
+
+            .container-fluid,
+            .row {
+                width: 100%;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+                .container-fluid * {
+                    font-size: 16px;
+                }
+                .container-fluid h3 {
+                    font-size: 18px;
+                    font-weight:900;
+                }
+
+            .row {
+                display: flex;
+                    flex-wrap: wrap;
+                }
+
+            .col-md-4 {
+                flex: 0 0 33.33%;
+                    max-width: 33.33%;
+                padding: 0 !important;
+                margin: 0 !important;
+                    box-sizing: border-box;
+                }
+
+            .col-md-6 {
+                flex: 0 0 50%;
+                    max-width: 50%;
+                padding: 0 !important;
+                margin: 0 !important;
+                    box-sizing: border-box;
+                }
+
+            .address-factor-container {
+                margin: 0 !important;
+                padding: 10px;
+                    page-break-inside: avoid;
+                }
+
+                .address-factor-container > .row {
+                display: block;
+                }
+
+                    .address-factor-container > .row > .col-md-3 {
+                width: 25%;
+                    float: left;
+                    box-sizing: border-box;
+                }
+
+                    .address-factor-container > .row > .col-md-2 {
+                width: 15%;
+                    float: right;
+                    box-sizing: border-box;
+                }
+
+                    .address-factor-container > .row > .col-md-10 {
+                width: 85%;
+                    float: left;
+                    box-sizing: border-box;
+                }
+
+                    .address-factor-container > .row > .col-md-6 {
+                width: 50%;
+                    float: left;
+                    box-sizing: border-box;
+                }
+
+                    .address-factor-container > .row::after {
+                content: "";
+                display: block;
+                clear: both;
+                }
+                .address-factor-container .position-relative .img-fluid {
+                position: relative;
+                top: -2.5rem;
+                }
+            .address-factor-container .position-relative{
+                height:1rem!important;
+                }
+            }
+    </style>
+}
+
+<div class="d-print-none" style="margin-top:3rem">
+    <form method="get" action="/Admin/Reports/FactorReport">
+        <div class="row align-items-end gy-2">
+            <div class="col-md-2">
+                <div class="d-flex">
+                    <label for="StartCode" class="d-flex w-25 align-items-center">از کد</label>
+                    <input type="number" min="1"
+                           required class="form-control" id="StartCode" name="StartCode" value="@Model.StartCode"
+                           oninvalid="setCustomErrorMessage(this)" oninput="clearCustomErrorMessage(this)" />
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="d-flex">
+                    <label for="EndCode" class="d-flex w-25 align-items-center">تا کد</label>
+                    <input type="number" min="1"
+                           required class="form-control" id="EndCode" name="EndCode" value="@Model.EndCode"
+                           oninvalid="setCustomErrorMessage(this)" oninput="clearCustomErrorMessage(this)" />
+                </div>
+            </div>
+            <div class="col-md-4 d-flex">
+                <label class="d-flex align-items-center mx-2">نوع فاکتور</label>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="factorType" id="FactorAddress" value="1" checked />
+                    <label class="form-check-label" for="FactorAddress">فاکتور آدرس</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="factorType" id="FullOrderFactor" value="2" />
+                    <label class="form-check-label" for="FullOrderFactor">فاکتور کامل فروش</label>
+                </div>
+            </div>
+            <div class="col-md-3 d-flex">
+                <label class="d-flex align-items-center mx-2">وضعیت سفارش</label>
+                <select name="orderStatus" id="orderStatus" style="background-color:white;color:black" class="form-select">
+                    @foreach (var orderStatus in Model.FactorStatuses)
+                    {
+                        <option value="@orderStatus.Id" @(orderStatus.Id == 1 ? "selected" : "")>@orderStatus.Title</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary">ثبت</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<hr />
+
+
+<div class="container-fluid mt-4">
+    @if (Model.FactorAddresses != null)
+    {
+        <div class="row">
+            @foreach (var address in Model.FactorAddresses)
+            {
+                <div class="col-md-6">
+                    <div class="address-factor-container p-3">
+                        <div class="row" dir="ltr">
+
+                            <div class="col-md-10">
+                                <p>
+                                    فروشگاه اینترنتی ژین بیوتی
+                                    <br />
+                                    اشرفی اصفهانی، بالاتر از نیایش،کوچه دوم
+                                    <br />
+                                    09360998526
+                                </p>
+                            </div>
+                            <div class="col-md-2 text-center">
+                                <img src="~/assets/Admin/assets/images/reports/GenerateQRCode.png" class="img-fluid" />
+                            </div>
+
+                        </div>
+                        <div class="position-relative">
+                            <img src="/assets/Site/images/zheen-logo.png" class="img-fluid" style="max-width:15%" />
+                        </div>
+                        <hr />
+                        <div class="text-center mb-2 mt-2">
+                            <p style="margin-bottom:0">شناسه سفارش: @address.OrderId</p>
+                        </div>
+                        <hr />
+                        <div style="direction:rtl">
+                            <div class="d-flex">
+                                <p class="w-100">نام گیرنده: <span>@address.ReceiverFullName</span> <span class="mx-5 float-end">موبایل: @address.ReceiverPhoneNumber</span></p>
+                            </div>
+                            @if (!string.IsNullOrEmpty(address.ReceiverAddress))
+                            {
+                                <p><b class="extra-bold">آدرس:</b> @address.ReceiverProvince - @address.ReceiverCity - @address.ReceiverAddress</p>
+                            }
+                            @if (!string.IsNullOrEmpty(address.ReceiverPostalCode))
+                            {
+                                <p><b class="extra-bold">کد پستی:</b> @address.ReceiverPostalCode</p>
+                            }
+                            @if (!string.IsNullOrEmpty(address.ReceiverDescription))
+                            {
+                                <p><b class="extra-bold">توضیحات مشتری:</b> @address.ReceiverDescription</p>
+                            }
+
+
+                        </div>
+                        <hr />
+                        <h6 class="text-center extra-bold">WWW.ZHEENBEAUTY.COM</h6>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else if (Model.FactorDetails != null)
+    {
+        <div class="row full-factor-row">
+            @foreach (var factorDetail in Model.FactorDetails.OrderByDescending(fd => fd.OrderDetails.Count))
+            {
+                <div class="border col-12" style="page-break-inside: avoid;">
+                    <div class="text-center border row">
+                        <h3 class="col-12" style="text-align:center;margin-top:.2rem">فاکتور فروش ژین بیوتی</h3>
+                        <p class="col-8" style="text-align:right">تاریخ سفارش : @factorDetail.Order.CreationDateStr</p>
+                        <p class="col-4" style="text-align:right">شناسه سفارش: @factorDetail.Order.Id</p>
+                    </div>
+                    <div class="text-center border row">
+                        <p class="col-8" style="text-align:right">نام مشتری: @factorDetail.Order.User.FullName</p>
+                        <p class="col-4" style="text-align:right">شماره موبایل : @factorDetail.Order.User.PhoneNumber</p>
+                        <div class="col-12" style="text-align:right">آدرس : @factorDetail.Order.Address</div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="bg-secondary text-white">
+                                <tr>
+                                    <th>ردیف</th>
+                                    <th>محصول</th>
+                                    <th>رنگ</th>
+                                    <th>قیمت(تومان)</th>
+                                    <th>تعداد</th>
+                                    <th>جمع(تومان)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int i = 0; i < factorDetail.OrderDetails.Count; i++)
+                                {
+                                    var detail = factorDetail.OrderDetails[i];
+                                    <tr>
+                                        <td>@(i + 1)</td>
+                                        <td>
+                                            @detail.Product.Title
+                                            <br />
+                                            @(detail.Product.Barcode)
+                                        </td>
+                                        <td>@(detail.Product.Color!=null?detail.Product.Color.Title:"-")</td>
+                                        <td>@detail.Amount.ToString("n0")</td>
+                                        <td>@detail.Quantity</td>
+                                        <td>@((detail.Amount * detail.Quantity).ToString("n0"))</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-right row border">
+                        <p class="col-12">جمع فاکتور: @(factorDetail.Order.SubAmount!=null?$"{factorDetail.Order.SubAmount.Value.ToString("n0")} تومان" : "") </p>
+                        <p class="col-6">هزینه ارسال: @(factorDetail.Order.ShipmentAmount!=null?$"{factorDetail.Order.ShipmentAmount.Value.ToString("n0")} تومان" : "")</p>
+                        <p class="col-6">تخفیف‌: @(factorDetail.Order.DiscountAmount!=null?$"{factorDetail.Order.DiscountAmount.Value.ToString("n0")} تومان" : "")</p>
+                        <p class="col-12">جمع کل: @factorDetail.Order.TotalAmount.ToString("n0") تومان</p>
+                    </div>
+                    <h6 class="text-center" style="font-weight:900;padding:.5rem">WWW.ZHEENBEAUTY.COM</h6>
+
+                </div>
+            }
+        </div>
+    }
+</div>
+@if (Model.FactorAddresses != null || Model.FactorDetails != null)
+{
+    <button class="btn btn-primary d-print-none" onclick="window.print()">
+        <i class="bi bi-printer"></i> چاپ
+    </button>
+}
+
+@section scripts{
+
+    <script>
+        function setCustomErrorMessage(input) {
+            if (input.validity.valueMissing) {
+                input.setCustomValidity('لطفاً این فیلد را پر کنید.');
+            } else if (input.validity.rangeUnderflow) {
+                input.setCustomValidity('عدد وارد شده باید بزرگتر یا مساوی 1 باشد.');
+            } else {
+                input.setCustomValidity('');
+            }
+        }
+
+        function clearCustomErrorMessage(input) {
+            input.setCustomValidity('');
+        }
+    </script>
+}

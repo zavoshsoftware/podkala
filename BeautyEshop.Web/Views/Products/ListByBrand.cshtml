@@ -1,0 +1,335 @@
+﻿@model BeautyEshop.Web.ViewModels.Product.ProductListByBrandViewModel
+
+@{
+
+		Layout = "~/Views/Shared/_Layout.cshtml";
+	ViewBag.Canonical = "https://zheenbeauty.com/brand/" + @Model.brand.UrlParam;
+}
+@section styles{
+
+	<link href="@AssetVersion.Url("~/assets/Site/css/product.css")" rel="stylesheet" />
+
+	@if (Model.Products != null && Model.Products.Count > 0 && !string.IsNullOrEmpty(Model.Products[0].ImageUrl))
+	{
+		var firstProduct = Model.Products[0];
+		<link rel="preload" as="image"
+			  href="@firstProduct.ImageUrl"
+			  imagesrcset="@(string.IsNullOrEmpty(firstProduct.MobileImageUrl) ? firstProduct.ImageUrl : firstProduct.MobileImageUrl) 480w, @(string.IsNullOrEmpty(firstProduct.TabletImageUrl) ? firstProduct.ImageUrl : firstProduct.TabletImageUrl) 900w, @firstProduct.ImageUrl 1200w"
+			  imagesizes="(max-width: 768px) 48vw, (max-width: 1200px) 32vw, 300px" />
+	}
+
+	<meta property="og:title" content="@ViewBag.Title"/>
+	<meta property="og:description" content="@ViewBag.Title"/>
+	<meta property="og:image" content="https://zheenbeauty.com/@Model.brand.ImageUrl"/>
+	<meta property="og:url" content="@ViewBag.Canonical"/>
+	<meta property="og:type" content="website"/>
+}
+
+<!-- Back to top button -->
+<a id="backToTopButton"></a>
+
+<!-- Product -->
+<nav aria-label="breadcrumb">
+    <div class="container mt-3 mb-3 page-breadcrumb">
+        <a href="/">ژین</a>
+        <span><i class="expand-icon"></i></span>
+        <a href="/brand">برندها</a>
+        <span><i class="expand-icon"></i></span>
+        <span aria-current="page">@Model.brand.Title</span>
+    </div>
+</nav>
+<section class="py-2">
+    <div class="container d-flex justify-content-between">
+
+ 
+        <div class="product-container">
+            <div class="d-flex justify-content-between sort-filter-block">
+                <div>
+                    <div class="d-flex">
+                        <h1 style="margin-bottom:0;">محصولات @Model.brand.Title</h1>
+                    </div>
+                </div>
+                <div>
+                    <div class="sort-menu">
+                        <button class="hamburger-icon" onclick="sortToggleDropdown()">
+                            ☰
+                            <span>مرتب‌سازی</span>
+                        </button>
+                        <div id="dropdownMenu" class="dropdown-content">
+                            <p onclick="selectOption(event)">بیشترین بازدید</p>
+                            <p onclick="selectOption(event)">ارزان‌ترین</p>
+                            <p onclick="selectOption(event)">گران‌ترین</p>
+                            <p onclick="selectOption(event)">جدیدترین</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Product list section -->
+            <section>
+                <div class="container p-0"  style="min-height: 900px">
+
+                    <!-- Repeat each card-container like before -->
+
+                    @if (Model.Products != null && Model.Products.Count > 0)
+                    {
+                        <div class="card-flex-container">
+                            @{ int productImgIndex = 0; }
+                            @foreach (var product in Model.Products)
+                            {
+                                productImgIndex++;
+
+                                <div class="card-container">
+                                  <div class="card product-card position-relative @(product.IsAvailable == false || product.Quantity == 0 ? "product-unavailable" : "")">
+                                      <div class="product-image-wrapper">
+                                          <a href="/product/@product.UrlParam" class="product-image-wrapper">
+                                              <img src="https://zheenbeauty.com/@product.ImageUrl" class="card-img-top" alt="@product.Title"
+                                                   srcset="https://zheenbeauty.com/@(string.IsNullOrEmpty(product.MobileImageUrl) ? product.ImageUrl : product.MobileImageUrl) 480w, https://zheenbeauty.com/@(string.IsNullOrEmpty(product.TabletImageUrl) ? product.ImageUrl : product.TabletImageUrl) 900w, https://zheenbeauty.com/@product.ImageUrl 1200w"
+                                                   sizes="(max-width: 768px) 48vw, (max-width: 1200px) 32vw, 300px"
+                                                   @(productImgIndex == 1 ? "fetchpriority=high" : "")
+                                                   @(productImgIndex > 4 ? "loading=lazy" : "")>
+
+                                              @if (product.IsAvailable == false || product.Quantity == 0)
+                                              {
+                                                  <div class="unavailable-badge unavailable-badgeCard">
+                                                      ناموجود
+                                                  </div>
+                                              }
+                                          </a>
+
+                                          @if (!(product.IsAvailable == false || product.Quantity == 0))
+                                          {
+                                              <div class="installment-overlay">
+                                                  <div class="installment-price">
+                                                      <span class="installment-price-number">۰</span>
+                                                      <span class="installment-currency">تومانی</span>
+                                                  </div>
+
+                                                  <div class="installment-count">
+                                                      <strong>۴</strong>
+                                                      <span>قسط</span>
+                                                  </div>
+                                              </div>
+                                          }
+                                      </div>
+                                          <!-- Discount Badge, shown only when there's a discount -->
+                                          @if (product.IsInPromotion && product.DiscountPercent != null)
+                                          {
+                                              <div class="discount-badge position-absolute bg-danger text-white p-1">
+                                                  @*۷٪*@
+                                                  @product.DiscountPercent.Value.ToString("n0")%
+                                              </div>
+                                          }
+                                          <div class="card-body text-center d-flex flex-column justify-content-between">
+                                              <div>
+                                                  <!-- Title and Color Indicator -->
+                                                  <div class="card-title-container">
+                                                      <span class="card-title text-start">@product.Brand.Title</span>
+                                                      @if (product.Products.Any(p => p.IsDeleted == false && p.IsActive && p.ColorId != null))
+                                                      {
+                                                          <span class="color-card-text">@product.Products.Count(p => p.IsDeleted == false && p.IsActive && p.ColorId != null).ToString() رنگ </span>
+                                                      }
+                                                      @*<div class="product-color"></div>*@
+                                                  </div>
+                                                  <!-- Description text, clamped to two lines -->
+                                                  <h3 class="card-text text-start">
+                                                      <a href="/product/@product.UrlParam">
+                                                          @product.Title
+                                                      </a>
+                                                  </h3>
+                                              </div>
+                                              @if (!(product.IsAvailable == false || product.Quantity == 0))
+                                              {
+                                                  <div>
+                                                      @if (product.IsInPromotion)
+                                                      {
+                                                          <!-- Price Section -->
+                                                          <p class="price-discount text-danger text-end">@product.AmountStr</p>
+                                                          <p class="price text-end">@product.DiscountAmountStr تومان</p>
+                                                      }
+                                                      else
+                                                      {
+                                                          //this is required for margin
+                                                          <p class="price-discount text-danger text-end"></p>
+                                                          <p class="price text-end">@product.AmountStr تومان</p>
+
+                                                      }
+                                                  </div>
+                                              }
+                                              @if (!(product.IsAvailable == false || product.Quantity == 0))
+                                              {
+                                                  <div class="card-labels d-flex gap-2 mt-2">
+                                                      @if (product.IsInPromotion)
+                                                      {
+                                                          if (product.DiscountAmount >= 5000000)
+                                                          {
+                                                              <span class="label-free-shipping">ارسال رایگان</span>
+
+                                                          }
+                                                      }
+                                                      else
+                                                      {
+                                                          if (product.Amount >= 5000000)
+                                                          {
+                                                              <span class="label-free-shipping">ارسال رایگان</span>
+
+                                                          }
+                                                      }
+                                                      <span class="label-instalment">خرید اقساطی</span>
+                                                  </div>
+                                              }
+                                          </div>
+                                          @*@if (product.IsAvailable == false || product.Quantity == 0)
+            {
+                <div class="unavailable-badge position-absolute bg-danger text-white p-1">
+                    ناموجود
+                </div>
+            }*@
+                                      </div>
+                                  </div>
+
+                            }
+                        </div>
+                    }
+
+                    else
+                    {
+                <div class="no-product-block">
+                    <div class="no-product-found">
+                        <img src="~/assets/Site/images/no-product-found-full.png" alt="no-product-found" />
+                    </div>
+                    <h2 class="text-center">محصولی با این برند یافت نشد.</h2>
+                    <div class="suggest-tags-container">
+                        <a href="/brand/sheglam" class="suggest-tag-item">
+                        شیگلم
+                        </a>
+                        <a href="/brand/note" class="suggest-tag-item">
+                         نوت
+                        </a>
+                        <a href="/brand/ordinary" class="suggest-tag-item">
+                         اوردینری
+                        </a>
+                    </div>
+                </div>
+                    }
+
+                    <!-- Repeat for other card-container items... -->
+                </div>
+
+                @if (Model.PageItems != null && Model.PageItems.Count > 0)
+                {
+                    <div class="d-flex w-100 justify-content-center py-5">
+                        <div class="pagination-container" style="direction: ltr;">
+                          
+                            @if (ViewBag.PageId > 1)
+                            {
+                                <button class="page-nav" onclick="navigateToPage(@(ViewBag.PageId - 1))"><i class="expand-icon"></i></button>
+                            }
+
+                            @foreach (var pageItem in Model.PageItems)
+                            {
+                                if (pageItem.PageId == -1)
+                                {
+                                    <span class="dots">...</span>
+                                }
+                                else if (pageItem.IsCurrentPage)
+                                {
+                                    <button class="page-number active">@pageItem.PageId</button>
+                                }
+                                else
+                                {
+                                    <button class="page-number" onclick="navigateToPage(@pageItem.PageId)">@pageItem.PageId</button>
+                                }
+                            }
+
+                            @if (ViewBag.PageId < @Model.PageItems.Max(p => p.PageId))
+                            {
+                                <button class="page-nav" onclick="navigateToPage(@(ViewBag.PageId + 1))"><i class="expand-icon" style="transform: rotate(180deg)"></i></button>
+                            }
+
+                        </div>
+                    </div>
+                }
+
+            </section>
+            <section>
+                <div class="product-category-desc-wrapper">
+                    <div class="product-category-desc collapsed productDesc">
+                        @Html.Raw(Model.brand.Body)
+                    </div>
+
+                    <button type="button" class="toggle-desc-btn toggleDescBtn">
+                        بیشتر بخوانید
+                    </button>
+                    </div>
+            </section>
+        </div>
+    </div>
+</section>
+
+
+@section scripts{
+    <script src="@AssetVersion.Url("~/assets/Site/js/product.js")"></script>
+    <script>
+        const descs = document.querySelectorAll(".productDesc");
+        const btns = document.querySelectorAll(".toggleDescBtn");
+
+        btns.forEach((btn, index) => {
+
+            btn.addEventListener("click", function () {
+
+                const desc = descs[index];
+
+                if (desc.classList.contains("collapsed")) {
+
+                    desc.classList.remove("collapsed");
+                    desc.classList.add("expanded");
+
+                    btn.innerText = "کمتر";
+
+                } else {
+
+                    desc.classList.remove("expanded");
+                    desc.classList.add("collapsed");
+
+                    btn.innerText = "بیشتر بخوانید";
+                }
+
+            });
+
+        });
+
+
+
+        function navigateToPage(pageId) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('pageid', pageId);
+            window.location.href = url.toString();
+        }
+
+        document.querySelectorAll('.product-card').forEach(function (card) {
+
+            const priceElement = card.querySelector('.price');
+            const installmentElement = card.querySelector('.installment-price-number');
+
+            if (!priceElement || !installmentElement) return;
+
+            let priceText = priceElement.textContent;
+
+            priceText = priceText
+                .replace(/[۰-۹]/g, function (digit) {
+                    return '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit);
+                })
+                .replace(/[٠-٩]/g, function (digit) {
+                    return '٠١٢٣٤٥٦٧٨٩'.indexOf(digit);
+                });
+
+            const price = parseInt(priceText.replace(/[^\d]/g, ''), 10);
+
+            if (isNaN(price)) return;
+
+            const installment = Math.round(price / 4);
+
+            installmentElement.textContent = installment.toLocaleString('fa-IR');
+        });
+    </script>
+}

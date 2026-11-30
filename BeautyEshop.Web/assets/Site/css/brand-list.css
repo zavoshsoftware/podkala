@@ -1,0 +1,95 @@
+﻿.brandlist-search-btn {
+    padding: .5rem 1rem;
+    background-color: #81998C;
+    border-radius: 10px;
+    color: #fff;
+    border: none;
+}
+
+.brandlist-search-input {
+    padding: .5rem 1rem;
+    background-color: transparent;
+    border-radius: 10px;
+    border: 1px solid #81998C;
+}
+
+    .brandlist-search-input:focus-visible {
+        outline: none;
+    }
+
+.brandlist-section {
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.brandlist-title-section {
+    width: 40%;
+    border-bottom: 2px solid #81998C;
+}
+
+.brandlist-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.brandlist-brand-logo {
+    padding: 15px;
+    background-color: rgba(211, 218, 203, 0.33);
+    margin-bottom: 1rem;
+    border-radius: 10px;
+    transition: transform 0.3s ease-in-out;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 150px;
+}
+
+    .brandlist-brand-logo:hover {
+        transform: scale(1.03);
+    }
+
+.brandlist-item-title a {
+    text-decoration: none;
+    color: #000;
+}
+
+    .brandlist-item-title a:hover {
+        color: #3c5547;
+    }
+
+.brandlist-item-section {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+}
+
+@media (max-width: 1200px) {
+    .brandlist-item-section {
+        grid-template-columns: repeat(5, 1fr);
+    }
+}
+
+@media (max-width: 992px) {
+    .brandlist-item-section {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+@media (min-width: 769px) {
+    .brandlist-search-input {
+        width: 33.33333%;
+    }
+}
+
+@media (max-width: 768px) {
+    .brandlist-item-section {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 576px) {
+    .brandlist-item-section {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

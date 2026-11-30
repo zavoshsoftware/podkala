@@ -1,0 +1,83 @@
+﻿@using BeautyEshop.Web.Helpers
+@model BeautyEshop.Web.ViewModels.Report.BrandProductReportViewModel
+@{
+    ViewBag.Title = "گزارش محصولات بر اساس برند";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+@section styles{
+    <style>
+        .img-fluid { width: 60px; height: auto; }
+        .table-responsive .bg-dark th { color: white; font-weight: bold; }
+    </style>
+}
+
+<div class="page-header">
+    <h1 class="page-title">@ViewBag.Title</h1>
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">@Html.ActionLink("داشبورد", "Index", "Home")</li>
+        <li class="breadcrumb-item active" aria-current="page">@ViewBag.Title</li>
+    </ol>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <form method="get" action="@Url.Action("BrandProductReport", "Reports")" class="w-100">
+                    <div class="row">
+                        <div class="col-md-9">
+                            <div class="form-group">
+                                <label for="brandIds">برندها:</label>
+                                @Html.ListBox("brandIds", Model.Brands, new { @class = "form-control select2", data_placeholder = "جستجو و انتخاب برند...", style = "width:100%" })
+                            </div>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-primary">نمایش گزارش</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            @if (Model.Rows != null)
+            {
+                <div class="card-body">
+                    <p>تعداد ردیف‌ها: @Model.Rows.Count</p>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-modern text-nowrap mb-0">
+                            <thead class="border-top bg-dark text-white">
+                                <tr>
+                                    <th class="bg-transparent border-bottom-0">تصویر</th>
+                                    <th class="bg-transparent border-bottom-0">نام محصول</th>
+                                    <th class="bg-transparent border-bottom-0">رنگ</th>
+                                    <th class="bg-transparent border-bottom-0">برند</th>
+                                    <th class="bg-transparent border-bottom-0">تاریخ اولین ثبت</th>
+                                    <th class="bg-transparent border-bottom-0">تاریخ اولین سفارش</th>
+                                    <th class="bg-transparent border-bottom-0">موجودی</th>
+                                    <th class="bg-transparent border-bottom-0">تعداد کل فروش</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Rows)
+                                {
+                                    <tr class="border-bottom">
+                                        <td>@if (!string.IsNullOrEmpty(item.ImageUrl)) { <img src="@item.ImageUrl" class="img-fluid" /> }</td>
+                                        <td>@item.Title</td>
+                                        <td>@item.Color</td>
+                                        <td>@item.BrandTitle</td>
+                                        <td>@DateConvertor.ToPersianDate(item.CreationDate)</td>
+                                        <td>@(item.FirstOrderDate.HasValue ? DateConvertor.ToPersianDate(item.FirstOrderDate.Value) : "-")</td>
+                                        <td>@item.Quantity.ToString("0.##")</td>
+                                        <td>@item.TotalSold.ToString("n0")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,835 @@
+﻿@model Services.Dto.OrderDetailDto
+
+@{
+    decimal? shipmentCostAmount = null;
+    if (ViewBag.ShipmentCostAmount != null)
+    {
+        shipmentCostAmount = ViewBag.ShipmentCostAmount as decimal?;
+    }
+    ViewBag.Title = "جزئیات " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString());
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+@section Styles{
+    <style>
+        label {
+            margin-bottom: 0 !important;
+        }
+
+        select {
+            border-radius: 6px;
+            padding: .5rem;
+            padding-top: .25rem !important;
+            padding-bottom: .25rem !important;
+        }
+
+        .row > .col-md-3 {
+            border-left: 1px solid #e9edf4;
+            padding-top: 0.8rem;
+            padding-bottom: 0.8rem;
+        }
+
+        .row > .col-md-9 {
+            padding-top: 0.8rem;
+            padding-bottom: 0.8rem;
+        }
+			.table-bordered td {
+        vertical-align: middle
+			}
+			.table-bordered th {
+      text-align: center
+			}
+    </style>
+
+}
+<input hidden id="Id" value="@Model.Order.Id" />
+<div class="page-header"><div class="page-title">جزییات سفارش کد  @Html.DisplayFor(model => model.Order.Id)</div></div>
+<a href="/admin/orders" class="btn btn-primary">بازگشت به لیست سفارشات</a>
+<a href="/co/@Model.Order.Id" class="btn btn-default" target="_blank">فاکتور با آدرس <i class="fa fa-print"></i></a>
+<div class="panel panel-info mt-4">
+    <div class="row" style="gap: 2rem;">
+        <div class="col-md card px-0">
+            <div class="card-header">
+                <div class="card-title">
+                    مشخصات سفارش
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="border py-0">
+                    <div class="row border-bottom">
+                        <div class="col-md-3 col">
+                            @Html.LabelFor(model => model.Order.Id, new { @class = "control-label" })
+                        </div>
+                        <div class="col-md-9 col">
+                            @Html.DisplayFor(model => model.Order.Id)
+                        </div>
+                    </div>
+                    <div class="row border-bottom align-items-center">
+                        <div class="col-md-3 col">
+                            <label class="control-label">
+                                @Html.LabelFor(model => model.Order.OrderStatus, new { @class = "control-label" })
+                            </label>
+                        </div>
+                        <div class="col-md-9 col d-flex gap-2  py-md-0">
+                            @Html.EnumDropDownListFor(c => c.Order.OrderStatus)
+                            <button type="button" id="changeStatusBtn"  class="btn btn-primary py-1">تغییر وضعیت</button>
+                        </div>
+                    </div>
+                    @*<div class="row">
+                               <div class="col-md-5">
+                                   <label class="control-label">
+                                       @Html.LabelFor(model => model.Order.fac, new { @class = "control-label" })
+                                   </label>
+                               </div>
+                               <div class="col-md-7">
+                                   @Html.EnumDropDownListFor(c => c.Order.FactorStatus)
+                                   <button type="button" onclick="changeFactorStatus('@Model.Order.Id');" class="btn btn-warning">تغییر وضعیت</button>
+
+                             </div>
+                        </div>*@
+                    <div class="row border-bottom">
+                        <div class="col-md-3 col d-flex">
+                            <label class="control-label">
+                                @Html.LabelFor(model => model.Order.CreationDateStr, new { @class = "control-label" })
+                            </label>
+                        </div>
+                        <div class="col-md-9 col">
+                            @Html.DisplayFor(model => model.Order.CreationDateStr)
+                        </div>
+                    </div>
+                    <div class="row border-bottom align-items-center">
+                        <div class="col-md-3 col">
+                            <label class="control-label">
+                                <label class="control-label">وضعیت پرداخت</label>
+                            </label>
+                        </div>
+                        <div class="col-md-9 col">
+                            <input type="checkbox" id="IsPaid" name="IsPaid" @(Model.Order.IsPaid == true ? "checked" : "") disabled/>
+                            @*                            <button type="button" onclick="changeOrderPayment('@Model.Order.Id');" class="btn btn-primary">تغییر وضعیت پرداخت</button>*@
+                        </div>
+                    </div>
+                    <div class="row border-bottom">
+                        <div class="col-md-3 col">
+                            <label class="control-label">
+                                @Html.LabelFor(model => model.Order.OrderType, new { @class = "control-label" })
+                            </label>
+                        </div>
+                        <div class="col-md-9 col">
+                            @Html.DisplayFor(model => model.Order.OrderType)
+                        </div>
+                    </div>
+                    <div class="row border-bottom">
+                        <div class="col-md-3 col">
+	                        <label class="control-label">
+                            <label class = "control-label">نوع ارسال</label>
+	                        </label>
+                        </div>
+												<div class="col-md-9 col">
+													@if (Model.Order.IsImmediateDelivery)
+													{
+														<span>فوری</span>
+													}
+													else
+													{
+														<span>عادی</span>
+
+													}
+												</div>
+                    </div>
+                    <div class="row border-bottom">
+                        <div class="col-md-3 col">
+	                        <label class="control-label">
+                            <label class = "control-label">جمع هزینه های سفارش</label>
+	                        </label>
+                        </div>
+												<div class="col-md-9 col">
+													<a target="_blank" title="مشاهده جزییات" href="/admin/costs/index/@Model.Order.Id"> @ViewBag.TotalCost تومان</a>
+												</div>
+                    </div>
+          
+                </div>
+                @*<div class="col-md-3 col">
+                           <div class="row">
+                                   <div class="col-md-5">
+                                       <label class="control-label">
+                                           @Html.LabelFor(model => model.Order.PaymentType, new { @class = "control-label" })
+                                       </label>
+                                   </div>
+                                   <div class="col-md-7">
+                                       @Html.DisplayFor(model => model.Order.PaymentType)
+                                   </div>
+                           </div>
+                    </div>*@
+            </div>
+        </div>
+        <div class="col-md card px-0">
+            <div class="card-header d-flex justify-content-between">
+                <div class="card-title">
+                    اطلاعات پرداخت
+                </div>
+                <div>
+                    <a href="/admin/orders/EditOrderAmount?orderId=@Model.Order.Id">ویرایش قیمت</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="border py-0">
+                    <div class="row border-bottom">
+                        <div class="col-md-3 col">
+                            @Html.LabelFor(model => model.Order.SubAmount, new { @class = "control-label" })
+                        </div>
+                        <div class="col-md-9 col">
+                            @String.Format("{0:n0}", Model.Order.SubAmount) تومان
+                        </div>
+                    </div>
+                    <div class="row border-bottom">
+                        <div class="col-md-3 col">
+                            @Html.LabelFor(model => model.Order.DiscountAmount, new { @class = "control-label" })
+                        </div>
+                        <div class="col-md-9 col">
+	                        @String.Format("{0:n0}", Model.Order.DiscountAmount) تومان
+                          
+                          @if (Model.Order.DiscountCodeId != null)
+                          {
+	                          <b class="mr-2">کد تخفیف: </b>
+	                          <span>
+                              @Model.Order.DiscountCode.Code
+	                          </span>
+                          }
+                        </div>
+                    </div>
+                    <div class="row border-bottom">
+                        <div class="col-md-3 col">
+                            @Html.LabelFor(model => model.Order.ShipmentAmount, new { @class = "control-label" })
+                        </div>
+                        <div class="col-md-9 col">
+                            @String.Format("{0:n0}", Model.Order.ShipmentAmount) تومان
+                        </div>
+                    </div>
+                    <div class="row border-bottom">
+                        <div class="col-md-3 col">
+                            @Html.LabelFor(model => model.Order.TotalAmount, new { @class = "control-label" })
+                        </div>
+                        <div class="col-md-9 col">
+                            @String.Format("{0:n0}", Model.Order.TotalAmount) تومان
+                        </div>
+                    </div>
+                    <div class="row border-bottom">
+                        <div class="col-md-3 col">
+                            @Html.LabelFor(model => model.Order.PaymentAmount, new { @class = "control-label" })
+                        </div>
+                        <div class="col-md-9 col">
+                            @String.Format("{0:n0}", Model.Order.PaymentAmount) تومان
+                        </div>
+                    </div>
+                    <div class="row border-bottom">
+                        <div class="col-md-3 col">
+                            <label class="control-label">
+                                @Html.LabelFor(model => model.Order.SaleReferenceId, new { @class = "control-label" })
+                            </label>
+                        </div>
+                        <div class="col-md-9 col">
+                            @Html.DisplayFor(model => model.Order.SaleReferenceId)
+                        </div>
+                    </div>
+                    <div class="row border-bottom">
+                        <div class="col-md-3 col">
+                            <label class="control-label">
+                                @Html.LabelFor(model => model.Order.PaymentGatewayId, new { @class = "control-label" })
+                            </label>
+                        </div>
+                        <div class="col-md-9 col">
+                            @Html.DisplayFor(model => model.Order.PaymentGateway.Title)
+                        </div>
+                    </div>
+
+                    <div class="row ">
+                        <div class="col-md-3 col">
+                            <label class="control-label">
+                                هزینه ارسال
+                            </label>
+                        </div>
+                        <div class="col-md-9 col row">
+                            <input type="number" placeholder="هزینه ارسال" value="@shipmentCostAmount" class="form-control col-md-9" id="shipmentCost" />
+                            <button class="btn btn-success mx-3" type="button"
+                                    onclick="submitShipmentCost('@Model.Order.Id')">
+                                ثبت
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row" style="gap: 2rem;">
+        <div class="col-md px-0">
+            <div class="card panel-info mb-4 h-100">
+                <div class="card-header">
+                    <div class="card-title">
+                        مشخصات مشتری
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="border py-0">
+                        <div class="row border-bottom">
+                            <div class="col-md-3 col">
+                                @Html.LabelFor(model => model.Order.User.FullName, new { @class = "control-label" })
+                            </div>
+                            <div class="col-md-9 col">
+                                @Html.DisplayFor(model => model.Order.User.FullName)
+                            </div>
+                        </div>
+                        <div class="row border-bottom">
+                            <div class="col-md-3 col">
+                                @Html.LabelFor(model => model.Order.User.PhoneNumber, new { @class = "control-label" })
+                            </div>
+                            <div class="col-md-9 col">
+                                @Html.DisplayFor(model => model.Order.User.PhoneNumber)
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-3 col">
+                                <label class="control-label">
+                                    تاریخ ثبت نام
+                                </label>
+                            </div>
+                            <div class="col-md-9 col">
+                                @Html.DisplayFor(model => model.Order.User.CreationDateStr)
+                            </div>
+                        </div>
+                        @*<div class="col-md-12">
+                                <div class="row">
+                                        <div class="col-md-5">
+                                            <label class="control-label">
+                                                استان
+                                            </label>
+                                        </div>
+                                        <div class="col-md-7">
+                                            @Html.DisplayFor(model => model.Order.User.City.Province.Title)
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-5">
+                                            <label class="control-label">
+                                                @Html.LabelFor(model => model.Order.User.City.Title, new { @class = "control-label" })
+                                            </label>
+                                        </div>
+                                        <div class="col-md-7">
+                                            @Html.DisplayFor(model => model.Order.User.City.Title)
+                                        </div>
+                                    </div>
+                                <div class="row">
+                                    <div class="col-md-5">
+                                        <label class="control-label">
+                                            @Html.LabelFor(model => model.Order.User.PostalCode, new { @class = "control-label" })
+                                        </label>
+                                    </div>
+                                    <div class="col-md-7">
+                                        @Html.DisplayFor(model => model.Order.User.PostalCode)
+                                    </div>
+                                </div>
+                            </div>*@
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md px-0">
+	        <div class="card mb-4 h-100">
+		        <div class="card-header d-flex justify-content-between">
+
+ 
+			        <div class="card-title">
+				        مشخصات ارسال
+			        </div>
+
+			        <div>
+				        <a href="/admin/orders/changeaddress/@Model.Order.Id" target="_blank">تغییر آدرس</a>
+			        </div>
+		        </div>
+		        <div class="card-body">
+							<div class="border py-0">
+								<div class="row border-bottom">
+									<div class="col-md-3 col">
+										شهر
+									</div>
+									<div class="col-md-9 col">
+										@Html.DisplayFor(model => model.Order.UserAddress.City.Title)
+									</div>
+								</div>
+								<div class="row border-bottom">
+									<div class="col-md-3 col">
+										<label class="control-label">
+											@Html.LabelFor(model => model.Order.Address, new { @class = "control-label" })
+										</label>
+									</div>
+									<div class="col-md-9 col">
+										@Html.DisplayFor(model => model.Order.Address)
+									</div>
+								</div>
+								<div class="row border-bottom">
+									<div class="col-md-3 col">
+										کد پستی
+									</div>
+									<div class="col-md-9 col">
+										@Html.DisplayFor(model => model.Order.PostalCode)
+									</div>
+								</div>
+								<div class="row border-bottom">
+									<div class="col-md-3 col">
+										نحوه ارسال
+									</div>
+									<div class="col-md-9 col">
+										@Html.DropDownList("ShipmentTypeId", null, "انتخاب کنید...", new
+										{
+											@class = "form-control form-select select2",
+											data_bs_placeholder = "Select",
+											@id = "shipmentTypeDropdown"
+										})
+
+									</div>
+								</div>
+								<div class="row border-bottom">
+									<div class="col-md-3 col">
+										 نوع بسته بندی
+									</div>
+									<div class="col-md-9 col">
+										@Html.DropDownList("PackId", null, "انتخاب کنید...", new
+										{
+											@class = "form-control form-select select2",
+											data_bs_placeholder = "Select",
+											@id = "packIdDropdown"
+										})
+
+									</div>
+								</div>
+
+								<div class="row border-bottom">
+									<div class="col-md-3 col">
+										کد رهگیری
+									</div>
+									<div class="col-md-9 col">
+										@Html.TextBoxFor(model => model.Order.ReferenceId, new
+										{
+											@class = "form-control",
+											@id = "referenceIdTextbox"
+										})
+
+										<button class="btn btn-success" onclick="submitShipmentType('@Model.Order.Id')">ثبت کد رهگیری و نحوه ارسال</button>
+
+									</div>
+								</div>
+								@*<div class="row border-bottom">
+			<div class="col-md-1 col d-flex align-items-center">
+				<label class="control-label">
+					کد رهگیری
+				</label>
+			</div>
+			<div class="col-md-3 col d-flex align-items-center">
+				@Html.TextBoxFor(model => model.Order.ReferenceId, new
+				{
+					@class = "form-control",
+					@id = "referenceIdTextbox"
+				})
+			</div>
+			<div class="col-md-1 col d-flex align-items-center">
+				<label class="control-label">
+					نحوه ارسال
+				</label>
+			</div>
+			<div class="col-md-3 col d-flex align-items-center">
+				@Html.DropDownList("ShipmentTypeId", null, "انتخاب کنید...", new
+				{
+					@class = "form-control form-select select2", data_bs_placeholder = "Select",
+					@id = "shipmentTypeDropdown"
+				})
+
+
+			</div>
+			<div class="col-md-4 col d-flex align-items-center">
+				<button class="btn btn-success" onclick="submitShipmentType('@Model.Order.Id')">ثبت کد رهگیری و نحوه ارسال</button>
+			</div>
+		</div>*@
+								@if (!string.IsNullOrEmpty(Model.Order.CustomerDescription))
+								{
+									<div class="row border-bottom">
+										<div class="col-md-3 col">
+											<label class="control-label">
+												@Html.LabelFor(model => model.Order.CustomerDescription, new { @class = "control-label" })
+											</label>
+										</div>
+										<div class="col-md-9 col">
+											@Html.DisplayFor(model => model.Order.CustomerDescription)
+										</div>
+									</div>
+								}
+								<div class="row">
+
+
+									@if (Model.Order.ShipmentTypeId == null || Model.Order.IsSmsSent == false)
+									{
+										<div class="col-md-6 py-2">
+											<a href="/Admin/Orders/SendCustomerSms?orderId=@Model.Order.Id" class="btn btn-primary">ارسال sms</a>
+										</div>
+									}
+									else
+									{
+										<div class="col-md-6 py-2">
+											<button class="btn btn-primary" disabled="disabled">ارسال sms</button>
+										</div>
+										<div class="col-md-6 py-2">
+											زمان ارسال: @Model.Order.OrderSmsDate
+
+										</div>
+									}
+								</div>
+
+							</div>
+		        </div>
+	        </div>
+        </div>
+        <div class="col-md-12 px-0">
+            <div class="card">
+                <div class="card-header"><div class="card-title">لیست سفارشات</div></div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12" style="overflow-x: auto;">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th class="text-right">بارکد</th>
+                                        <th class="text-right">محصول</th>
+                                        <th class="text-right">رنگ</th>
+                                        <th class="text-right">تعداد</th>
+                                        <th class="text-right">قیمت</th>
+                                        <th class="text-right">جمع</th>
+                                        <th class="text-right">موجودی انبار</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var detail in Model.OrderDetails)
+                                    {
+                                        <tr>
+                                            <td>@detail.Product.Barcode</td>
+                                            <td>
+                                                <a style="color:#000" href="/product/@detail.Product.Parent.UrlParam">
+                                                    <img src="@detail.Product.Parent.ImageUrl" style="height: 80px" />
+                                                    @detail.Product.Title
+                                                </a>
+                                            </td>
+                                            <td>@(detail.Product.Color?.Title)</td>
+                                            <td>@detail.Quantity</td>
+                                            <td>@detail.Amount</td>
+                                            <td>@detail.RowAmount</td>
+                                            <td>@detail.Product.Quantity</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+
+
+                        </div>
+
+                        @if (Model.Order.PaymentGatewayId != null && Model.Order.PaymentGateway.Summary == "snapp")
+                        {
+                            <div class="col-md-12 col d-flex align-items-center">
+                                <a class="btn btn-warning" href="/Admin/PaymentSnapp/Update?code=@Model.Order.Id">ویرایش فاکتور</a>
+                            </div>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+            @*@if (!string.IsNullOrEmpty(Model.Order.Description))
+            {
+
+
+                <div class="panel panel-info">
+                    <div class="panel-heading">یادداشت بر روی فاکتور</div>
+                    <div class="panel-body">
+                        <table class="table table-bordered">
+                            <tr>
+                                <td>
+                                    @Html.DisplayFor(model => model.Order.Description)
+
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+            }*@
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col-md-12 px-0">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">یادداشت</div>
+                </div>
+                <div class="card-body">
+                    <table class="table table-bordered">
+                        <tr>
+                            <td>یادداشت بر روی سفارش</td>
+                            <td>
+                                @Html.EditorFor(model => model.Order.Description)
+                                <br />
+                                <dfn>این متن به کاربر نمایش داده نخواهد شد</dfn><br />
+                                <button class="btn btn-primary" style="margin-top: 20px;" onclick="postDesc('@Model.Order.Id');">ثبت یادداشت</button>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <button id="toggleOrdersBtn" class="btn btn-info">نمایش سفارشات پرداخت شده کاربر</button>
+
+                    <div id="userOrdersTable" style="display: none; margin-top: 20px; overflow: hidden; transition: max-height 0.5s ease;">
+                        <table class="table table-striped table-bordered mt-3">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>شماره سفارش</th>
+                                    <th>شماره تماس کاربر</th>
+                                    <th>جمع کل</th>
+                                    <th>تاریخ</th>
+                                    <th>عملیات</th> <!-- ستون جدید -->
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var userOtherOrder in Model.UserOtherOrders)
+                                {
+                                    <tr>
+                                        <td>@userOtherOrder.Id</td>
+                                        <td>@userOtherOrder.User.PhoneNumber</td>
+                                        <td>@String.Format("{0:n0}", userOtherOrder.TotalAmount)</td>
+                                        <td>@String.Format("{0:n0}", userOtherOrder.CreationDateStr)</td>
+                                        <td>
+                                            <a href="/Admin/Orders/Details/@userOtherOrder.Id" class="btn btn-sm btn-success" target="_blank">مشاهده جزئیات</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal" style="display:none;margin-top:4rem!important" id="changeStatusModal" role="dialog" tabindex="-1" aria-labelledby="changeStatusModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">تغییر وضعیت سفارش</h4>
+            </div>
+            <div class="modal-body">
+                <p>
+                    <b>آیا از تغییر وضعیت سفارش خود مطمئن هستید؟</b>
+
+                </p>
+            </div>
+            <div class="modal-footer" style="direction:ltr">
+                <button type="button" class="btn btn-default" data-dismiss="modal" onclick="changeStatus();">بله</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal" onclick="closeChangeStatusModal();">خیر</button>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script>
+        function postDesc(code) {
+            $('.loading-fuulpage ').css('display', 'block');
+            var desc = $('#Order_Description').val();
+
+            $.ajax(
+                {
+                    url: "/admin/orders/SubmitOrderDesc",
+                    data: { code: code, desc: desc },
+                    type: "GET"
+                }).done(function (result) {
+                    location.reload();
+                });
+        }
+        function confirmOrderSms(code) {
+            $('.loading-fuulpage ').css('display', 'block');
+
+            $.ajax(
+                {
+                    url: "/admin/orders/ConfirmOrderSmsToUser",
+                    data: { code: code },
+                    type: "GET"
+                }).done(function (result) {
+                    location.reload();
+                });
+        }
+
+        function sendProductSms(code) {
+            $('.loading-fuulpage ').css('display', 'block');
+
+            $.ajax(
+                {
+                    url: "/admin/orders/SendProductSmsToUser",
+                    data: { code: code },
+                    type: "GET"
+                }).done(function (result) {
+                    location.reload();
+                });
+        }
+
+        $('#changeStatusBtn').click(function () {
+            $('#changeStatusModal').show();
+        });
+
+        function closeChangeStatusModal() {
+            $('#changeStatusModal').hide();
+        }
+
+        function changeStatus() {
+            var code = $('#Id').val();
+            var statusId = $('#Order_OrderStatus').val();
+            var isSendSms = $('#isSendStatusSms').is(':checked');
+
+            $('.loading-fuulpage').css('display', 'block');
+
+            $.ajax({
+                url: "/Admin/orders/ChangeOrderStatus",
+                data: { code: code, statusId: statusId, isSendStatusSms: isSendSms },
+                type: "GET"
+            }).done(function (result) {
+                if (result == "true") {
+                    SuccessToast("تغییر وضعیت با موفقیت انجام شد");
+                }
+                else {
+                    ErrorToast(result);
+                }
+            });
+
+            $('#changeStatusModal').hide();
+        }
+        //function changeFactorStatus(code) {
+        //    $('.loading-fuulpage ').css('display', 'block');
+        //    var statusId = $('#Order_FactorStatus').val();
+
+        //    $.ajax(
+        //        {
+        //            url: "/orders/ChangeFactorStatus",
+        //            data: { code: code, statusId: statusId },
+        //            type: "GET"
+        //        }).done(function (result) {
+        //            location.reload();
+        //        });
+        //}
+
+        function changeOrderPayment(code) {
+            $('.loading-fuulpage ').css('display', 'block');
+            var statusId = $('#OrderStatusId').val();
+
+            var statusId = $('#Order_IsPaid').val();
+
+            if ($('#Order_IsPaid').is(":checked")) {
+                statusId = true;
+            } else {
+                statusId = false;
+
+            }
+
+
+            var paymentDesc = $('#Order_PaymentDesc').val();
+            $.ajax(
+                {
+                    url: "/admin/orders/ChangeOrderPaymentStatus",
+                    data: { code: code, statusId: statusId, paymentDesc: paymentDesc },
+                    type: "GET"
+                }).done(function (result) {
+                    location.reload();
+                });
+        }
+
+        function submitShipmentType(orderId) {
+            var shipmentType = $("#shipmentTypeDropdown").val();
+            var packId = $("#packIdDropdown").val();
+            var reference = $("#referenceIdTextbox").val();
+            if (!shipmentType) {
+                ErrorToast("لطفا نحوه ارسال را انتخاب کنید");
+                return;
+            }
+            $.ajax({
+                url: '/Admin/Orders/SubmitOrderShipmentType',
+                type: 'POST',
+                data: {
+                    orderId: orderId,
+                    shipmentTypeId: shipmentType,
+                    reference: reference,
+                    packId:packId
+                },
+                success: function (response) {
+                    if (response != "false") {
+                        SuccessToast("نحوه ارسال و کد رهگیری با موفقیت ثبت شد");
+                        setTimeout(function () {
+                            location.reload();
+                        }, 2000);
+                    }
+                    else {
+                        ErrorToast("مشکلی در برقراری ارتباط به وجود آمده");
+                    }
+                },
+                error: function (xhr, status, error) {
+                    ErrorToast("مشکلی در برقراری ارتباط به وجود آمده");
+                }
+            });
+        }
+        const toggleBtn = document.getElementById('toggleOrdersBtn');
+        const userOrdersTable = document.getElementById('userOrdersTable');
+
+        toggleBtn.addEventListener('click', function () {
+            if (userOrdersTable.style.display === 'none' || userOrdersTable.style.maxHeight === '0px') {
+                userOrdersTable.style.display = 'block';
+                setTimeout(() => {
+                    userOrdersTable.style.maxHeight = userOrdersTable.scrollHeight + 'px';
+                }, 10);
+                toggleBtn.innerText = 'مخفی کردن سفارشات پرداخت شده کاربر';
+            } else {
+                userOrdersTable.style.maxHeight = '0px';
+                setTimeout(() => {
+                    userOrdersTable.style.display = 'none';
+                }, 500);
+                toggleBtn.innerText = 'نمایش سفارشات پرداخت شده کاربر';
+            }
+        });
+
+
+        function submitShipmentCost(orderId) {
+            var shipmentCost = document.getElementById("shipmentCost");
+            $.ajax({
+                url: '/Admin/Orders/SubmitOrderShipmentCost',
+                type: 'POST',
+                data: {
+                    orderId: orderId,
+                    shipmentCost: shipmentCost.value
+                },
+                success: function (response) {
+                    if (response != "false") {
+                        SuccessToast("هزینه ارسال با موفقیت ثبت شد");
+                        setTimeout(function () {
+                            location.reload();
+                        }, 1500);
+                    }
+                    else {
+                        ErrorToast("مشکلی در برقراری ارتباط به وجود آمده");
+                    }
+                },
+                error: function (xhr, status, error) {
+                    ErrorToast("مشکلی در برقراری ارتباط به وجود آمده");
+                }
+            });
+        }
+    </script>
+}
+

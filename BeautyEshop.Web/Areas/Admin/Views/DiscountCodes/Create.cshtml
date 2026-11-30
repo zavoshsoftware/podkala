@@ -1,0 +1,265 @@
+﻿@model BeautyEshop.Models.Entities.Order.DiscountCode
+
+@{
+    ViewBag.Title = "افزودن " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString());
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+@section styles{
+    <link rel="stylesheet" href="~/assets/Admin/css/jalalidatepicker.min.css" />
+}
+
+
+<div class="page-header">
+    <h1 class="page-title">@Html.DisplayNameFor(model => model).ToString()</h1>
+    <div>
+        <ol class="breadcrumb">
+
+            <li class="breadcrumb-item" aria-current="page">
+
+                @Html.ActionLink("داشبورد", "Index", "Home")
+            </li>
+            <li class="breadcrumb-item" aria-current="page">
+
+                @Html.ActionLink("فهرست " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString()), "Index")
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">افزودن   @Html.DisplayNameFor(model => model)</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+
+                افزودن   @Html.DisplayNameFor(model => model)
+
+            </div>
+            <div class="card-body">
+
+
+
+                @using (Html.BeginForm("Create", "DiscountCodes", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-horizontal pt-5">
+                        @Html.ValidationSummary(true)
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Code, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+                                @Html.EditorFor(model => model.Code, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                                @Html.ValidationMessageFor(model => model.Code)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.ExpireDate, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+                                @*@Html.EditorFor(model => model.ExpireDate, new { htmlAttributes = new { @class = "form-control" } })*@
+                                <input type="text" id="ExpireDate" class="form-control" name="ExpireDateText"   data-jdp/>
+
+                                @*@Html.ValidationMessageFor(model => model.ExpireDate)*@
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Amount, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+                                @Html.EditorFor(model => model.Amount, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                                @Html.ValidationMessageFor(model => model.Amount)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.MaxAmount, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+                                @Html.EditorFor(model => model.MaxAmount, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                                @Html.ValidationMessageFor(model => model.MaxAmount)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-md-2">
+                            </div>
+                            <div class="col-md-10">
+
+
+
+
+                                @Html.LabelFor(model => model.IsMultiUsing)
+
+                                @Html.EditorFor(model => model.IsMultiUsing, new { htmlAttributes = new { @class = "form-check-input" } })
+
+
+                                @Html.ValidationMessageFor(model => model.IsMultiUsing)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-md-2">
+                            </div>
+                            <div class="col-md-10">
+
+
+
+
+                                @Html.LabelFor(model => model.IsPublic)
+
+                                @Html.EditorFor(model => model.IsPublic, new { htmlAttributes = new { @class = "form-check-input" } })
+
+
+                                @Html.ValidationMessageFor(model => model.IsPublic)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-md-2">
+                            </div>
+                            <div class="col-md-10">
+
+
+
+
+                                @Html.LabelFor(model => model.IsUsed)
+
+                                @Html.EditorFor(model => model.IsUsed, new { htmlAttributes = new { @class = "form-check-input" } })
+
+
+                                @Html.ValidationMessageFor(model => model.IsUsed)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-md-2">
+                            </div>
+                            <div class="col-md-10">
+
+
+
+
+                                @Html.LabelFor(model => model.AvailableInPromotion)
+
+                                @Html.EditorFor(model => model.AvailableInPromotion, new { htmlAttributes = new { @class = "form-check-input" } })
+
+
+                                @Html.ValidationMessageFor(model => model.AvailableInPromotion)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-md-2">
+                            </div>
+                            <div class="col-md-10">
+
+
+
+
+                                @Html.LabelFor(model => model.IsGiftCode)
+
+                                @Html.EditorFor(model => model.IsGiftCode, new { htmlAttributes = new { @class = "form-check-input" } })
+
+
+                                @Html.ValidationMessageFor(model => model.IsGiftCode)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.UserId, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+                                @Html.DropDownList("UserId", null, "انتخاب کنید...", new { @class = "form-control form-select select2", data_bs_placeholder = "Select" })
+
+                                @Html.ValidationMessageFor(model => model.UserId)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-md-2">
+                            </div>
+                            <div class="col-md-10">
+
+
+
+
+                                @Html.LabelFor(model => model.IsActive)
+
+                                @Html.EditorFor(model => model.IsActive, new { htmlAttributes = new { @class = "form-check-input" } })
+
+
+                                @Html.ValidationMessageFor(model => model.IsActive)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Description, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+                                @Html.EditorFor(model => model.Description, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                                @Html.ValidationMessageFor(model => model.Description)
+                            </div>
+                        </div>
+
+                        <div class="form-group" id="buttons">
+                            <div class="col-md-offset-2 col-md-10">
+                                <input type="submit" value="ایجاد" class="btn btn-success" />
+
+                            </div>
+                        </div>
+                    </div>
+
+                }
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script src="~/Scripts/jquery-1.10.2.min.js"></script>
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+@section Scripts{
+    <script src="~/assets/Admin/js/bootstrap-datepicker.fa.min.js"></script>
+    <script src="~/assets/Admin/js/bootstrap-datepicker.min.js"></script>
+    <script src="~/assets/Admin/js/jalalidatepicker.min.js"></script>
+    <script>
+        jalaliDatepicker.startWatch({
+            // تنظیمات مورد نیاز، در صورت لزوم
+        });
+
+        $('form').submit(function (e) {
+
+            var expireDate = document.getElementById('ExpireDate');
+            if (expireDate == null || expireDate.value.length <= 0 || expireDate == "") {
+                ErrorToast('لطفا تاریخ انقضا را پر کنید');
+                e.preventDefault(); // Prevent form submission
+            }
+        });
+    </script>
+}
+
+
+
+
+

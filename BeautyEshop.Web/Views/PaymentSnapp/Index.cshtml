@@ -1,0 +1,77 @@
+﻿
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>پرداخت اعتباری اسنپ</title>
+</head>
+<body>
+    <div>
+        <input type="hidden" id="OrderId" value="@ViewBag.OrderId" />
+
+    </div>
+    <div dir="rtl" style="max-width:440px;margin:80px auto;padding:0 16px;text-align:center;font-family:Tahoma,Arial,sans-serif;line-height:2">
+        <p id="snappLoading">در حال انتقال به درگاه اسنپ...</p>
+        <div id="snappError" style="display:none">
+            <p id="snappErrorText"></p>
+            <a href="/checkout" style="display:inline-block;padding:10px 24px;background:#333;color:#fff;border-radius:8px;text-decoration:none">
+                بازگشت و پرداخت با درگاه بانکی
+            </a>
+        </div>
+    </div>
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>*@
+    <script src="@AssetVersion.Url("/assets/Admin/lib/jquery/dist/jquery.min.js")"></script>
+
+    <script src="~/dist/jquery-1.11.0.min.js"></script>
+    <script>
+        // پاسخ 502 از خود سرور یه متن فارسی و بی‌خطر می‌ده (مثلاً «سقف اعتبار کافی نیست») و
+        // نشون داده می‌شه؛ برای بقیه‌ی خطاها (مثل 500 که ممکنه متن exception داشته باشه)
+        // فقط یه پیام عمومی نشون می‌دیم. متن با textContent گذاشته می‌شه، نه HTML.
+        function showSnappError(jqXHR) {
+            var message = "متأسفانه پرداخت با اسنپ انجام نشد. می‌توانید با کارت بانکی پرداخت کنید؛ سبد خرید شما حفظ شده است.";
+            if (jqXHR && jqXHR.status === 502 && jqXHR.responseText && jqXHR.responseText.length < 400) {
+                message = jqXHR.responseText;
+            }
+            document.getElementById("snappErrorText").textContent = message;
+            document.getElementById("snappLoading").style.display = "none";
+            document.getElementById("snappError").style.display = "block";
+        }
+
+        $(document).ready(function () {
+            var orderId = document.getElementById("OrderId").value;
+            $.ajax(
+                {
+                    cache: false,
+                    type: "Post",
+                    url: '/PaymentSnapp/Pay',
+                    data: {
+                        "orderId": orderId,
+
+                    },
+                    success: function (data) {
+                        var url = null;
+                        try {
+                            url = JSON.parse(data).response.paymentPageUrl;
+                        } catch (e) { }
+
+                        if (url) {
+                            window.location.href = url;
+                        } else {
+                            showSnappError(null);
+                        }
+                    },
+                    error: function (jqXHR) {
+                        console.error("Snapp Pay failed: " + jqXHR.status + " " + jqXHR.statusText, jqXHR.responseText);
+                        showSnappError(jqXHR);
+                    }
+                });
+        });
+    </script>
+</body>
+</html>
+

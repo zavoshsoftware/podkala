@@ -1,0 +1,319 @@
+﻿@model IEnumerable<BeautyEshop.Models.Entities.Order.Order>
+@using System.ComponentModel
+@using System.Reflection
+
+
+@{
+
+    var entityName = typeof(BeautyEshop.Models.Entities.Order.Order)
+                     .GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? "";
+
+    ViewBag.Title = "فهرست " + entityName;
+
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/Admin/css/jalalidatepicker.min.css" />
+    <style>
+        .orders-filter-card { background: #f8faff; border: 1px solid #e1e7f0; border-radius: 8px; padding: 16px; margin-bottom: 20px; }
+        .orders-summary { background: #eef8f1; border: 1px solid #cfe8d6; border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; }
+        .orders-summary-value { font-size: 1.35rem; font-weight: 700; color: #198754; }
+        #orderTable tbody tr.immediate-order-row > td { background-color: #fff3cd !important; }
+        #orderTable tbody tr.immediate-order-row > td:first-child { border-right: 5px solid #f59f00; }
+        #orderTable tbody tr.immediate-order-row:hover > td { background-color: #ffe69c !important; }
+        .immediate-order-badge { margin-right: 6px; background: #f59f00; color: #212529; }
+    </style>
+}
+
+
+
+<div class="page-header">
+    <h1 class="page-title">@entityName</h1>
+    <div>
+        <ol class="breadcrumb">
+
+            <li class="breadcrumb-item" aria-current="page">
+
+                @Html.ActionLink("داشبورد", "Index", "Home")
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">فهرست  @entityName</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+
+                @*@Html.ActionLink("افزودن", "Create", null, new { @class = "btn btn-success" })*@
+
+            </div>
+            <div class="card-body">
+                @if (ViewBag.DateFilterError != null)
+                {
+                    <div class="alert alert-danger">@ViewBag.DateFilterError</div>
+                }
+
+                <form method="get" action="@Url.Action("Index", "Orders", new { area = "Admin" })" class="orders-filter-card">
+                    @if (ViewBag.StatusId != null)
+                    {
+                        <input type="hidden" name="id" value="@ViewBag.StatusId" />
+                    }
+                    @if (ViewBag.UserId != null)
+                    {
+                        <input type="hidden" name="userId" value="@ViewBag.UserId" />
+                    }
+                    <div class="row align-items-end">
+                        <div class="col-lg-4 col-md-5 mb-2">
+                            <label for="fromDateText" class="form-label">تاریخ شروع</label>
+                            <input id="fromDateText" name="fromDateText" type="text" class="form-control" value="@ViewBag.FromDateText" data-jdp autocomplete="off" placeholder="انتخاب تاریخ شروع" />
+                        </div>
+                        <div class="col-lg-4 col-md-5 mb-2">
+                            <label for="toDateText" class="form-label">تاریخ پایان</label>
+                            <input id="toDateText" name="toDateText" type="text" class="form-control" value="@ViewBag.ToDateText" data-jdp autocomplete="off" placeholder="انتخاب تاریخ پایان" />
+                        </div>
+                        <div class="col-lg-4 col-md-12 mb-2">
+                            <button type="submit" class="btn btn-primary">اعمال فیلتر</button>
+                            <a href="@Url.Action("Index", "Orders", new { area = "Admin", id = ViewBag.StatusId, userId = ViewBag.UserId })" class="btn btn-light">حذف بازه تاریخ</a>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="orders-summary d-flex flex-wrap justify-content-between align-items-center">
+                    <div>
+                        <span>تعداد سفارش‌های نمایش‌داده‌شده:</span>
+                        <strong>@ViewBag.FilteredOrdersCount</strong>
+                    </div>
+                    <div>
+                        <span>جمع مبلغ سفارش‌ها:</span>
+                        <span class="orders-summary-value">@(((decimal)ViewBag.FilteredOrdersTotalAmount).ToString("n0")) تومان</span>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <ul class="nav nav-tabs mb-4" id="orderTabs">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" data-filter="all">همه سفارشات</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-filter="TapsiShop">سفارشات تپسی</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-filter="nonTapsi">سفارشات غیر تپسی</a>
+                        </li>
+                    </ul>
+
+
+                    <table id="orderTable" class="table table-bordered table-modern text-nowrap mb-0">
+
+
+
+
+                        <thead class="border-top">
+                            <tr>
+
+
+
+
+
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.Id)</th>
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.User.FullName)</th>
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.User.PhoneNumber)</th>
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.OrderStatus)</th>
+
+
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.SaleReferenceId)</th>
+
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.IsPaid)</th>
+
+
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.TotalAmount)</th>
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.PaymentAmount)</th>
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.PaymentGatewayId)</th>
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.OrderType)</th>
+
+
+
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.Referrer)</th>
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.CreationDate)</th>
+
+                                <th class="bg-transparent border-bottom-0">عملیات</th>
+                            </tr>
+                        </thead>
+
+
+
+                        <tbody>
+
+
+
+
+
+
+                            @foreach (var item in Model)
+                            {
+                                <tr class="border-bottom order-row @(item.IsImmediateDelivery ? "immediate-order-row" : "")" data-ordertype="@item.OrderType">
+
+
+                                    <td>
+                                        @item.Id
+                                        @if (item.IsImmediateDelivery)
+                                        {
+                                            <span class="badge immediate-order-badge">فوری</span>
+                                        }
+                                    </td>
+                                    <td>
+
+                                        @if (item.User != null)
+                                        {
+                                            @item.User.FullName
+                                        }
+                                        else
+                                        {
+                                            <text>-</text>
+                                        }
+                                    </td>
+                                    <td>
+
+                                        @if (item.User != null)
+                                        {
+                                            @item.User.PhoneNumber
+                                        }
+                                        else
+                                        {
+                                            <text>-</text>
+                                        }
+                                    </td>
+                                    <td>
+
+                                        @item.OrderStatusStr
+                                    </td>
+                                    <td>
+
+                                        @item.SaleReferenceId
+                                    </td>
+
+
+
+                                    <td>
+
+                                        @item.IsPaidStr
+                                    </td>
+
+
+
+
+                                    <td>
+
+                                        @item.TotalAmount.ToString("n0")
+                                    </td>
+                                    @if (item.PaymentAmount != null)
+                                    {
+                                        <td>
+
+                                            @(item.PaymentAmount.Value.ToString("n0"))
+                                        </td>
+                                    }
+                                    else
+                                    {
+                                        <td>
+
+                                            0
+                                        </td>
+                                    }
+                                    <td>
+
+                                        @(item.PaymentGateway!=null?item.PaymentGateway.Title : "-")
+                                    </td>
+                                    <td>
+
+                                        @item.OrderType
+                                    </td>
+                                    <td>
+
+                                        @item.Referrer
+                                    </td>
+                                    <td>
+                                        @item.CreationDateStr - @item.CreationDate.ToString("HH:mm")
+                                    </td>
+
+                                    <td>
+                                        @*@Html.ActionLink("ویرایش", "Edit", new { id = item.Id }, new { @class = "btn btn-warning" })*@
+                                        @Html.ActionLink("جزئیات", "Details", new { id = item.Id }, new { @class = "btn btn-primary" })
+                                        @Html.ActionLink("حذف", "Delete", new { id = item.Id }, new { @class = "btn btn-danger" })
+                                        @*@if (item.PaymentGateway != null && item.PaymentGateway.Summary == "digipay"
+                                            && item.IsPaid == true && item.OrderStatus != Core.Enums.OrderStatus.Canceled
+                                            )
+                                        {
+                                        @Html.ActionLink(
+                                                     "بازگشت از خرید دیجی پی",
+                                                     "Refund",
+                                                     "paymentdigipay",
+                                                     new { id = item.Id, area = "Admin" },
+                                                     new { @class = "btn btn-info" }
+                                                 )
+                                        }*@
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/assets/Admin/js/jalalidatepicker.min.js"></script>
+    <script>
+        var orderTypeFilter = 'all';
+        var table;
+
+        $(document).ready(function () {
+            jalaliDatepicker.startWatch({});
+
+            // فقط اگر جدول قبلاً initialize نشده
+            if (!$.fn.DataTable.isDataTable('#orderTable')) {
+                table = $('#orderTable').DataTable({
+                    language: {
+                        url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/fa.json'
+                    }
+                });
+            } else {
+                table = $('#orderTable').DataTable(); // اگر قبلاً initialize شده، فقط بهش دسترسی بگیر
+            }
+
+            // تابع فیلتر سفارشی بر اساس OrderType
+            $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+                var row = table.row(dataIndex).node();
+                var orderType = $(row).data('ordertype');
+
+                if (orderTypeFilter === 'all') return true;
+                if (orderTypeFilter === 'TapsiShop' && orderType === 'TapsiShop') return true;
+                if (orderTypeFilter === 'nonTapsi' && orderType !== 'TapsiShop') return true;
+
+                return false;
+            });
+
+            // کلیک روی تب‌ها
+            $('#orderTabs .nav-link').on('click', function (e) {
+                e.preventDefault();
+
+                $('#orderTabs .nav-link').removeClass('active');
+                $(this).addClass('active');
+
+                orderTypeFilter = $(this).data('filter');
+                table.draw(); // جدول رو دوباره رسم کن با فیلتر جدید
+            });
+        });
+
+    </script>
+}

@@ -1,0 +1,181 @@
+﻿@model BeautyEshop.Web.ViewModels.Admin.UnavailableProductFormViewModel
+@using System.ComponentModel
+@using System.Reflection
+
+
+@{
+
+    var entityName = typeof(BeautyEshop.Models.Entities.Product.UnavailableProductForm)
+                     .GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? "";
+
+    ViewBag.Title = "فهرست " + entityName;
+
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+
+<div class="page-header">
+    <h1 class="page-title">@entityName</h1>
+    <div>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">@Html.ActionLink("داشبورد", "Index", "Home")</li>
+            <li class="breadcrumb-item active">فهرست @entityName</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <button class="btn btn-info" id="sendSmsToUsers">ارسال پیامک به کاربران</button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-modern text-nowrap mb-0">
+                        <thead class="border-top">
+                            <tr>
+                                <th class="bg-transparent border-bottom-0">انتخاب</th>
+                                <th class="bg-transparent border-bottom-0">عنوان محصول</th>
+                                <th class="bg-transparent border-bottom-0">رنگ</th>
+                                <th class="bg-transparent border-bottom-0">موجودی</th>
+                                <th class="bg-transparent border-bottom-0">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.UniqueProducts)
+                            {
+                                <tr class="border-bottom">
+                                    <td>
+                                        <input type="checkbox" class="product-checkbox" value="@item.Id" />
+                                    </td>
+                                    <td>@item.Title</td>
+                                    <td>@(item.Color != null ? item.Color.Title : "-")</td>
+                                    <td>@item.Quantity</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary show-users-btn"
+                                                data-product-id="@item.Id">
+                                            لیست کاربران
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="usersModal" style="top:10rem" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content rounded-4">
+            <div class="modal-header">
+                <h5 class="modal-title">لیست کاربران محصول</h5>
+            </div>
+            <hr class="m-0" style="border-color: black;" />
+            <div class="modal-body" style="max-height: 400px; overflow-y: auto;">
+                <div id="usersContainer">
+                </div>
+            </div>
+            <div class="modal-footer d-flex justify-content-between">
+                <div>
+                    <button type="button" class="btn btn-secondary me-2" id="selectAllUsersBtn">انتخاب همه</button>
+                    <button type="button" class="btn btn-outline-secondary" id="resetUsersSelectionBtn">ریست انتخاب</button>
+                </div>
+                <button type="button" class="btn btn-primary" id="submitSelectedUsersBtn">ارسال پیامک به کاربران انتخاب شده</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+    @section scripts {
+        <script>
+            $(document).ready(function () {
+                $('#sendSmsToUsers').on('click', function () {
+                    const selectedIds = $('.product-checkbox:checked').map(function () {
+                        return $(this).val();
+                    }).get();
+
+                    if (selectedIds.length === 0) {
+                        ErrorToast('لطفاً حداقل یک محصول را انتخاب کنید');
+                        return;
+                    }
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '/Admin/UnavailableProductForms/SendUnavailableProductSms',
+                        contentType: 'application/json',
+                        data: JSON.stringify({ selectedProductIds: selectedIds }),
+                        success: function (result) {
+                                SuccessToast('پیامک‌ها ارسال شدند');
+                                setTimeout(() => location.reload(), 2000);
+                        },
+                        error: function () {
+                            ErrorToast('ارسال پیامک با خطا مواجه شد');
+                        }
+                    });
+                });
+                $('.show-users-btn').on('click', function () {
+                    const productId = $(this).data('product-id');
+
+                    $.get('/Admin/UnavailableProductForms/GetFormsByProductId', { productId }, function (forms) {
+                        const container = $('#usersContainer');
+                        container.empty();
+
+                        forms.forEach(form => {
+                            const checkbox = form.IsAnswered === false
+                                ? `<input type="checkbox" class="user-checkbox" value="${form.Id}" />`
+                                : '';
+
+                            const row = `
+                                <div class="form-check mb-2">
+                                    ${checkbox}
+                                    <label class="form-check-label">
+                                        ${form.PhoneNumber} | ${form.CreationDateStr} | پاسخ داده شده: ${form.IsAnsweredStr}
+                                    </label>
+                                </div>
+                            `;
+                            container.append(row);
+                        });
+
+                        $('#usersModal').modal('show');
+                    });
+                });
+                $('#selectAllUsersBtn').on('click', function () {
+                    $('.user-checkbox').prop('checked', true);
+                });
+
+                $('#resetUsersSelectionBtn').on('click', function () {
+                    $('.user-checkbox').prop('checked', false);
+                });
+                $('#submitSelectedUsersBtn').on('click', function () {
+                    const selectedFormIds = $('.user-checkbox:checked').map(function () {
+                        return $(this).val();
+                    }).get();
+
+                    if (selectedFormIds.length === 0) {
+                        ErrorToast('لطفاً حداقل یک کاربر را انتخاب کنید');
+                        return;
+                    }
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '/Admin/UnavailableProductForms/SendUnavailableProductSmsToSelectedUsers',
+                        contentType: 'application/json',
+                        data: JSON.stringify({ selectedFormIds }),
+                        success: function () {
+                            SuccessToast('پیامک برای کاربران انتخاب شده ارسال شد');
+                            $('#usersModal').modal('hide');
+                            setTimeout(() => location.reload(), 2000);
+                        },
+                        error: function () {
+                            ErrorToast('خطا در ارسال پیامک به کاربران');
+                        }
+                    });
+                });
+
+            });
+        </script>
+    }

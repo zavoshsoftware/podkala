@@ -1,0 +1,1829 @@
+﻿using BeautyEshop.Models.Entities.Order;
+using BeautyEshop.Models.Entities.Product;
+using BeautyEshop.Web.ViewModels.Home;
+using BeautyEshop.Web.ViewModels.Order;
+using System;
+using System.Collections.Generic;
+using System.Data.Entity;
+using System.Linq;
+using System.Web;
+using System.Web.Configuration;
+using System.Web.Mvc;
+using BeautyEshop.Models.Entities;
+using BeautyEshop.Models.Entities.Order;
+using BeautyEshop.Models.Entities.Payment;
+using BeautyEshop.Models.Entities.User;
+using Core.Enums;
+using Helpers;
+using ZarinPal;
+using BeautyEshop.Web.Helpers;
+using System.Web.Http.Results;
+
+namespace BeautyEshop.Web.Controllers
+{
+    public class OrdersController : BaseController
+    {
+        public OrdersController(ServiceCollections service) : base(service)
+        {
+        }
+        private BaseViewModelHelper baseviewmodel = new BaseViewModelHelper();
+        [HttpPost]
+        public ActionResult AddToBasket(string productId, string quantity, string colorId, string source = null)
+        {
+            Product product = new Product();
+            Product parentProduct = new Product();
+
+            parentProduct = _service._product.GetById(Convert.ToInt64(productId));
+            //check if product has colors or not
+            var productChilds = _service._product.GetActiveEntites(p => p.ParentId == parentProduct.Id).ToList();
+            //if product had many children(color) it should check for colorId of if color was null check for null colorId
+            if (productChilds.Count > 1 || productChilds.Any(pc => pc.ColorId != null))
+            {
+                if (string.IsNullOrEmpty(colorId) || colorId == "0")
+                    product = _service._product.GetActiveEntites().FirstOrDefault(p => p.ParentId == Convert.ToInt64(productId) && p.ColorId == null);
+                else
+                    product = _service._product.GetActiveEntites().FirstOrDefault(p => p.ParentId == parentProduct.Id && p.ColorId == Convert.ToInt64(colorId));
+
+
+                //here check if product returned null it means that there is some color for this product and there is no child with colorId of null so return new message to user
+                if (product == null)
+                    return Json("noColor");
+            }
+            //else if there was only one child it should get that one child
+            else if (productChilds.Count == 1)
+            {
+                product = _service._product.GetActiveEntites().FirstOrDefault(p => p.ParentId == Convert.ToInt64(productId));
+            }
+            //else there isn't any children so product is unavailable
+            else
+            {
+                return Json("invalid");
+            }
+            if (product != null)
+            {
+                if (product.Quantity >= Convert.ToInt32(quantity))
+                {
+                    string cookieValue = GenerateCookieValue(product.Id.ToString(), quantity);
+                    string updatedCookie = UpdateCookieQuantity(product.Id.ToString(), Convert.ToInt32(quantity));
+                    if (updatedCookie == "invalid")
+                        return Json("invalid");
+                    List<ProductInCart> productInCarts = new List<ProductInCart>
+            {
+                new ProductInCart { Product = product, Quantity = Convert.ToInt32(quantity) }
+            };
+                    // Retrieve the updated list of products from the updated cookie
+                    var getBasketProducts = GetProductInBasketByUpdatedCookie(updatedCookie);
+                    //Get Amounts After Changes For If User Was In Basket Page
+                    decimal? subTotal = GetSubtotal(getBasketProducts);
+                    string subTotalString = subTotal.Value.ToString("n0") + " تومان";
+                    //var shipmentAmount = GetShipmentAmountByTotal((decimal)subTotal);
+                    //string shipmentAmountString = shipmentAmount.ToString("n0") + "تومان";
+                    var discountId = GetDiscountId();
+                    decimal discountAmount = 0;
+                    if (discountId != null && discountId > 0)
+                    {
+                        var discount = _service._discountcode.GetById(discountId.Value);
+                        if (discount != null && discount.Code != "paybeauty9")
+                        {
+                            if (subTotal <= discount.MaxAmount)
+                                discountAmount = (decimal)((subTotal * discount.Amount) / 100);
+                            else
+                                discountAmount = (decimal)((discount.MaxAmount * discount.Amount) / 100);
+
+                            if (discountAmount % 1000 != 0)
+                            {
+                                discountAmount = Math.Ceiling(discountAmount / 1000) * 1000;
+                            }
+                        }
+                        else
+                            discountAmount = 250000;
+                    }
+                    string discountAmountString = discountAmount.ToString("n0") + " تومان";
+
+                    decimal? total = (subTotal /*+ shipmentAmount*/) - discountAmount;
+                    if (total < 0)
+                        total = 0;
+                    string totalString = total.Value.ToString("n0") + " تومان";
+                    var basketProducts = productInCarts.Select(b => new
+                    {
+                        Id = b.Product.Id,
+                        Title = b.Product.Title,
+                        TitleEn = b.Product.TitleEn,
+                        ImageUrl = b.Product.Parent.ImageUrl,
+                        RowAmount = b.RowAmount,
+                        HexCode = b.Product.Color?.HexCode,
+                        Color = b.Product.Color?.Title,
+                        Quantity = b.Quantity,
+                        BasketCount = baseviewmodel.GetBasketCount(updatedCookie),
+                        SubTotal = subTotalString,
+                        //ShipmentAmount = shipmentAmountString,
+                        DiscountAmount = discountAmountString,
+                        TotalAmount = totalString,
+                        Brand = b.Product.Brand?.Title,
+                        BrandEn = b.Product.Brand?.TitleEn
+                    }).ToList();
+
+                    // فقط مقدار مجاز پذیرفته می‌شه تا کلاینت نتونه متن دلخواه توی جدول بنویسه
+                    SyncCartToDb(getBasketProducts, source == BasketSuggestionSource ? source : null);
+
+                    //return Json(new { basketProducts, updatedCookie }, JsonRequestBehavior.AllowGet);
+                    return Json(new { basketProducts });
+                }
+                else
+                {
+                    //return Json(new { message = "invalid", productId = product.Id }, JsonRequestBehavior.AllowGet);
+                    return Json("invalid");
+                }
+            }
+            else
+            {
+                //return Json(new { message = "invalid" }, JsonRequestBehavior.AllowGet);
+                return Json("invalid");
+            }
+        }
+        // Helper method to parse the updated cookie value and get the products
+        private List<ProductInCart> GetProductInBasketByUpdatedCookie(string updatedCookieValue)
+        {
+            var productInCarts = new List<ProductInCart>();
+
+            if (!string.IsNullOrEmpty(updatedCookieValue))
+            {
+                var cookieItems = updatedCookieValue.Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries);
+
+                foreach (var item in cookieItems)
+                {
+                    var productDetails = item.Split('^');
+                    if (productDetails.Length == 2)
+                    {
+                        long productId = long.Parse(productDetails[0]);
+                        int quantity = int.Parse(productDetails[1]);
+
+                        var product = _service._product.GetById(productId);
+                        if (product != null)
+                        {
+                            productInCarts.Add(new ProductInCart
+                            {
+                                Product = product,
+                                Quantity = quantity
+                            });
+                        }
+                    }
+                }
+            }
+
+            return productInCarts;
+        }
+        private string UpdateCookieQuantity(string productId, int quantityToAdd)
+        {
+            HttpCookie existingCookie = HttpContext.Request.Cookies["basket-Zhean"];
+            string updatedValue = "";
+            bool productExists = false;
+
+            if (existingCookie != null)
+            {
+                var cookieItems = existingCookie.Value.Split('/');
+                for (int i = 0; i < cookieItems.Length - 1; i++)
+                {
+                    string[] item = cookieItems[i].Split('^');
+                    if (item[0] == productId)
+                    {
+                        int existingQuantity = int.Parse(item[1]);
+                        var product = _service._product.GetById(Convert.ToInt64(productId));
+                        if (product.Quantity < existingQuantity + quantityToAdd)
+                            return "invalid";
+                        item[1] = (existingQuantity + quantityToAdd).ToString();
+                        productExists = true;
+                    }
+                    updatedValue += item[0] + "^" + item[1] + "/";
+                }
+            }
+
+            if (!productExists)
+            {
+                updatedValue += productId + "^" + quantityToAdd + "/";
+            }
+
+            var cookie = new HttpCookie("basket-Zhean")
+            {
+                Name = "basket-Zhean",
+                Value = updatedValue,
+                Expires = DateTime.Now.AddDays(1),
+
+                Secure = false,                        // ❗ سبد خرید نباید Secure باشد
+                HttpOnly = false,
+
+                // بهتر از None → هم در WebView بهتر کار می‌کند هم روی IIS قدیمی
+                SameSite = (SameSiteMode)(-1)
+            };
+
+            HttpContext.Response.Cookies.Add(cookie);
+
+            return cookie.Value;
+        }
+        private string GenerateCookieValue(string code, string quantity)
+        {
+            string cookieValue = code + "^" + quantity + "/";
+            return cookieValue;
+        }
+
+        #region CartDbSync
+        // -----------------------------------------------------------------------------------
+        // این ناحیه صرفاً یک آینه‌ی وضعیت سبدِ کوکی‌محور رو توی دیتابیس نگه می‌داره تا در پنل
+        // ادمین بشه دید چه کاربری چه محصولی رو توی سبدشه (حتی قبل از رفتن به درگاه پرداخت) و
+        // بعداً بشه برای سبدهای رهاشده یادآوری فرستاد.
+        //
+        // نکته‌ی مهم: منبع حقیقتِ فرایند خرید (Basket/Checkout/Finalize) همچنان و بدون هیچ
+        // تغییری کوکی basket-Zhean هست. این متدها هیچ‌جای منطق کوکی رو عوض نمی‌کنن، فقط
+        // *بعد از* اینکه کوکی مثل قبل آپدیت شد صدا زده می‌شن و کاملاً isolate شدن: هر خطایی
+        // داخلشون به‌عمد بلعیده می‌شه تا در بدترین حالت (مثلاً قطعی دیتابیس) فرایند سفارش‌گذاریِ
+        // کاربر هیچ تداخلی پیدا نکنه.
+        // -----------------------------------------------------------------------------------
+        private const string GuestTokenCookieName = "guest-token";
+
+        private string GetOrCreateGuestToken()
+        {
+            var existing = Request.Cookies[GuestTokenCookieName];
+            if (existing != null && !string.IsNullOrEmpty(existing.Value))
+                return existing.Value;
+
+            string token = Guid.NewGuid().ToString("N");
+            var cookie = new HttpCookie(GuestTokenCookieName, token)
+            {
+                Expires = DateTime.Now.AddDays(365),
+                Secure = false,
+                HttpOnly = true,
+                SameSite = (SameSiteMode)(-1)
+            };
+            HttpContext.Response.Cookies.Add(cookie);
+            return token;
+        }
+
+        private long? ResolveUserIdForCartSync()
+        {
+            if (User.Identity.IsAuthenticated)
+            {
+                long parsedId;
+                if (Int64.TryParse(User.Identity.Name, out parsedId))
+                    return parsedId;
+            }
+
+            var userCookie = GetUserCookie();
+            if (userCookie != null)
+            {
+                long parsedId;
+                if (Int64.TryParse(userCookie, out parsedId))
+                    return parsedId;
+            }
+
+            return null;
+        }
+
+        // مقدار Source برای آیتم‌هایی که از بلوک پیشنهادهای صفحه‌ی سبد اضافه می‌شن
+        private const string BasketSuggestionSource = "basket-suggestion";
+
+        // source فقط برای آیتم‌هایی که همین بار *جدید* به سبد اضافه می‌شن ثبت می‌شه؛ آیتمی که از قبل
+        // توی سبد بوده منبع اولیه‌ش رو نگه می‌داره.
+        private void SyncCartToDb(List<ProductInCart> productInCarts, string source = null)
+        {
+            try
+            {
+                long? userId = ResolveUserIdForCartSync();
+                string guestToken = userId == null ? GetOrCreateGuestToken() : null;
+
+                Cart cart = userId != null
+                    ? _service._cart.FirstOrDefault(c => c.UserId == userId && c.Status != CartStatus.Converted)
+                    : _service._cart.FirstOrDefault(c => c.GuestToken == guestToken && c.Status != CartStatus.Converted);
+
+                var existingItems = cart != null
+                    ? _service._cartItem.GetAll(ci => ci.CartId == cart.Id).ToList()
+                    : new List<CartItem>();
+
+                if (productInCarts == null || productInCarts.Count == 0)
+                {
+                    foreach (var existingItem in existingItems)
+                        _service._cartItem.Delete(existingItem.Id);
+
+                    if (cart != null)
+                    {
+                        cart.LastModifiedDate = DateTime.Now;
+                        _service._cart.Update(cart);
+                    }
+                    return;
+                }
+
+                // همون منطقی که برای order.Referrer در Finalize استفاده می‌شه
+                string referrer = GetOrderReferrer();
+
+                if (cart == null)
+                {
+                    cart = new Cart
+                    {
+                        UserId = userId,
+                        GuestToken = guestToken,
+                        Status = CartStatus.Active,
+                        Referrer = referrer
+                    };
+                    _service._cart.Add(cart);
+                }
+                else
+                {
+                    cart.Status = CartStatus.Active;
+                    cart.LastModifiedDate = DateTime.Now;
+                    cart.Referrer = referrer;
+                    _service._cart.Update(cart);
+                }
+
+                foreach (var product in productInCarts)
+                {
+                    var existingItem = existingItems.FirstOrDefault(ci => ci.ProductId == product.Product.Id);
+                    if (existingItem == null)
+                    {
+                        _service._cartItem.Add(new CartItem
+                        {
+                            CartId = cart.Id,
+                            ProductId = product.Product.Id,
+                            Quantity = product.Quantity,
+                            Source = source
+                        });
+                    }
+                    else if (existingItem.Quantity != product.Quantity)
+                    {
+                        existingItem.Quantity = product.Quantity;
+                        _service._cartItem.Update(existingItem);
+                    }
+                }
+
+                foreach (var existingItem in existingItems)
+                {
+                    if (!productInCarts.Any(p => p.Product.Id == existingItem.ProductId))
+                        _service._cartItem.Delete(existingItem.Id);
+                }
+            }
+            catch
+            {
+                // عمداً بلعیده می‌شه؛ سینک سبد هیچ‌وقت نباید فرایند خرید کوکی‌محور رو مختل کنه
+            }
+        }
+
+        private void MarkCartConverted(long userId, long orderId)
+        {
+            try
+            {
+                var cart = _service._cart.FirstOrDefault(c => c.UserId == userId && c.Status != CartStatus.Converted);
+                if (cart == null)
+                    return;
+
+                cart.Status = CartStatus.Converted;
+                cart.ConvertedOrderId = orderId;
+                cart.LastModifiedDate = DateTime.Now;
+                _service._cart.Update(cart);
+            }
+            catch
+            {
+                // عمداً بلعیده می‌شه؛ نباید مانع تکمیل سفارش بشه
+            }
+        }
+
+        #endregion
+
+
+        public decimal GetSubtotal(List<ProductInCart> orderDetails)
+        {
+            decimal? subTotal = 0;
+
+            foreach (ProductInCart orderDetail in orderDetails)
+            {
+                decimal? amount = orderDetail.Product.Amount;
+                var parentProduct = _service._product.GetById(orderDetail.Product.Id);
+
+                if (parentProduct != null)
+                {
+                    if (parentProduct.IsInPromotion)
+                    {
+                        if (orderDetail.Product.DiscountAmount != null)
+                            amount = orderDetail.Product.DiscountAmount.Value;
+                    }
+                }
+
+                subTotal = subTotal + (amount * orderDetail.Quantity);
+            }
+
+            return (decimal)subTotal;
+        }
+
+
+        public decimal GetDiscount()
+        {
+            if (Request.Cookies["discount"] != null)
+            {
+                try
+                {
+                    string cookievalue = Request.Cookies["discount"].Value;
+
+                    string[] basketItems = cookievalue.Split('|');
+                    return Convert.ToDecimal(basketItems[0]);
+                }
+                catch (Exception)
+                {
+                    return 0;
+                }
+            }
+            return 0;
+        }
+
+        [Route("basket")]
+        public ActionResult Basket()
+        {
+            RemoveCookie("discount");
+            CartViewModel cart = new CartViewModel();
+            List<ProductInCart> productInCarts = GetProductInBasketByCoockie();
+            cart.Products = productInCarts;
+            decimal? subTotal = GetSubtotal(productInCarts);
+
+            cart.SubTotal = subTotal.Value.ToString("n0") + " تومان";
+            //var shipmentAmount = GetShipmentAmountByTotal((decimal)subTotal);
+            //cart.ShipmentAmount = shipmentAmount.ToString("n0") + "تومان";
+            decimal discountAmount = 0;
+            cart.DiscountAmount = discountAmount.ToString("n0") + " تومان";
+
+
+
+            //ShipmentCalculator
+            decimal subTotalBeforeShipment = (decimal)(subTotal - discountAmount);
+            decimal remailToFreeShipmentAmount = GetRemainAmountForFreeShipment(subTotalBeforeShipment);
+            cart.RemailToFreeShipmentAmount = remailToFreeShipmentAmount;
+            var settingValue = _service._settingValue.GetActiveEntites(c => c.Key == "shipment-free").FirstOrDefault();
+
+            if (settingValue != null)
+            {
+                decimal shipmentFreeDecimal = Convert.ToDecimal(settingValue.Value);
+
+                cart.FreeShipmentAmountMaxLimit = shipmentFreeDecimal;
+            }
+            decimal shipmentAmount = 0;
+            if (remailToFreeShipmentAmount != 0)
+                shipmentAmount = Convert.ToDecimal(_service._settingValue
+                    .GetActiveEntites(c => c.Key == "shipment-amount")
+                    .FirstOrDefault()?.Value);
+            else
+                shipmentAmount = 0;
+
+
+            decimal? total = (subTotal + shipmentAmount) - discountAmount;
+            if (total < 0)
+                total = 0;
+            // decimal total = subTotal;
+            cart.ShipmentAmount = shipmentAmount.ToString("n0") + " تومان";
+            cart.Total = total.Value.ToString("n0") + " تومان";
+
+            // پیشنهاد محصول؛ صفحه‌ی سبد نباید به‌خاطر هر خطایی اینجا از کار بیفته
+            try
+            {
+                var suggestion = new BeautyEshop.Web.Helpers.BasketSuggestionProvider(_service)
+                    .Get(productInCarts.Select(p => p.Product.Id).ToList(), remailToFreeShipmentAmount);
+                cart.RelatedProducts = suggestion.Products;
+                cart.SuggestionTitle = suggestion.Title;
+                cart.SuggestionSubtitle = suggestion.Subtitle;
+            }
+            catch
+            {
+                cart.RelatedProducts = new List<Product>();
+            }
+            return View(cart);
+        }
+
+        public decimal GetRemainAmountForFreeShipment(decimal? subAmount)
+        {
+
+            var settingValue = _service._settingValue.GetActiveEntites(c => c.Key == "shipment-free").FirstOrDefault();
+
+            if (settingValue != null)
+            {
+                decimal shipmentFreeDecimal = Convert.ToDecimal(settingValue.Value);
+
+                if (subAmount == null)
+                    return shipmentFreeDecimal;
+                if (subAmount >= shipmentFreeDecimal)
+                    return 0;
+                else
+                    return shipmentFreeDecimal - subAmount.Value;
+            }
+
+            return 0;
+        }
+
+        public List<ProductInCart> GetProductInBasketByCoockie()
+        {
+            List<ProductInCart> productInCarts = new List<ProductInCart>();
+
+            string[] basketItems = GetCookie();
+
+            if (basketItems != null)
+            {
+                for (int i = 0; i < basketItems.Length - 1; i++)
+                {
+                    string[] productItem = basketItems[i].Split('^');
+
+                    int productCode = Convert.ToInt32(productItem[0]);
+
+                    BeautyEshop.Models.Entities.Product.Product product =
+                        _service._product.GetActiveEntites().FirstOrDefault(current => current.Id == productCode);
+
+                    if (productItem[1] != "undefined" && productItem[1] != "0" && productItem[1] != "")
+                    {
+                        int qty = Convert.ToInt32(productItem[1]);
+
+                        if (qty > 0 && product != null)
+                        {
+                            productInCarts.Add(new ProductInCart()
+                            {
+                                Product = product,
+                                Quantity = qty,
+
+
+                            });
+                        }
+                    }
+                }
+            }
+
+            return productInCarts;
+        }
+
+        public string[] GetCookie()
+        {
+            if (Request.Cookies["basket-Zhean"] != null)
+            {
+                string cookievalue = Request.Cookies["basket-Zhean"].Value;
+
+                string[] basketItems = cookievalue.Split('/');
+
+                return basketItems;
+            }
+
+            return null;
+        }
+        public string GetUserCookie()
+        {
+            if (Request.Cookies["userPhone"] != null)
+            {
+                string cookievalue = Request.Cookies["userPhone"].Value;
+
+
+                return cookievalue;
+            }
+
+            return null;
+        }
+
+
+        [HttpPost]
+        public ActionResult UpdateQuantity(long productId, string qty)
+        {
+            // Retrieve the product from the database
+            Product product = _service._product.GetById(productId);
+
+            if (product != null)
+            {
+                if (product.Quantity >= Convert.ToInt32(qty))
+                {
+                    // Update the cookie with the new quantity
+                    string updatedValue = UpdateCookie(product.Id.ToString(), qty);
+
+                    // Get updated basket information
+                    var productInCarts = GetProductInBasketByUpdatedCookie(updatedValue);
+                    decimal? subTotal = GetSubtotal(productInCarts);
+                    string subTotalString = subTotal.Value.ToString("n0") + " تومان";
+                    var discountId = GetDiscountId();
+                    decimal discountAmount = 0;
+                    if (discountId != null && discountId > 0)
+                    {
+                        var discount = _service._discountcode.GetById(discountId.Value);
+                        if (discount != null && discount.Code != "paybeauty9")
+                        {
+                            if (subTotal <= discount.MaxAmount)
+                                discountAmount = (decimal)((subTotal * discount.Amount) / 100);
+                            else
+                                discountAmount = (decimal)((discount.MaxAmount * discount.Amount) / 100);
+
+                            if (discountAmount % 1000 != 0)
+                            {
+                                discountAmount = Math.Ceiling(discountAmount / 1000) * 1000;
+                            }
+                        }
+                        else
+                        {
+                            discountAmount = 250000;
+                        }
+                    }
+                    string discountAmountString = discountAmount.ToString("n0") + " تومان";
+                    decimal subTotalBeforeShipment = (decimal)(subTotal - discountAmount);
+                    decimal shipmentAmount = 0;
+                    decimal remailToFreeShipmentAmount = GetRemainAmountForFreeShipment(subTotalBeforeShipment);
+                    if (remailToFreeShipmentAmount > 0)
+                    {
+                        shipmentAmount = Convert.ToDecimal(_service._settingValue
+                    .GetActiveEntites(c => c.Key == "shipment-amount")
+                    .FirstOrDefault()?.Value);
+
+                    }
+                    decimal? total = (subTotal + shipmentAmount) - discountAmount;
+                    if (total < 0)
+                        total = 0;
+                    string totalString = total.Value.ToString("n0") + " تومان";
+
+
+                    if (remailToFreeShipmentAmount > 0)
+                    {
+                        shipmentAmount = Convert.ToDecimal(_service._settingValue
+                    .GetActiveEntites(c => c.Key == "shipment-amount")
+                    .FirstOrDefault()?.Value);
+
+                    }
+                    var basketProducts = productInCarts.Select(b => new
+                    {
+                        BasketCount = baseviewmodel.GetBasketCount(null),
+                        SubTotal = subTotalString,
+                        DiscountAmount = discountAmountString,
+                        TotalAmount = totalString,
+                        ShipmentAmount = shipmentAmount.ToString("n0") + " تومان",
+                        remailToFreeShipmentAmount = remailToFreeShipmentAmount
+                    }).ToList();
+
+                    SyncCartToDb(productInCarts);
+
+                    return Json(basketProducts);
+                }
+                else
+                {
+                    return Json("invalid", JsonRequestBehavior.AllowGet);
+                }
+            }
+            else
+            {
+                return Json("invalid", JsonRequestBehavior.AllowGet);
+            }
+        }
+        [HttpPost]
+        public ActionResult RemoveDiscount()
+        {
+            List<ProductInCart> productInCarts = GetProductInBasketByCoockie();
+            decimal? subTotal = GetSubtotal(productInCarts);
+            string subTotalString = subTotal.Value.ToString("n0") + " تومان";
+            decimal discountAmount = 0;
+            RemoveCookie("discount");
+            string discountAmountString = discountAmount.ToString("n0") + " تومان";
+            decimal subTotalBeforeShipment = (decimal)(subTotal - discountAmount);
+            decimal shipmentAmount = 0;
+            decimal remailToFreeShipmentAmount = GetRemainAmountForFreeShipment(subTotalBeforeShipment);
+            if (remailToFreeShipmentAmount > 0)
+            {
+                shipmentAmount = Convert.ToDecimal(_service._settingValue
+            .GetActiveEntites(c => c.Key == "shipment-amount")
+            .FirstOrDefault()?.Value);
+
+            }
+            decimal? total = (subTotal + shipmentAmount) - discountAmount;
+            if (total < 0)
+                total = 0;
+            string totalString = total.Value.ToString("n0") + " تومان";
+
+
+            if (remailToFreeShipmentAmount > 0)
+            {
+                shipmentAmount = Convert.ToDecimal(_service._settingValue
+            .GetActiveEntites(c => c.Key == "shipment-amount")
+            .FirstOrDefault()?.Value);
+
+            }
+            var basketProducts = new
+            {
+                BasketCount = baseviewmodel.GetBasketCount(null),
+                SubTotal = subTotalString,
+                DiscountAmount = discountAmountString,
+                TotalAmount = totalString,
+                ShipmentAmount = shipmentAmount.ToString("n0") + " تومان",
+                remailToFreeShipmentAmount = remailToFreeShipmentAmount
+            };
+
+            return Json(basketProducts);
+        }
+
+        private string UpdateCookie(string code, string quantity)
+        {
+            string cookievalue = null;
+
+            if (Request.Cookies["basket-Zhean"] != null)
+            {
+                bool changeCurrentItem = false;
+                cookievalue = Request.Cookies["basket-Zhean"].Value;
+
+                string[] coockieItems = cookievalue.Split('/');
+
+                for (int i = 0; i < coockieItems.Length - 1; i++)
+                {
+                    string[] coockieItem = coockieItems[i].Split('^');
+
+                    if (coockieItem[0] == code)
+                    {
+                        coockieItem[1] = (quantity).ToString();
+                        changeCurrentItem = true;
+                        coockieItems[i] = coockieItem[0] + "^" + coockieItem[1];
+                        break;
+                    }
+                }
+
+                if (changeCurrentItem)
+                {
+                    cookievalue = null;
+                    for (int i = 0; i < coockieItems.Length - 1; i++)
+                    {
+                        cookievalue = cookievalue + coockieItems[i] + "/";
+                    }
+                }
+                else
+                {
+                    cookievalue = cookievalue + code + "^" + quantity + "/";
+                }
+            }
+            else
+            {
+                cookievalue = code + "^" + quantity + "/";
+            }
+
+            // Update the cookie immediately
+            var cookie = new HttpCookie("basket-Zhean")
+            {
+                Name = "basket-Zhean",
+                Value = cookievalue,
+                Expires = DateTime.Now.AddDays(1),
+
+                Secure = false,                        // ❗ سبد خرید نباید Secure باشد
+                HttpOnly = false,
+
+                // بهتر از None → هم در WebView بهتر کار می‌کند هم روی IIS قدیمی
+                SameSite = (SameSiteMode)(-1)
+            };
+
+            HttpContext.Response.Cookies.Add(cookie);
+
+            return cookievalue;
+        }
+
+
+        [HttpPost]
+        public ActionResult RemoveProductFromCookie(string code)
+        {
+            string[] cookieItems = GetCookie();
+            string updatedValue = "";
+
+            // Remove the specified product from the cookie
+            for (int i = 0; i < cookieItems.Length - 1; i++)
+            {
+                string[] cookieItem = cookieItems[i].Split('^');
+                if (cookieItem[0] != code)
+                {
+                    updatedValue += cookieItem[0] + "^" + cookieItem[1] + "/";
+                }
+            }
+
+            // Update the cookie immediately
+            var cookie = new HttpCookie("basket-Zhean")
+            {
+                Name = "basket-Zhean",
+                Value = updatedValue,
+                Expires = DateTime.Now.AddDays(1),
+
+                Secure = false,                        // ❗ سبد خرید نباید Secure باشد
+                HttpOnly = false,
+
+                // بهتر از None → هم در WebView بهتر کار می‌کند هم روی IIS قدیمی
+                SameSite = (SameSiteMode)(-1)
+            };
+
+            HttpContext.Response.Cookies.Add(cookie);
+
+
+            var getBasketProducts = GetProductInBasketByUpdatedCookie(updatedValue);
+            //Get Amounts After Changes For If User Was In Basket Page
+            decimal? subTotal = GetSubtotal(getBasketProducts);
+            string subTotalString = subTotal.Value.ToString("n0") + " تومان";
+            //var shipmentAmount = GetShipmentAmountByTotal((decimal)subTotal);
+            //string shipmentAmountString = shipmentAmount.ToString("n0") + "تومان";
+            var discountId = GetDiscountId();
+            decimal discountAmount = 0;
+            if (discountId != null && discountId > 0)
+            {
+                var discount = _service._discountcode.GetById(discountId.Value);
+                if (discount != null && discount.Code != "paybeauty9")
+                {
+                    if (subTotal <= discount.MaxAmount)
+                        discountAmount = (decimal)((subTotal * discount.Amount) / 100);
+                    else
+                        discountAmount = (decimal)((discount.MaxAmount * discount.Amount) / 100);
+
+                    if (discountAmount % 1000 != 0)
+                    {
+                        discountAmount = Math.Ceiling(discountAmount / 1000) * 1000;
+                    }
+                }
+                else
+                {
+                    discountAmount = 250000;
+                }
+            }
+            string discountAmountString = discountAmount.ToString("n0") + " تومان";
+            decimal subTotalBeforeShipment = (decimal)(subTotal - discountAmount);
+            decimal shipmentAmount = 0;
+            decimal remailToFreeShipmentAmount = GetRemainAmountForFreeShipment(subTotalBeforeShipment);
+            if (remailToFreeShipmentAmount > 0)
+            {
+                shipmentAmount = Convert.ToDecimal(_service._settingValue
+            .GetActiveEntites(c => c.Key == "shipment-amount")
+            .FirstOrDefault()?.Value);
+
+            }
+
+
+            decimal? total = (subTotal + shipmentAmount) - discountAmount;
+            if (total < 0)
+                total = 0;
+            string totalString = total.Value.ToString("n0") + " تومان";
+            var basketProducts = getBasketProducts.Select(b => new
+            {
+                BasketCount = baseviewmodel.GetBasketCount(updatedValue),
+                SubTotal = subTotalString,
+                DiscountAmount = discountAmountString,
+                TotalAmount = totalString,
+                ShipmentAmount = shipmentAmount.ToString("n0") + " تومان",
+                remailToFreeShipmentAmount = remailToFreeShipmentAmount
+            }).ToList();
+
+            SyncCartToDb(getBasketProducts);
+
+            return Json(basketProducts);
+        }
+
+
+
+        [Route("checkout")]
+        //[Authorize()]
+        public ActionResult Checkout()
+        {
+            //if (User.Identity.IsAuthenticated)
+            //{
+            CheckoutViewModel cart = new CheckoutViewModel();
+            List<ProductInCart> productInCarts = GetProductInBasketByCoockie();
+            cart.Products = productInCarts;
+            decimal? subTotal = GetSubtotal(productInCarts);
+
+            cart.SubTotal = subTotal.Value.ToString("n0") + " تومان";
+            //var shipmentAmount = GetShipmentAmountByTotal((decimal)subTotal);
+            //cart.ShipmentAmount = shipmentAmount.ToString("n0") + "تومان";
+            var discountId = GetDiscountId();
+            decimal discountAmount = 0;
+            if (discountId != null && discountId > 0)
+            {
+                var discount = _service._discountcode.GetById(discountId.Value);
+                if (discount != null && discount.Code != "paybeauty9")
+                {
+                    if (subTotal <= discount.MaxAmount)
+                        discountAmount = (decimal)((subTotal * discount.Amount) / 100);
+                    else
+                        discountAmount = (decimal)((discount.MaxAmount * discount.Amount) / 100);
+
+                    if (discountAmount % 1000 != 0)
+                    {
+                        discountAmount = Math.Ceiling(discountAmount / 1000) * 1000;
+                    }
+                }
+                else
+                {
+                    discountAmount = 250000;
+                }
+            }
+            cart.DiscountAmount = discountAmount.ToString("n0") + " تومان";
+
+
+
+            //ShipmentCalculator
+            decimal remailToFreeShipmentAmount = GetRemainAmountForFreeShipment(subTotal - discountAmount);
+            cart.RemailToFreeShipmentAmount = remailToFreeShipmentAmount;
+
+
+            decimal shipmentAmount = 0;
+            if (remailToFreeShipmentAmount != 0)
+                shipmentAmount = Convert.ToDecimal(_service._settingValue
+                    .GetActiveEntites(c => c.Key == "shipment-amount")
+                    .FirstOrDefault()?.Value);
+            else
+                shipmentAmount = 0;
+
+
+            decimal? total = (subTotal + shipmentAmount) - discountAmount;
+            if (total < 0)
+                total = 0;
+            // decimal total = subTotal;
+            cart.ShipmentAmount = shipmentAmount.ToString("n0") + " تومان";
+            cart.Total = total.Value.ToString("n0") + " تومان";
+
+            // if (!User.Identity.IsAuthenticated)
+
+            //if (User.Identity.IsAuthenticated || GetUserCookie() != null)
+            //    cart.User = GetCurrentUser();
+            //else
+            //    return Redirect("/login?ReturnUrl=checkout");
+            var userCookie = GetUserCookie();
+
+            if (userCookie != null)
+            {
+                cart.User = GetCurrentUser();
+                if (cart.User == null)
+                    return Redirect("/login?ReturnUrl=checkout");
+            }
+            else if (User.Identity.IsAuthenticated)
+            {
+                cart.User = GetCurrentUser();
+            }
+            else
+            {
+                return Redirect("/login?ReturnUrl=checkout");
+            }
+
+            cart.Provinces = _service._province.GetActiveEntites().OrderBy(c => c.Title).ToList();
+            cart.PaymentGateways = _service._paymentGateway.GetActiveEntites().OrderBy(c => c.Order).ToList();
+
+            // درگاه دیجی‌پی الان غیرفعاله، ولی کاربری که از خودِ mydigipay.com به سایت اومده
+            // باید بازم بتونه این درگاه رو ببینه و باهاش خرید کنه
+            if (IsReferredFromDigipay() && !cart.PaymentGateways.Any(pg => pg.Summary == "digipay"))
+            {
+                var digipayGateway = _service._paymentGateway.FirstOrDefault(pg => pg.Summary == "digipay");
+                if (digipayGateway != null)
+                    cart.PaymentGateways.Add(digipayGateway);
+            }
+
+            return View(cart);
+            //}
+            //return Redirect("/login?ReturnUrl=checkout");
+
+        }
+
+
+        public User GetCurrentUser()
+        {
+            if (User.Identity.IsAuthenticated)
+            {
+                var identity = (System.Security.Claims.ClaimsIdentity) User.Identity;
+                string role = identity.FindFirst(System.Security.Claims.ClaimTypes.Role).Value;
+                string id = identity.FindFirst(System.Security.Claims.ClaimTypes.Name).Value;
+                long userId = Int64.Parse(id);
+                User user = _service._user.GetById(userId);
+
+                return user;
+            }
+            else if (GetUserCookie() != null)
+            {
+                User user = _service._user.GetById(Convert.ToInt64(GetUserCookie()));
+
+                return user;
+            }
+
+            return null;
+
+        }
+
+        public ActionResult FillCities(string id)
+        {
+            long provinceId = Int64.Parse(id);
+            //   ViewBag.cityId = ReturnCities(provinceId);
+            var cities = _service._city.GetActiveEntites(c => c.ProvinceId == provinceId).OrderBy(current => current.Title).ToList();
+            List<CityItemViewModel> cityItems = new List<CityItemViewModel>();
+            foreach (City city in cities)
+            {
+                cityItems.Add(new CityItemViewModel()
+                {
+                    Text = city.Title,
+                    Value = city.Id.ToString()
+                });
+            }
+            return Json(cityItems, JsonRequestBehavior.AllowGet);
+        }
+
+        // آیا کاربر از دیجی‌پی به سایت اومده؟ سه تا سیگنال رو به ترتیب اعتبار چک می‌کنه:
+        // ۱. Session["IsDigipayReferral"] - قوی‌ترین و قابل‌اعتمادترین؛ از پارامتر
+        //    dp-source روی URL لندینگ‌پیج ست می‌شه (BaseController.OnActionExecuting) و
+        //    برخلاف Referer، مستقل از نوع بازشدن لینکه (اپ نیتیو/وب‌ویو/مرورگر معمولی)
+        // ۲. Session["Referrer"] - ریفرر سشن (ممکنه با یه ریفرر قدیمی‌تر پر شده باشه)
+        // ۳. Request.UrlReferrer همین درخواست فعلی - fallback مستقل از تاریخچه‌ی سشن
+        private string GetOrderReferrer()
+        {
+            // لینک /dp برای کمپین پیامکی است: دیجی‌پی را نمایش می‌دهد، اما attribution پیامک می‌ماند.
+            if (String.Equals(Session["DigipayReferralSource"] as string, "sms", StringComparison.OrdinalIgnoreCase))
+                return "sms";
+
+            return IsReferredFromDigipay()
+                ? "digipay"
+                : Session["Referrer"]?.ToString();
+        }
+
+        public bool IsReferredFromDigipay()
+        {
+            if (Session["IsDigipayReferral"] as bool? == true)
+                return true;
+
+            return IsDigipayHost(Session["Referrer"] as string) ||
+                   IsDigipayHost(Request.UrlReferrer?.ToString());
+        }
+
+        private static bool IsDigipayHost(string referrer)
+        {
+            if (string.IsNullOrEmpty(referrer))
+                return false;
+
+            Uri referrerUri;
+            if (!Uri.TryCreate(referrer, UriKind.Absolute, out referrerUri))
+                return false;
+
+            // با هاست واقعی چک می‌شه (نه صرفاً substring روی کل URL) تا هم زیردامنه‌ها
+            // (mydigipay.com، www.digipay.com، app.digipay.com و...) درست تشخیص داده بشن،
+            // هم یه دامنه‌ی غیرمرتبط که فقط شبیه دیجی‌پی می‌نویسه (مثلاً digipay.com.fake.ir) قبول نشه
+            var host = referrerUri.Host;
+            string[] digipayDomains = { "digipay.com", "mydigipay.com" };
+            return digipayDomains.Any(domain =>
+                host.Equals(domain, StringComparison.OrdinalIgnoreCase) ||
+                host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase));
+        }
+
+        public long? GetDiscountId()
+        {
+            if (Request.Cookies["discount"] != null)
+            {
+                try
+                {
+                    string cookievalue = Request.Cookies["discount"].Value;
+
+                    string[] basketItems = cookievalue.Split('|');
+                    string code = basketItems[1];
+                    DiscountCode discountCode =
+                       _service._discountcode.GetActiveEntites(current => current.Code == code).FirstOrDefault();
+
+                    return discountCode?.Id;
+                }
+                catch (Exception e)
+                {
+                    return null;
+                }
+            }
+            return null;
+        }
+
+        public List<long> GetNonStockProductList(List<OrderDetail> orderDetails)
+        {
+
+            List<long> nonStockProducts = new List<long>();
+
+            foreach (OrderDetail orderDetail in orderDetails)
+            {
+                Product product = _service._product.GetById(orderDetail.ProductId);
+
+                if (product == null || product.Quantity < orderDetail.Quantity)
+                {
+                    nonStockProducts.Add(orderDetail.ProductId);
+                }
+            }
+
+            return nonStockProducts;
+        }
+        public CookieToOrderViewModel ConvertCoockieToOrder(List<ProductInCart> products, long userId, bool immediateDelivery, bool isUseWalletCheckbox)
+        {
+            try
+            {
+                decimal subTotal = GetSubtotal(products);
+                var discountId = GetDiscountId();
+                decimal discountAmount = 0;
+                if (discountId != null && discountId > 0)
+                {
+                    var discount = _service._discountcode.GetById(discountId.Value);
+                    if (discount != null && discount.Code != "paybeauty9")
+                    {
+                        if (subTotal < discount.MaxAmount)
+                            discountAmount = (subTotal * discount.Amount) / 100;
+                        else
+                            discountAmount = (discount.MaxAmount * discount.Amount) / 100;
+
+                        if (discountAmount % 1000 != 0)
+                        {
+                            discountAmount = Math.Ceiling(discountAmount / 1000) * 1000;
+                        }
+                    }
+                    else
+                    {
+                        discountAmount = 250000;
+                    }
+                }
+                decimal remailToFreeShipmentAmount = GetRemainAmountForFreeShipment(subTotal - discountAmount);
+
+
+                decimal shipmentAmount = 0;
+                if (remailToFreeShipmentAmount != 0)
+                {
+                    if (immediateDelivery == false)
+                    {
+                        shipmentAmount = Convert.ToDecimal(_service._settingValue
+                            .GetActiveEntites(c => c.Key == "shipment-amount")
+                            .FirstOrDefault()?.Value);
+                    }
+                    else
+                        shipmentAmount = 0;
+                }
+                else
+                    shipmentAmount = 0;
+
+                decimal walletAmount = 0;
+                var user = _service._user.GetById(userId);
+                if(isUseWalletCheckbox == true && user != null && user.WalletAmount.HasValue)
+                {
+                    walletAmount = user.WalletAmount.Value;
+                }
+
+                Order order = new Order();
+
+
+                order.IsActive = true;
+                order.IsDeleted = false;
+                order.IsPaid = false;
+                order.CreationDate = DateTime.Now;
+                order.LastModifiedDate = DateTime.Now;
+                order.OrderStatus = OrderStatus.WaitForPayment;
+                order.SubAmount = subTotal;
+                //order.OrderType = OrderType.Site;
+                order.DiscountAmount = discountAmount;
+                order.DiscountCodeId = discountId;
+                order.ShipmentAmount = shipmentAmount;
+                order.UsedWalletAmount = walletAmount;
+                order.IsImmediateDelivery = immediateDelivery;
+                order.UserId = userId;
+                order.PaymentAmount = 0;
+                order.OrderType = OrderType.Site;
+                order.TotalAmount = Convert.ToDecimal(order.SubAmount + order.ShipmentAmount - order.DiscountAmount - order.UsedWalletAmount);
+
+                // توجه: سفارش عمداً اینجا Add/ذخیره نمی‌شود. مسئول این کار Finalize است،
+                // بعد از تکمیل و اعتبارسنجی آدرس/شهر/درگاه پرداخت، تا هیچ‌وقت یک سفارش
+                // ناقص (بدون آدرس/درگاه) در دیتابیس ثبت نشود.
+                List<OrderDetail> orderDetails = new List<OrderDetail>();
+                foreach (ProductInCart product in products)
+                {
+                    decimal? amount = product.Product.Amount;
+
+                    if (product.Product.IsInPromotion)
+                    {
+                        if (product.Product.DiscountAmount != null)
+                            amount = product.Product.DiscountAmount.Value;
+                    }
+
+                    OrderDetail orderDetail = new OrderDetail()
+                    {
+                        ProductId = product.Product.Id,
+                        Quantity = product.Quantity,
+                        RowAmount = amount.Value * product.Quantity,
+                        IsDeleted = false,
+                        IsActive = true,
+                        CreationDate = DateTime.Now,
+                        Amount = amount.Value
+                    };
+                    orderDetails.Add(orderDetail);
+                }
+                order.OrderDetails = orderDetails;
+                CookieToOrderViewModel result = new CookieToOrderViewModel()
+                {
+                    Order = order,
+                    OrderDetails = orderDetails
+                };
+                return result;
+            }
+            catch (Exception e)
+            {
+                return null;
+            }
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        public ActionResult Finalize(string email, string cellnumber, string postal,
+                                    string address, string city, string firstName, string lastName,
+                                    string bank, string phoneNumber, bool immediateDelivery,
+                                    bool isUseWalletCheckbox
+            , string customerDesc)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(address) || string.IsNullOrWhiteSpace(address))
+                    return Json("noAddress", JsonRequestBehavior.AllowGet);
+
+                if (!User.Identity.IsAuthenticated && GetUserCookie() == null)
+                    return Json("/login?ReturnUrl=checkout", JsonRequestBehavior.AllowGet);
+
+                // اعتبارسنجی شهر همین‌جا، قبل از ساخت هر رکوردی؛ قبلاً Int64.Parse(city) بعد از
+                // ساخت سفارش اجرا می‌شد و اگه شکست می‌خورد یه سفارش ناقص (بدون آدرس/شهر/درگاه) توی دیتابیس جا می‌موند
+                long cityId;
+                if (!Int64.TryParse(city, out cityId))
+                    return Json("false", JsonRequestBehavior.AllowGet);
+
+                var gateway = _service._paymentGateway.FirstOrDefault(pg => pg.Summary == bank && pg.IsActive);
+                if (gateway == null && bank == "digipay" && IsReferredFromDigipay())
+                {
+                    // درگاه دیجی‌پی غیرفعاله، ولی چون کاربر از خودِ mydigipay.com اومده
+                    // اجازه بده با همین درگاه (غیرفعال برای بقیه) خرید رو کامل کنه
+                    gateway = _service._paymentGateway.FirstOrDefault(pg => pg.Summary == "digipay");
+                }
+                if (gateway == null)
+                    return Json("false", JsonRequestBehavior.AllowGet);
+
+                if (isUseWalletCheckbox == true && gateway.IsAvailableWithWallet == false)
+                    return Json("unavailable-with-wallet", JsonRequestBehavior.AllowGet);
+
+                var discountId = GetDiscountId();
+                if (gateway.IsAvailableWithDiscount == false && discountId != null && discountId > 0)
+                    return Json("unavailable-with-discount", JsonRequestBehavior.AllowGet);
+
+                TempData["emptyDigipay"] = false;
+                long userId = 0;
+                if (User.Identity.IsAuthenticated)
+                {
+                    var identity = (System.Security.Claims.ClaimsIdentity)User.Identity;
+                    string name = identity.FindFirst(System.Security.Claims.ClaimTypes.Name).Value;
+                    userId = Int64.Parse(name);
+                }
+                else if (GetUserCookie() != null)
+                {
+                    userId = Int64.Parse(GetUserCookie());
+                }
+
+                User user = _service._user.GetById(userId);
+                if (user == null)
+                    return Json("false", JsonRequestBehavior.AllowGet);
+
+                List<ProductInCart> productInCarts = GetProductInBasketByCoockie();
+                if (productInCarts.Count == 0)
+                    return Json("emptyBasket", JsonRequestBehavior.AllowGet);
+
+                // بررسی موجودی قبل از ساخت سفارش (نه بعدش)، تا اگه محصولی بین افزودن به سبد
+                // و لحظه‌ی نهایی‌کردن ناموجود شده باشه، هیچ سفارش ناقصی در دیتابیس باقی نمونه
+                List<OrderDetail> tentativeDetails = productInCarts
+                    .Select(pc => new OrderDetail { ProductId = pc.Product.Id, Quantity = pc.Quantity })
+                    .ToList();
+                List<long> nonStockProducts = GetNonStockProductList(tentativeDetails);
+
+                if (nonStockProducts.Any())
+                {
+                    string returnProducts = "";
+                    foreach (long productId in nonStockProducts)
+                    {
+                        Product product = _service._product.GetById(productId);
+
+                        if (product != null)
+                            returnProducts = returnProducts + product.Title + "|";
+                    }
+                    DeleteBasketCookie("basket-Zhean");
+                    return Json("nonstock|" + returnProducts, JsonRequestBehavior.AllowGet);
+                }
+
+                CookieToOrderViewModel orderAndDetails = ConvertCoockieToOrder(productInCarts, userId, immediateDelivery, isUseWalletCheckbox);
+                if (orderAndDetails == null || orderAndDetails.Order == null)
+                    return Json("false", JsonRequestBehavior.AllowGet);
+
+                Order order = orderAndDetails.Order;
+
+                UserAddress userAddress = new UserAddress()
+                {
+                    Address = address,
+                    PostalCode = postal,
+                    PhoneNumber = phoneNumber,
+                    CityId = cityId,
+                    CreationDate = DateTime.Now,
+                    IsActive = true,
+                    IsDeleted = false,
+                    CreatorUserId = user.Id,
+                    UserId = user.Id,
+                };
+                _service._userAddress.Add(userAddress);
+
+                order.FirstName = firstName;
+                order.LastName = lastName;
+                // شماره موبایلِ سفارش همیشه از روی کاربر لاگین‌شده گرفته می‌شود، نه از مقدار ارسالی
+                // فرم؛ چون این باید همان شماره‌ای باشد که کاربر با آن وارد شده و نباید قابل جعل باشد
+                order.PhoneNumber = user.PhoneNumber;
+                order.Address = address;
+                order.CustomerDescription = customerDesc;
+                order.PostalCode = postal;
+                // اگه سفارش با تشخیص dp-source/دیجی‌پی باز شده، همینو به‌عنوان ریفرر ثبت کن -
+                // حتی اگه Session["Referrer"] قبلاً (توی همین سشن) با یه منبع دیگه پر شده باشه
+                order.Referrer = GetOrderReferrer();
+                order.UserAddressId = userAddress.Id;
+                order.PaymentGatewayId = gateway.Id;
+
+                // تنها Add؛ سفارش از همون ابتدا کامل (با آدرس/شهر/درگاه) ذخیره می‌شود،
+                // نه اینکه خام ثبت بشه و بعداً patch بخوره
+                _service._order.Add(order);
+
+                // سبدِ آینه‌ای این کاربر رو Converted علامت بزن (صرفاً گزارشی؛ ایزوله و بی‌خطر)
+                MarkCartConverted(userId, order.Id);
+
+                string res = "";
+                decimal onlineAmount = Convert.ToDecimal(order.TotalAmount * 10);
+
+                if (bank == "zarinpal")
+                {
+                    PaymentResponse paymentResponse = zp.ZarinPalRedirect(order, order.TotalAmount, order.PhoneNumber);
+                    InsertToAuthority(order.Id, paymentResponse.Authority, order.TotalAmount);
+                    res = paymentResponse.PaymentURL;
+                }
+                else if (bank == "snapp")
+                {
+                    res = "/PaymentSnapp/index/" + order.Id;
+                }
+                else if (bank == "digipay")
+                {
+                    res = "PaymentDigipay/index/" + order.Id;
+                }
+
+                return Json(res, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception e)
+            {
+                return Json("false", JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        public void InsertToAuthority(long orderId, string authority, decimal amount)
+        {
+            ZarinpallAuthority zarinpallAuthority = new ZarinpallAuthority()
+            {
+                OrderId = orderId,
+                Authority = authority,
+                Amount = amount,
+                CreationDate = DateTime.Now,
+                IsDeleted = false,
+                IsActive = true
+            };
+
+            _service._zarinpallAuthority.Add(zarinpallAuthority);
+        }
+
+        ZarinPalHelper zp = new ZarinPalHelper();
+
+
+
+
+
+
+        public ActionResult DiscountRequestPost(string coupon)
+        {
+            DiscountCode discount =
+                _service._discountcode.FirstOrDefault(current => current.Code == coupon &&
+                                                           current.IsDeleted == false && current.IsActive);
+
+            List<ProductInCart> productInCarts = GetProductInBasketByCoockie();
+            if (discount.Code.ToLower() != "paybeauty9")
+            {
+                string result = CheckCouponValidation(discount, GetSubtotal(productInCarts));
+                if (result != "true")
+                    return Json(result, JsonRequestBehavior.AllowGet);
+            }
+            decimal subTotal = GetSubtotal(productInCarts);
+
+            string subTotalString = subTotal.ToString("n0") + " تومان";
+
+            decimal? discountAmount = 0;
+            string discountAmountString = "";
+            if (discount.Code.ToLower() != "paybeauty9")
+            {
+                discountAmountString = discountAmount.Value.ToString("n0") + " تومان";
+                discountAmount = SetDiscountCookie(discount.Amount.ToString(), coupon, subTotal);
+            }
+            else
+            {
+                if (subTotal >= 2000000)
+                {
+                    discountAmount = SetDiscountCookie("250000", coupon, subTotal);
+                }
+                else
+                {
+                    return Json("underLimit", JsonRequestBehavior.AllowGet);
+                }
+            }
+            //discountAmount = GetDiscount(); برای اینکه بدون رفرش کردن مقدار جدید رو بخونیم نباید از کوکی دوباره مقادیر رو بگیریم
+            discountAmountString = discountAmount.Value.ToString("n0") + " تومان";
+            decimal subTotalBeforeShipment = (decimal)(subTotal - discountAmount);
+            decimal shipmentAmount = 0;
+            decimal remailToFreeShipmentAmount = GetRemainAmountForFreeShipment(subTotalBeforeShipment);
+            if (remailToFreeShipmentAmount > 0)
+            {
+                shipmentAmount = Convert.ToDecimal(_service._settingValue
+            .GetActiveEntites(c => c.Key == "shipment-amount")
+            .FirstOrDefault()?.Value);
+
+            }
+            decimal? total = (subTotal + shipmentAmount) - discountAmount;
+            if (total < 0)
+                total = 0;
+            string totalString = total.Value.ToString("n0") + " تومان";
+            var basketProducts = productInCarts.Select(b => new
+            {
+                BasketCount = baseviewmodel.GetBasketCount(null),
+                SubTotal = subTotalString,
+                DiscountAmount = discountAmountString,
+                TotalAmount = totalString,
+                ShipmentAmount = shipmentAmount.ToString("n0") + " تومان",
+                remailToFreeShipmentAmount = remailToFreeShipmentAmount
+            }).ToList();
+            return Json(new { basketProducts }, JsonRequestBehavior.AllowGet);
+        }
+        public decimal SetDiscountCookie(string discountAmount, string discountCode, decimal subTotal)
+        {
+            var discount = _service._discountcode.FirstOrDefault(d => d.Code == discountCode);
+            if (discount.Code.ToLower() != "paybeauty9")
+            {
+                if (subTotal < discount.MaxAmount)
+                    discountAmount = ((subTotal * Convert.ToDecimal(discountAmount)) / 100).ToString();
+                else
+                    discountAmount = ((discount.MaxAmount * Convert.ToDecimal(discountAmount)) / 100).ToString();
+
+                if (Convert.ToDecimal(discountAmount) % 1000 != 0)
+                {
+                    var newDiscountAmount = Math.Ceiling(Convert.ToDecimal(discountAmount) / 1000) * 1000;
+                    discountAmount = newDiscountAmount.ToString();
+                }
+            }
+            HttpContext.Response.Cookies.Set(new HttpCookie("discount")
+            {
+                Name = "discount",
+                Value = discountAmount + "|" + discountCode,
+                Expires = DateTime.Now.AddDays(1),
+
+                Secure = false,                        // ❗ سبد خرید نباید Secure باشد
+                HttpOnly = false,
+
+                // بهتر از None → هم در WebView بهتر کار می‌کند هم روی IIS قدیمی
+                SameSite = (SameSiteMode)(-1)
+            });
+            return Convert.ToDecimal(discountAmount);
+        }
+        [AllowAnonymous]
+        public string CheckCouponValidation(DiscountCode discount, decimal total)
+        {
+
+            if (discount == null)
+                return "Invald";
+
+            //after orders initialized
+            if (!discount.IsMultiUsing)
+            {
+                bool isUse = false;
+                var isPayOrder = _service._order.FirstOrDefault(o => o.IsPaid && o.DiscountCodeId == discount.Id);
+                if (isPayOrder != null)
+                {
+                    isUse = true;
+                }
+                //if (discount.IsUsed)
+                if (isUse == true)
+                    return "Used";
+            }
+            //else
+            //{
+            //    long userId = Int64.Parse(User.Identity.Name);
+            //    bool isUse = false;
+            //    var isPayOrder = _service._order.FirstOrDefault(o => o.IsPaid && o.DiscountCodeId == discount.Id && o.UserId == userId);
+            //    if (isPayOrder != null)
+            //    {
+            //        isUse = true;
+            //    }
+            //    if (isUse == true)
+            //        return "Used";
+            //}
+
+            if (discount.ExpireDate < DateTime.Today)
+                return "Expired";
+
+
+            //if (discount.IsForFirstOrder)
+            //{
+            //    var identity = (System.Security.Claims.ClaimsIdentity)User.Identity;
+
+            //    string name = identity.FindFirst(System.Security.Claims.ClaimTypes.Name).Value;
+
+            //    long userId = Int64.Parse(name);
+
+            //    if (db.Orders.Any(c => c.UserId == userId && c.IsPaid && c.SaleReferenceId != null))
+            //    {
+            //        return "notFirstOrder";
+            //    }
+
+            //    return "true";
+            //}
+
+            if (discount.UserId != null)
+            {
+                long userId = Int64.Parse(User.Identity.Name);
+
+                if (discount.UserId != userId)
+                {
+                    //User user =
+                    //    db.Users.FirstOrDefault(c => c.Id == userId && c.IsDeleted == false && c.SecurityRole == SecurityRole.Customer);
+
+                    //var otherUser = db.Users.Where(c =>
+                    //    c.CellNum == user.CellNum && c.IsDeleted == false && c.SecurityRole == SecurityRole.Customer).ToList();
+
+                    //foreach (User user1 in otherUser)
+                    //{
+                    //    if (user1.Id == discount.UserId)
+                    //        return "true";
+                    //}
+
+                    return "Invald";
+                }
+            }
+
+
+            return "true";
+        }
+
+
+        private String MerchantId = WebConfigurationManager.AppSettings["MerchantId"];
+
+        public long GetAmountByAuthority(string authority)
+        {
+            ZarinpallAuthority zarinpallAuthority =
+                _service._zarinpallAuthority.GetActiveEntites(current => current.Authority == authority).FirstOrDefault();
+
+            if (zarinpallAuthority != null)
+                return Convert.ToInt64(zarinpallAuthority.Amount);
+
+            return 0;
+        }
+        public Order GetOrderByAuthority(string authority)
+        {
+            ZarinpallAuthority zarinpallAuthority =
+                _service._zarinpallAuthority.GetActiveEntites(current => current.Authority == authority).FirstOrDefault();
+
+            if (zarinpallAuthority != null)
+                return
+                    _service._order.GetById(zarinpallAuthority.OrderId);
+            else
+                return null;
+        }
+        [Route("callback/zp")]
+        public ActionResult Callback(string authority, string status)
+        {
+            String Status = status;
+            CallBackViewModel callBack = new CallBackViewModel();
+            ZarinPalHelper zarinPal = new ZarinPalHelper();
+            if (Status != "OK")
+            {
+                callBack.IsSuccess = false;
+                callBack.RefrenceId = "414";
+                Order order = GetOrderByAuthority(authority);
+                if (order != null)
+                {
+                    callBack.Order = order;
+                    callBack.OrderDetails = _service._orderDetail.GetActiveEntites(c => c.OrderId == order.Id && c.IsDeleted == false).ToList();
+                }
+            }
+
+            else
+            {
+                try
+                {
+                    var zarinpal = ZarinPal.ZarinPal.Get();
+                    zarinpal.DisableSandboxMode();
+                    String Authority = authority;
+                    long Amount = GetAmountByAuthority(Authority);
+
+                    var verificationRequest = new ZarinPal.PaymentVerification(MerchantId, Amount, Authority);
+                    var verificationResponse = zarinpal.InvokePaymentVerification(verificationRequest);
+                    if (verificationResponse.Status == 100 || verificationResponse.Status == 101)
+                    {
+                        Order order = GetOrderByAuthority(authority);
+                        if (order != null)
+                        {
+                            if (!order.IsPaid)
+                            {
+                                UpdateOrder(order.Id, verificationResponse.RefID);
+
+                                callBack.Order = order;
+                                callBack.IsSuccess = true;
+                                callBack.OrderCode = order.Id.ToString();
+                                callBack.RefrenceId = verificationResponse.RefID;
+
+                                callBack.OrderDetails = _service._orderDetail.GetActiveEntites(c => c.OrderId == order.Id && c.IsDeleted == false).ToList();
+
+
+                                foreach (OrderDetail orderDetail in callBack.OrderDetails)
+                                {
+                                    Product product = orderDetail.Product;
+                                    product.Quantity = orderDetail.Product.Quantity - orderDetail.Quantity;
+
+                                    if (product.Quantity <= 0)
+                                    {
+                                        product.IsAvailable = false;
+                                    }
+
+                                    _service._product.Update(product);
+
+                                    product.Parent.Quantity = product.Parent.Quantity - orderDetail.Quantity;
+
+                                    if (product.Parent.Quantity <= 0)
+                                    {
+                                        product.Parent.IsAvailable = false;
+                                    }
+
+                                    _service._product.Update(product.Parent);
+                                }
+                                
+                                RemoveCookie("basket-Zhean");
+                                RemoveCookie("discount");
+
+                                SendSms.SendCommonSms("09124806404", "یک سفارش در سایت ژین ثبت گردید.");
+                                SendSms.SendCommonSms("09113673608", "یک سفارش در سایت ژین ثبت گردید.");
+
+                                var user = _service._user.GetById(order.UserId);
+                                if (user != null)
+                                {
+                                    _service._smslog.Add(SendSms.SendThanksSmsV2(user.PhoneNumber, order.Id.ToString()));
+                                    if (order.UsedWalletAmount.HasValue && order.UsedWalletAmount > 0)
+                                    {
+                                        user.WalletAmount = user.WalletAmount - order.UsedWalletAmount.Value;
+                                        _service._user.Update(user);
+                                        UserWalletHistory userWalletHistory = new UserWalletHistory();
+                                        userWalletHistory.IsActive = true;
+                                        userWalletHistory.Status = "کاهش";
+                                        userWalletHistory.Amount = order.UsedWalletAmount.Value;
+                                        userWalletHistory.OrderId = order.Id;
+                                        userWalletHistory.UserId = order.UserId;
+                                        _service._userWalletHistory.Add(userWalletHistory);
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                return Redirect("/");
+                            }
+                        }
+                        else
+                        {
+                            callBack.IsSuccess = false;
+                            callBack.RefrenceId = "سفارش پیدا نشد";
+                        }
+                    }
+                    else
+                    {
+                        callBack.IsSuccess = false;
+                        callBack.RefrenceId = verificationResponse.Status.ToString();
+                    }
+                }
+                catch (Exception e)
+                {
+                    callBack.IsSuccess = false;
+                    callBack.RefrenceId = "خطا سیستمی. لطفا با پشتیبانی سایت تماس بگیرید";
+                }
+            }
+
+            return View(callBack);
+        }
+        //[Route("callback/{isSuccess}")]
+        //public ActionResult CallBack(string isSuccess)
+        //{
+        //    HomeViewModel result = new HomeViewModel()
+        //    {
+        //        MainSlider = _service._sliderItem.GetActiveEntites(c => c.SliderType == SliderType.MainSlider).OrderBy(c => c.Priority).ToList(),
+        //        SecondSlider = _service._sliderItem.GetActiveEntites(c => c.SliderType == SliderType.Second).OrderBy(c => c.Priority).ToList(),
+        //        ThirdSlider = _service._sliderItem.GetActiveEntites(c => c.SliderType == SliderType.Third).OrderBy(c => c.Priority).ToList(),
+        //        ProductsRow1 = _service._productTag
+        //            .GetActiveEntites(pt => pt.TagId == 1)
+        //            .Select(pt => pt.Product)
+        //            .ToList(),
+        //        ProductsRow2 = _service._productTag
+        //            .GetActiveEntites(pt => pt.TagId == 2)
+        //            .Select(pt => pt.Product)
+        //            .ToList(),
+        //        ProductsRow3 = _service._productTag
+        //            .GetActiveEntites(pt => pt.TagId == 3)
+        //            .Select(pt => pt.Product)
+        //            .ToList(),
+        //        Brands = _service._brand.GetActiveEntites(c => c.IsInHome).Take(10).ToList()
+        //    };
+        //    if (isSuccess == "true")
+        //        ViewBag.Success = true;
+        //    else
+        //        ViewBag.Success = false;
+        //    return View(result);
+        //}
+
+
+
+        public void UpdateOrder(long orderId, string refId)
+        {
+            Order order = _service._order.GetById(orderId);
+
+            order.IsPaid = true;
+            order.PaymentDate = DateTime.Now;
+            order.SaleReferenceId = refId;
+            order.OrderStatus = OrderStatus.InProgress;
+            order.LastModifiedDate = DateTime.Now;
+            order.PaymentAmount = order.TotalAmount;
+
+            _service._order.Update(order);
+        }
+        public void RemoveCookie(string name)
+        {
+            if (Request.Cookies[name] != null)
+            {
+                Response.Cookies[name].Expires = DateTime.Now.AddDays(-1);
+            }
+        }
+
+
+        public ActionResult UpdateInvoice(bool immediateDelivery , bool isUseWalletCheckbox)
+        {
+            CheckoutViewModel cart = new CheckoutViewModel();
+            List<ProductInCart> productInCarts = GetProductInBasketByCoockie();
+            decimal? subTotal = GetSubtotal(productInCarts);
+            cart.SubTotal = subTotal.Value.ToString("n0") + " تومان";
+            var discountId = GetDiscountId();
+            decimal discountAmount = 0;
+            if (discountId != null && discountId > 0)
+            {
+                var discount = _service._discountcode.GetById(discountId.Value);
+                if (discount != null && discount.Code != "paybeauty9")
+                {
+                    if (subTotal <= discount.MaxAmount)
+                        discountAmount = (decimal)((subTotal * discount.Amount) / 100);
+                    else
+                        discountAmount = (decimal)((discount.MaxAmount * discount.Amount) / 100);
+
+                    if (discountAmount % 1000 != 0)
+                    {
+                        discountAmount = Math.Ceiling(discountAmount / 1000) * 1000;
+                    }
+                }
+                else
+                {
+                    discountAmount = 250000;
+                }
+            }
+            cart.DiscountAmount = discountAmount.ToString("n0") + " تومان";
+            //ShipmentCalculator
+            decimal remailToFreeShipmentAmount = GetRemainAmountForFreeShipment(subTotal - discountAmount);
+            cart.RemailToFreeShipmentAmount = remailToFreeShipmentAmount;
+            decimal shipmentAmount = 0;
+            if (remailToFreeShipmentAmount != 0)
+            {
+                if (immediateDelivery == false)
+                {
+                    shipmentAmount = Convert.ToDecimal(_service._settingValue
+                        .GetActiveEntites(c => c.Key == "shipment-amount")
+                        .FirstOrDefault()?.Value);
+                }
+                else
+                    shipmentAmount = 0;
+            }
+            else
+                shipmentAmount = 0;
+            decimal walletAmount = 0;
+            var user = GetCurrentUser();
+            if(user != null && isUseWalletCheckbox == true && user.WalletAmount.HasValue)
+            {
+                walletAmount = user.WalletAmount.Value;
+            }
+
+            decimal? total = (subTotal + shipmentAmount) - discountAmount - walletAmount;
+            if (total < 0)
+                total = 0;
+            cart.ShipmentAmount = shipmentAmount.ToString("n0") + " تومان";
+            cart.Total = total.Value.ToString("n0") + " تومان";
+            cart.WalletAmount = walletAmount.ToString("n0") + " تومان";
+            var newInvoice = new
+            {
+                SubTotal = cart.SubTotal,
+                DiscountAmount = cart.DiscountAmount,
+                Total = cart.Total,
+                ShipmentAmount = cart.ShipmentAmount,
+                WalletAmount = cart.WalletAmount
+            };
+
+            return Json(newInvoice, JsonRequestBehavior.AllowGet);
+        }
+
+        private void DeleteBasketCookie(string cookieName)
+        {
+            if (Request.Cookies[cookieName] != null)
+            {
+                var cookie = new HttpCookie(cookieName)
+                {
+                    Expires = DateTime.Now.AddDays(-1)
+                };
+                Response.Cookies.Add(cookie);
+            }
+        }
+    }
+}

@@ -1,0 +1,68 @@
+﻿@model BeautyEshop.Web.ViewModels.Admin.UploadFile
+
+
+@{
+    ViewBag.Title = "ایمپورت فایل اکسل";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+
+<h2>@ViewBag.Title</h2>
+<style>
+    .alert {
+        font-size: 100%;
+    }
+
+    .excel-main-content {
+        border-radius: 10px;
+        margin-top: 1rem;
+        background-color: white;
+        padding:5%;
+    }
+</style>
+@using (Html.BeginForm(null, null, FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+
+    @Html.AntiForgeryToken();
+
+    <div class="container excel-main-content">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-horizontal">
+                    @Html.ValidationSummary("", new { @class = "text-danger" })
+                    @if (ViewBag.Successful == true)
+                    {
+                        <div class="alert alert-success text-dark text-center" style="font-weight:bold" dir="rtl">قیمت ها با موفقیت به روز رسانی شدند.</div>
+                    }
+                    <div class="form-group">
+                        اکسل تخفیفات
+                        <div class="col-md-10">
+                            @Html.TextBoxFor(model => model.ExcelFile, new { type = "file", @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.ExcelFile, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-offset-2 col-md-10">
+                            <input type="submit" value="Submit" class="btn btn-default" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 alert alert-info">
+                <h2>قبل از بارگزاری حتما به نکات زیر توجه کنید</h2>
+                <ul>
+                    <li>نام شیت اکسل حتما Sheet1 باشد</li>
+                    <li>نحوه پر کردن داده های اکسل باید کاملا شبیه به نمونه باشد</li>
+                    <li>
+                        فایل نمونه اکسل را از
+                        <a href="~/assets/Admin/assets/excel/نمونه فایل اکسل تغییرات قیمت ها.xlsx">
+                            اینجا
+                        </a> دانلود کنید.
+                    </li>
+                </ul>
+
+            </div>
+
+        </div>
+    </div>
+}

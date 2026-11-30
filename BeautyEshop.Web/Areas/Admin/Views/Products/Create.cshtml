@@ -1,0 +1,541 @@
+﻿@model BeautyEshop.Models.Entities.Product.Product
+
+@{
+    ViewBag.Title = "افزودن " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString());
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<div class="page-header">
+    <h1 class="page-title">@Html.DisplayNameFor(model => model).ToString()</h1>
+    <div>
+        <ol class="breadcrumb">
+
+            <li class="breadcrumb-item" aria-current="page">
+
+                @Html.ActionLink("داشبورد", "Index", "Home")
+            </li>
+            <li class="breadcrumb-item" aria-current="page">
+
+                @Html.ActionLink("فهرست " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString()), "Index")
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">افزودن   @Html.DisplayNameFor(model => model)</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+
+                افزودن   @Html.DisplayNameFor(model => model)
+
+            </div>
+            <div class="card-body">
+
+
+
+                @using (Html.BeginForm("Create", "Products", FormMethod.Post, new { enctype = "multipart/form-data", id="createProduct" }))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-horizontal pt-5">
+                        @Html.ValidationSummary(true)
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Order, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+                                @Html.EditorFor(model => model.Order, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                                @Html.ValidationMessageFor(model => model.Order)
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.OrderInSale, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+                                @Html.EditorFor(model => model.OrderInSale, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                                @Html.ValidationMessageFor(model => model.OrderInSale)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Title, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+                                @Html.EditorFor(model => model.Title, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                                @Html.ValidationMessageFor(model => model.Title)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.TitleEn, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+                                @Html.EditorFor(model => model.TitleEn, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                                @Html.ValidationMessageFor(model => model.TitleEn)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.ImageUrl, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+
+                                <div class="row">
+                                    <div class="col-6">
+                                        <input accept="image/*" class="form-control" id="fileupload_ImageUrl" name="fileupload_ImageUrl" type="file" value="">
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="input-group-append bg-transparent">
+                                            <span class="input-group-text bg-transparent">
+                                                <img id="preview-ImageUrl" src="" alt="Preview-ImageUrl" class="img-fluid" style="max-height: 100px;">
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <script>
+                                    document.addEventListener('DOMContentLoaded', function () {
+                                        var fileInput = document.getElementById('fileupload_ImageUrl');
+                                        var previewImg = document.getElementById('preview-ImageUrl');
+
+                                        fileInput.addEventListener('change', function () {
+                                            var file = this.files[0];
+                                            if (file) {
+                                                var reader = new FileReader();
+                                                reader.onload = function (e) {
+                                                    previewImg.src = e.target.result;
+                                                    previewImg.style.display = 'block';
+                                                }
+                                                reader.readAsDataURL(file);
+                                            } else {
+                                                previewImg.src = '';
+                                                previewImg.style.display = 'none';
+                                            }
+                                        });
+                                    });
+                                </script>
+
+
+
+
+                                @Html.ValidationMessageFor(model => model.ImageUrl)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.SecondImageUrl, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+
+                                <div class="row">
+                                    <div class="col-6">
+                                        <input accept="image/*" class="form-control" id="fileupload_SecondImageUrl" name="fileupload_SecondImageUrl" type="file" value="">
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="input-group-append bg-transparent">
+                                            <span class="input-group-text bg-transparent">
+                                                <img id="preview-SecondImageUrl" src="" alt="Preview-SecondImageUrl" class="img-fluid" style="max-height: 100px;">
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <script>
+                                    document.addEventListener('DOMContentLoaded', function () {
+                                        var fileInput = document.getElementById('fileupload_SecondImageUrl');
+                                        var previewImg = document.getElementById('preview-SecondImageUrl');
+
+                                        fileInput.addEventListener('change', function () {
+                                            var file = this.files[0];
+                                            if (file) {
+                                                var reader = new FileReader();
+                                                reader.onload = function (e) {
+                                                    previewImg.src = e.target.result;
+                                                    previewImg.style.display = 'block';
+                                                }
+                                                reader.readAsDataURL(file);
+                                            } else {
+                                                previewImg.src = '';
+                                                previewImg.style.display = 'none';
+                                            }
+                                        });
+                                    });
+                                </script>
+
+
+
+
+                                @Html.ValidationMessageFor(model => model.SecondImageUrl)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Barcode, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+                                @Html.EditorFor(model => model.Barcode, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                                @Html.ValidationMessageFor(model => model.Barcode)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.NetAmount, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+                                @Html.EditorFor(model => model.NetAmount, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                                @Html.ValidationMessageFor(model => model.NetAmount)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.VatAmount, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+                                @Html.EditorFor(model => model.VatAmount, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                                @Html.ValidationMessageFor(model => model.VatAmount)
+                            </div>
+                        </div>
+                        @if (User.Identity.IsAuthenticated)
+                        {
+	                        var identity = (System.Security.Claims.ClaimsIdentity)User.Identity;
+	                        string role = identity.FindFirst(System.Security.Claims.ClaimTypes.Role).Value;
+	                        if (role == "SuperAdmin")
+	                        {
+		                        <div class="form-group">
+			                        @Html.LabelFor(model => model.PurchasePrice, new { @class = "control-label col-md-2" })
+			                        <div class="col-md-10">
+
+
+				                        @Html.EditorFor(model => model.PurchasePrice, new { htmlAttributes = new { @class = "form-control" } })
+
+
+				                        @Html.ValidationMessageFor(model => model.PurchasePrice)
+			                        </div>
+		                        </div>
+	                        }
+                        }
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Amount, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+                                @Html.EditorFor(model => model.Amount, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                                @Html.ValidationMessageFor(model => model.Amount)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-md-2">
+                            </div>
+                            <div class="col-md-10">
+
+
+
+
+                                @Html.LabelFor(model => model.IsInPromotion)
+
+                                @Html.EditorFor(model => model.IsInPromotion, new { htmlAttributes = new { @class = "form-check-input" } })
+
+
+                                @Html.ValidationMessageFor(model => model.IsInPromotion)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.DiscountAmount, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+                                @Html.EditorFor(model => model.DiscountAmount, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                                @Html.ValidationMessageFor(model => model.DiscountAmount)
+                            </div>
+                        </div>
+                      
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.DiscountPercent, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+                                @Html.EditorFor(model => model.DiscountPercent, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                                @Html.ValidationMessageFor(model => model.DiscountPercent)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-md-2">
+                            </div>
+                            <div class="col-md-10">
+
+
+
+
+                                @Html.LabelFor(model => model.HasTag)
+
+                                @Html.EditorFor(model => model.HasTag, new { htmlAttributes = new { @class = "form-check-input" } })
+
+
+                                @Html.ValidationMessageFor(model => model.HasTag)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.TagTitle, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+                                @Html.EditorFor(model => model.TagTitle, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                                @Html.ValidationMessageFor(model => model.TagTitle)
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Size, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+                                @Html.EditorFor(model => model.Size, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                                @Html.ValidationMessageFor(model => model.Size)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-md-2">
+                            </div>
+                            <div class="col-md-10">
+
+
+
+
+                                @Html.LabelFor(model => model.IsAvailable)
+
+                                @Html.EditorFor(model => model.IsAvailable, new { htmlAttributes = new { @class = "form-check-input" } })
+
+
+                                @Html.ValidationMessageFor(model => model.IsAvailable)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Body, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+                                <div class="card">
+                                    <div class="card-body">
+                                        <textarea class="content-body" id="Body" name="Body">
+          
+        </textarea>
+                                    </div>
+                                </div>
+
+
+                                @Html.ValidationMessageFor(model => model.Body)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.UsingMethod, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+                                <div class="card">
+                                    <div class="card-body">
+                                        <textarea class="content-body" id="UsingMethod" name="UsingMethod">
+          
+        </textarea>
+                                    </div>
+                                </div>
+
+
+                                @Html.ValidationMessageFor(model => model.UsingMethod)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+	                        @Html.LabelFor(model => model.MadeInBy, new { @class = "control-label col-md-2" })
+	                        <div class="col-md-10">
+		                        @Html.EditorFor(model => model.MadeInBy, new { htmlAttributes = new { @class = "form-control" } })
+		                        @Html.ValidationMessageFor(model => model.MadeInBy)
+	                        </div>
+                        </div>
+                        
+                        <div class="form-group">
+	                        @Html.LabelFor(model => model.SeoTitleTag, new { @class = "control-label col-md-2" })
+	                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.SeoTitleTag, new { htmlAttributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(model => model.SeoTitleTag)
+	                        </div>
+                        </div>
+                        
+                        
+                        <div class="form-group">
+	                        @Html.LabelFor(model => model.SeoMetaDesc, new { @class = "control-label col-md-2" })
+	                        <div class="col-md-10">
+		                        @Html.EditorFor(model => model.SeoMetaDesc, new { htmlAttributes = new { @class = "form-control" } })
+		                        @Html.ValidationMessageFor(model => model.SeoMetaDesc)
+	                        </div>
+                        </div>
+                        
+                        <div class="form-group">
+	                        @Html.LabelFor(model => model.ExpireDate, new { @class = "control-label col-md-2" })
+	                        <div class="col-md-10">
+		                        @Html.EditorFor(model => model.ExpireDate, new { htmlAttributes = new { @class = "form-control" } })
+		                        @Html.ValidationMessageFor(model => model.ExpireDate)
+	                        </div>
+                        </div>
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.ProductGroupId, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+                                @Html.DropDownList("ProductGroupId", null, "انتخاب کنید...", new { @class = "form-control form-select select2", data_bs_placeholder = "Select" })
+
+                                @Html.ValidationMessageFor(model => model.ProductGroupId)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.BrandId, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+                                @Html.DropDownList("BrandId", null, "انتخاب کنید...", new { @class = "form-control form-select select2", data_bs_placeholder = "Select" })
+
+                                @Html.ValidationMessageFor(model => model.BrandId)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-md-2">
+                            </div>
+                            <div class="col-md-10">
+
+
+
+
+                                @Html.LabelFor(model => model.IsUpsell)
+
+                                @Html.EditorFor(model => model.IsUpsell, new { htmlAttributes = new { @class = "form-check-input" } })
+
+
+                                @Html.ValidationMessageFor(model => model.IsUpsell)
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="col-md-2">
+                            </div>
+                            <div class="col-md-10">
+
+
+
+
+                                @Html.LabelFor(model => model.IsActive)
+
+                                @Html.EditorFor(model => model.IsActive, new { htmlAttributes = new { @class = "form-check-input" } })
+
+
+                                @Html.ValidationMessageFor(model => model.IsActive)
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Description, new { @class = "control-label col-md-2" })
+                            <div class="col-md-10">
+
+
+                                @Html.EditorFor(model => model.Description, new { htmlAttributes = new { @class = "form-control" } })
+
+
+                                @Html.ValidationMessageFor(model => model.Description)
+                            </div>
+                        </div>
+                        <h4 class="text-center">محصولات زیرمجموعه</h4>
+                        <div id="childPanels">
+                            @{
+                                var children = new List<Services.Dto.ProductChildDto> { new Services.Dto.ProductChildDto() };
+                                var viewData = new ViewDataDictionary(ViewData) { { "CurrentIndex", 0 } };
+                                Html.RenderPartial("_ProductChildrenPartial", children, viewData);
+                            }
+
+                        </div>
+
+                        <button type="button" class="btn btn-primary" id="addChildPanel">اضافه کردن پنل زیرمجموعه</button>
+
+
+
+                        <div class="form-group" style="margin-top:2%" id="buttons">
+                            <div class="col-md-offset-2 col-md-10">
+                                <input type="submit" value="ایجاد" class="btn btn-success" />
+
+                            </div>
+                        </div>
+                    </div>
+
+                }
+
+            </div>
+        </div>
+    </div>
+</div>
+<!--modal for confirm delete child product-->
+<div class="modal fade" id="deleteConfirmationChildProductModal" tabindex="-1" aria-labelledby="deleteConfirmationChildProductModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteConfirmationChildProductModalLabel">تایید حذف</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                آیا مطمئن هستید که می‌خواهید این پنل را حذف کنید؟
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">لغو</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteChildProductButton">حذف</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section scripts{
+    <script src="~/assets/Admin/js/product-panel.js"></script>
+  
+}
+
+
+

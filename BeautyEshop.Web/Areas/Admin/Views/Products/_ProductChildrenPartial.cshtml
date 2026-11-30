@@ -1,0 +1,65 @@
+﻿@model List<Services.Dto.ProductChildDto>
+@{
+    int currentIndex = ViewData["CurrentIndex"] != null ? (int)ViewData["CurrentIndex"] : 0;
+    bool isEdit = ViewBag.IsEdit != null && (bool)ViewBag.IsEdit;  // Check if we're in Edit mode
+    var productChild = Model.Count > currentIndex ? Model[currentIndex] : new Services.Dto.ProductChildDto();
+}
+<div class="row product-child-panel" data-index="@currentIndex">
+    @if (isEdit)
+    {
+        @Html.Hidden($"Children[{currentIndex}].ChildId", productChild.ChildId, new { @class = "form-control" })
+    }
+    <div class="col-md-3">
+        @Html.Label($"Children[{currentIndex}].ChildColorId", "رنگ")
+
+        @if (isEdit)
+        {
+            var colorList = new List<SelectListItem>
+{
+        new SelectListItem { Value = "", Text = "انتخاب کنید..." }
+    };
+            colorList.AddRange(ViewBag.ColorId as IEnumerable<SelectListItem>);
+
+            @Html.DropDownList($"Children[{currentIndex}].ChildColorId",
+                     new SelectList(colorList, "Value", "Text", productChild.ChildColorId?.ToString()),
+                     new { @class = "form-control form-select", data_bs_placeholder = "Select" })
+        }
+        else
+        {
+            // Create mode: no pre-selected value
+            @Html.DropDownList($"Children[{currentIndex}].ChildColorId",
+                     (IEnumerable<SelectListItem>)ViewBag.ColorId,
+                     "انتخاب کنید...",  // Default placeholder in Create mode
+                     new { @class = "form-control form-select", data_bs_placeholder = "Select" })
+        }
+
+        @Html.ValidationMessage($"Children[{currentIndex}].ChildColorId")
+    </div>
+    <div class="col-md-2">
+        @Html.Label($"Children[{currentIndex}].ChildQuantity", "موجودی")
+        @Html.TextBox($"Children[{currentIndex}].ChildQuantity", productChild.ChildQuantity, new { @class = "form-control" })
+        @Html.ValidationMessage($"Children[{currentIndex}].ChildQuantity")
+    </div>
+    <div class="col-md-2">
+        @Html.Label($"Children[{currentIndex}].ChildAmount", "قیمت")
+        @Html.TextBox($"Children[{currentIndex}].ChildAmount", productChild.ChildAmount, new { @class = "form-control" })
+        @Html.ValidationMessage($"Children[{currentIndex}].ChildAmount")
+    </div>
+    <div class="col-md-2">
+        @Html.Label($"Children[{currentIndex}].ChildDiscountAmount", "قیمت تخفیف")
+        @Html.TextBox($"Children[{currentIndex}].ChildDiscountAmount", productChild.ChildDiscountAmount, new { @class = "form-control" })
+        @Html.ValidationMessage($"Children[{currentIndex}].ChildDiscountAmount")
+    </div>
+    <div class="col-md-3">
+        @Html.Label($"Children[{currentIndex}].ChildBarcode", "بارکد")
+        @Html.TextBox($"Children[{currentIndex}].ChildBarcode", productChild.ChildBarcode, new { @class = "form-control chilBarcode" })
+        @Html.ValidationMessage($"Children[{currentIndex}].ChildBarcode")
+    </div>
+
+    @if (isEdit)
+    {
+        <div class="col-md-1">
+            <button type="button" class="btn btn-danger delete-child-btn" data-bs-toggle="modal" data-bs-target="#deleteConfirmationChildProductModal">-</button>
+        </div>
+    }
+</div>

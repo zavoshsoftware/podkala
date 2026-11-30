@@ -1,0 +1,50 @@
+﻿@model BeautyEshop.Web.ViewModels.Account.RegisterViewModel
+@{
+    ViewBag.Title = "ثبت نام";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+@section styles{
+    <link href="@AssetVersion.Url("~/assets/Site/css/register.css")" rel="stylesheet" />
+}
+<div class="container sign-up-page">
+    <div class="border-container">
+        <form method="post" action="/register" class="p-3">
+            <img src="/assets/Site/images/stone-background.png" alt="Background Stone" class="background-stone">
+            <img src="/assets/Site/images/zheen-logo.png" alt="Zheen Logo" class="zheen-logo-sign-up">
+            <div class="d-flex justify-content-between code-info-section">
+                <p>کد به شماره <span>@Model.UserCellNumber</span> فرستاده شد.</p>
+                <div id="timerContainer">
+                    <span id="timer" style="display: none;"></span>
+                    <a href="#" class="resend-code" id="resendCode">ارسال مجدد</a>
+                </div>
+            </div>
+            <input type="hidden" id="Code" name="Code" value="@Model.Code">
+
+            <input type="hidden" id="UserCellNumber" name="UserCellNumber" value="@Model.UserCellNumber">
+            <input type="hidden" id="ReturnUrl" name="ReturnUrl" value="@Model.ReturnUrl">
+
+            <input type="text" id="ActivationCode" name="ActivationCode" placeholder=":کد تایید را وارد کنید" required>
+            @if (TempData["WrongSubmit"] != null)
+            {
+                <div class="w-100 code-error">
+                    <p class="text-danger mb-2">
+                        @TempData["WrongSubmit"]
+                    </p>
+                </div>
+            }
+            <input type="text" id="FirstName" name="FirstName" placeholder="نام:" required>
+            <input type="text" id="LastName" name="LastName" placeholder="نام‌خانوادگی:" required>
+
+            <button type="submit" class="sign-up-btn">ورود</button>
+            <p id="policy-quote">ورود شما به معنای پذیرش ژین و قوانین حریم خصوصی است.</p>
+        </form>
+    </div>
+</div>
+
+
+
+@section scripts{
+    <script src="@AssetVersion.Url("~/assets/Site/js/codeActivate.js")"></script>
+}

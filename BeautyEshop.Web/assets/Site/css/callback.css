@@ -1,0 +1,60 @@
+﻿.successful-payment-img {
+    width: 200px;
+    height: 200px;
+    object-fit: cover;
+}
+
+.successful-payment-title {
+    line-height: 1.7;
+    font-size: 24px;
+    color: #006704;
+    text-align: center;
+    margin-bottom: 1rem;
+    font-weight:600;
+}
+
+.failed-payment-img {
+    width: 200px;
+    height: 200px;
+    object-fit: cover;
+}
+
+.failed-payment-title {
+    line-height: 1.7;
+    font-size: 24px;
+    color: darkred;
+    text-align: center;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+
+.tracking-code {
+    color:#000;
+    font-size: 22px;
+    margin-bottom: 2rem;
+}
+
+@media (max-width: 576px) {
+    .successful-payment-img {
+        width: 120px;
+        height: 120px;
+    }
+
+    .successful-payment-title {
+        font-size: 18px;
+    }
+
+    .failed-payment-img {
+        width: 120px;
+        height: 120px;
+    }
+
+    .failed-payment-title {
+        font-size: 18px;
+    }
+    .tracking-code {
+        font-size: 16px;
+    }
+
+}

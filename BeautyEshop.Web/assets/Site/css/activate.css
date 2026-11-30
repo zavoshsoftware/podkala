@@ -1,0 +1,172 @@
+﻿.sign-up-page * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield; /* Firefox */
+    -webkit-appearance: none; /* Safari and Chrome */
+    appearance: none; /* Standard */
+}
+
+    /* Optional: Remove spinner buttons in older Safari versions */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+.border-container {
+    justify-content: center;
+    width: 40%;
+    border: 2px solid #81998C;
+    border-radius: 15px;
+    padding: 8rem 0rem;
+    display: flex;
+    align-items: center;
+}
+
+.code-error p {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+
+.spinner {
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-left-color: #fff;
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    display: inline-block;
+    vertical-align: middle;
+    animation: spin 1s linear infinite;
+    margin-left: 8px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/*loading sign up */
+.sign-up-page .sign-up-btn.loading {
+    position: relative;
+    overflow: hidden;
+    color: white;
+}
+
+    .sign-up-page .sign-up-btn.loading::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 0%;
+        height: 100%;
+        background-color: #6f887a;
+        z-index: 1;
+        transition: width 1.5s ease-in-out;
+    }
+
+    .sign-up-page .sign-up-btn.loading span {
+        position: relative;
+        z-index: 2;
+    }
+
+.sign-up-page {
+    height: 75vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+    .sign-up-page .container {
+        position: relative;
+    }
+
+    .sign-up-page .code-info-section {
+        font-size: 13px;
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    .sign-up-page .resend-code {
+        text-decoration: none;
+        color: #81998C;
+    }
+
+    .sign-up-page .background-stone {
+        position: absolute;
+        z-index: -1;
+        top: 58%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        opacity: 0.5;
+        max-width: 90vw;
+    }
+
+    .sign-up-page .zheen-logo-sign-up {
+        max-width: 160px;
+        position: relative;
+        top: -68px;
+    }
+
+    .sign-up-page form {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        max-width: 400px;
+    }
+
+    .sign-up-page input {
+        background: transparent;
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 20px;
+        border: 1px solid #81998C;
+        border-radius: 5px;
+        font-size: 0.9em;
+    }
+
+        .sign-up-page input[type="number"]::placeholder {
+            text-align: end;
+        }
+
+        .sign-up-page input:focus-visible {
+            outline: none;
+            border: 1px solid #81998C;
+            box-shadow: 0 0 0 2px rgba(165, 184, 160, 0.5);
+        }
+
+    .sign-up-page .sign-up-btn {
+        background-color: #81998C;
+        color: white;
+        border: none;
+        padding: 10px;
+        width: 100%;
+        border-radius: 10px;
+        font-size: 1em;
+        cursor: pointer;
+    }
+
+        .sign-up-page .sign-up-btn:hover {
+            background-color: #759182;
+        }
+
+    .sign-up-page #policy-quote {
+        width: 100%;
+        text-align: center;
+        margin-top: 0.5rem;
+        font-size: 12px;
+    }
+@media (max-width: 991px) {
+    .border-container {
+        width: 100%;
+        margin: 0 .7rem;
+    }
+}

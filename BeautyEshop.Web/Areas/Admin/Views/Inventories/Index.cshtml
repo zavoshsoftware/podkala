@@ -1,0 +1,221 @@
+﻿@model IEnumerable<BeautyEshop.Models.Entities.Inventory.Inventory>
+@using System.ComponentModel
+@using System.Reflection
+
+
+@{
+
+    var entityName = typeof(BeautyEshop.Models.Entities.Inventory.Inventory)
+                     .GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? "";
+
+    ViewBag.Title = "فهرست " + entityName;
+
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+@section styles{
+    <style>
+    .loading-spinner {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 9999;
+    }
+
+    .spinner {
+        border: 8px solid rgba(0, 0, 0, 0.1);
+        border-top: 8px solid #3498db;
+        border-radius: 50%;
+        width: 60px;
+        height: 60px;
+        animation: spin 1s linear infinite;
+    }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 9998;
+    }
+    </style>
+    }
+<div id="loading" class="loading-spinner" style="display: none;">
+    <div class="spinner"></div>
+</div>
+
+<div class="page-header">
+    <h1 class="page-title">@entityName</h1>
+    <div>
+        <ol class="breadcrumb">
+
+            <li class="breadcrumb-item" aria-current="page">
+
+                @Html.ActionLink("داشبورد", "Index", "Home")
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">فهرست  @entityName</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+
+                @Html.ActionLink("افزودن", "Create", null, new { @class = "btn btn-success" })
+                <button type="button" onclick="MigrateInventory()" class="btn btn-info">همگام سازی انبار با موجودی سایت</button>
+
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-modern  text-nowrap mb-0">
+
+
+
+                        <thead class="border-top">
+                            <tr>
+
+
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.Product.Title)</th>
+
+
+
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.Stock)</th>
+
+
+
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.IsActive)</th>
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.Description)</th>
+
+
+
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.CreationDate)</th>
+
+                                <th class="bg-transparent border-bottom-0">عملیات</th>
+                            </tr>
+                        </thead>
+
+
+
+                        <tbody>
+
+
+
+
+
+
+                            @foreach (var item in Model)
+                            {
+                                <tr class="border-bottom">
+                                    <td>
+
+                                        @if (item.Product != null)
+                                        {
+
+
+                                            if (item.Product.Color != null)
+                                            {
+																			<span>  @item.Product.Title  رنگ     @item.Product.Color.Title</span>
+                                            }
+                                            else
+                                            {
+                                                @item.Product.Title
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <text>-</text>
+                                        }
+                                    </td>
+                                    <td>
+
+                                        @item.Stock
+                                    </td>
+                                    <td>
+
+                                                @item.IsActiveStr
+                                        </td>
+                                    <td>
+
+                                        @item.Description
+                                    </td>
+                                    <td>
+
+                                        @item.CreationDateStr
+                                    </td>
+																		<td>
+																			@*@Html.ActionLink("ویرایش", "Edit", new { id = item.Id }, new { @class = "btn btn-warning" })*@
+																			@Html.ActionLink("حذف", "Delete", new { id = item.Id }, new { @class = "btn btn-danger" })
+
+																			@Html.ActionLink("جزئیات انبار", "Index", "InventoryDetails", new { inventoryId = item.Id }, new { @class = "btn btn-primary" })
+																			@Html.ActionLink("سفارشات این محصول", "OrdersByProduct", "Orders", new { productId = item.Product?.ParentId }, new { @class = "btn btn-light" })
+																		</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section scripts{
+    <script>
+        function MigrateInventory() {
+            ShowLoading();
+
+            $.ajax({
+                type: 'POST',
+                url: '/Admin/Inventories/Migration',
+                success: function (response) {
+                    HideLoading();
+
+                    if (response === "true") {
+                        SuccessToast("عملیات با موفقیت انجام شد لطفا تا بارگذاری مجدد صفحه صبر کنید");
+                        location.reload();
+                    } else {
+                        ErrorToast("خطایی رخ داد");
+                    }
+                },
+                error: function () {
+                    HideLoading();
+
+                    ErrorToast("خطایی در برقراری ارتباط با شبکه رخ داده");
+                }
+            });
+        }
+
+        function ShowLoading() {
+            document.body.insertAdjacentHTML('beforeend', '<div id="overlay" class="loading-overlay"></div>');
+            document.getElementById('loading').style.display = 'block';
+        }
+
+        function HideLoading() {
+            document.getElementById('loading').style.display = 'none';
+            const overlayElement = document.getElementById('overlay');
+            if (overlayElement) {
+                overlayElement.remove();
+            }
+        }
+
+    </script>
+    }
+

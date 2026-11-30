@@ -1,0 +1,185 @@
+﻿@model IEnumerable<BeautyEshop.Models.Entities.Content.TextItem>
+@using System.ComponentModel
+@using System.Reflection
+
+
+@{
+
+    var entityName = typeof(BeautyEshop.Models.Entities.Content.TextItem)
+                     .GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? "";
+
+ViewBag.Title = "فهرست " + entityName ;
+    
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<div class="page-header">
+    <h1 class="page-title">@entityName</h1>
+    <div>
+        <ol class="breadcrumb">
+           
+            <li class="breadcrumb-item" aria-current="page">  
+            
+                  @Html.ActionLink("داشبورد", "Index","Home")
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">فهرست  @entityName</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+
+                  @Html.ActionLink("افزودن", "Create", null, new { @class = "btn btn-success" })
+                                      
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-modern  text-nowrap mb-0">
+                       
+
+
+                       <thead class="border-top">
+  <tr>
+     
+
+    
+         <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.TextType.Title)</th>
+
+     
+
+    
+         <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.Title)</th>
+
+     
+
+    
+         <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.Body)</th>
+
+     
+
+    
+         <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.Summery)</th>
+
+     
+
+    
+         <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.Name)</th>
+
+     
+
+    
+         <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.ImageUrl)</th>
+
+     
+
+    
+         <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.Priority)</th>
+
+     
+
+    
+         <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.IsActive)</th>
+
+     
+
+    
+         <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.CreationDate)</th>
+
+        <th class="bg-transparent border-bottom-0">عملیات</th>
+  </tr>
+</thead>
+
+
+
+                        <tbody>
+                            
+
+
+
+
+
+                            @foreach (var item in Model)
+{
+    <tr class="border-bottom">
+                                            <td>
+                        
+                                                    @if(item.TextType != null) {
+                                @item.TextType.Title
+                            } else {
+                                <text>-</text>
+                            }
+                                            </td>
+                                                    <td>
+                        
+                                                    @item.Title
+                                            </td>
+                                                    <td>
+                        
+                                                    @item.Body
+                                            </td>
+                                                    <td>
+                        
+                                                    @item.Summery
+                                            </td>
+                                                    <td>
+                        
+                                                    @item.Name
+                                            </td>
+                                    <td>
+                        @if(!string.IsNullOrEmpty(item.ImageUrl)) {
+                            <img src="@item.ImageUrl" height="100px" />
+                        } else {
+                            <text>تصویر موجود نیست!</text>
+                        }
+                    </td>
+                                                    <td>
+                        
+                                                    @item.Priority
+                                            </td>
+                                                    <td>
+                        
+                                                    @item.IsActive
+                                            </td>
+                                                    <td>
+                        
+                                                    @item.CreationDateStr
+                                            </td>
+                        <td>
+            @Html.ActionLink("ویرایش", "Edit", new { id = item.Id }, new { @class = "btn btn-warning" })
+            @Html.ActionLink("حذف", "Delete", new { id = item.Id }, new { @class = "btn btn-danger" })
+        </td>
+    </tr>
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+

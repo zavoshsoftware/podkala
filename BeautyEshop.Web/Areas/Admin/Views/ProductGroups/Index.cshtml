@@ -1,0 +1,208 @@
+﻿@model IEnumerable<BeautyEshop.Models.Entities.Product.ProductGroup>
+@using System.ComponentModel
+@using System.Reflection
+
+
+@{
+
+    var entityName = typeof(BeautyEshop.Models.Entities.Product.ProductGroup)
+                     .GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? "";
+
+    //ViewBag.Title = "فهرست " + entityName ;
+
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<div class="page-header">
+    <h1 class="page-title">@entityName</h1>
+    <div>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                @Html.ActionLink("داشبورد", "Index", "Home")
+            </li>
+            @if (ViewBag.IsMaster)
+            {
+
+                <li class="breadcrumb-item active" aria-current="page">
+                    @Html.Raw($"{ViewBag.Title}")
+                </li>
+            }
+            else
+            {
+
+                if (ViewBag.IsRootCategory != true)
+                {
+                    if (ViewBag.GrandParentId != null)
+                    {
+                        <li class="breadcrumb-item">
+                            @Html.ActionLink($"{ViewBag.GrandParentTitle}", "Index", new { id = ViewBag.GrandParentId })
+                        </li>
+                    }
+                    <li class="breadcrumb-item">
+                        @Html.ActionLink($"{ViewBag.ParentTitle}", "Index", new { id = ViewBag.ParentId })
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">
+                        @Html.Raw($"{ViewBag.CurrentTitle}")
+                    </li>
+                }
+                else
+                {
+                    <li class="breadcrumb-item">
+                        <a href="/Admin/ProductGroups/Index">@ViewBag.Title</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">
+                        @Html.Raw($"{ViewBag.RootTitle}")
+                    </li>
+                }
+            }
+        </ol>
+
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+
+                @Html.ActionLink("افزودن", "Create", new { @parentId = ViewBag.ParentId }, new { @class = "btn btn-success" })
+
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-modern  text-nowrap mb-0">
+
+
+
+                        <thead class="border-top">
+                            <tr>
+
+
+
+
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.Parent.Title) والد </th>
+
+
+
+
+
+
+
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.Title)</th>
+
+
+
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.Order)</th>
+
+
+
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.ImageUrl)</th>
+
+
+
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.IsInHome)</th>
+
+
+
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.UrlParam)</th>
+
+
+
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.IsActive)</th>
+
+
+
+
+                                <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model => model.CreationDate)</th>
+
+                                <th class="bg-transparent border-bottom-0">عملیات</th>
+                            </tr>
+                        </thead>
+
+
+
+                        <tbody>
+
+
+
+
+
+
+                            @foreach (var item in Model)
+                            {
+                                <tr class="border-bottom">
+                                    <td>
+
+                                        @if (item.Parent != null)
+                                        {
+                                            @Html.DisplayFor(modelItem => item.Parent.Title)
+                                        }
+                                        else
+                                        {
+                                            <text>-</text>
+                                        }
+                                    </td>
+                                    <td>
+
+                                        @item.Title
+                                    </td>
+                                    <td>
+
+                                        @item.Order
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                        {
+                                            <img src="@item.ImageUrl" height="100" />
+                                        }
+                                        else
+                                        {
+                                            <text>تصویر موجود نیست!</text>
+                                        }
+                                    </td>
+                                    <td>
+
+                                        @item.IsInHome.ToStr()
+                                    </td>
+                                    <td>
+
+                                        @item.UrlParam
+                                    </td>
+                                    <td>
+
+                                        @item.IsActiveStr
+                                    </td>
+                                    <td>
+
+                                        @item.CreationDateStr
+                                    </td>
+                                    <td>
+                                        @Html.ActionLink("ویرایش", "Edit", new { id = item.Id }, new { @class = "btn btn-warning" })
+                                        @Html.ActionLink("حذف", "Delete", new { id = item.Id }, new { @class = "btn btn-danger" })
+
+
+                                        @Html.ActionLink("مدیریت زیر گروه ها", "Index", new { id = @item.Id }, new { @class = "btn btn-default" })
+
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+

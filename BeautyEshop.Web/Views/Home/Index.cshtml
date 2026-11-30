@@ -1,0 +1,682 @@
+﻿@model BeautyEshop.Web.ViewModels.Home.HomeViewModel
+@{
+    ViewBag.Title = "خرید لوازم آرایشی و بهداشتی از ژین بیوتی";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Canonical = "https://zheenbeauty.com/";
+    ViewBag.Description = "ژین بیوتی، فروشگاه آنلاین محصولات آرایشی، بهداشتی و مراقبت از مو، ارائه‌دهنده بهترین و باکیفیت ترین محصولات از برندهای معتبر جهانی. با ضمانت اصالت کالا و ارسال به سراسر ایران، تجربه خریدی مطمئن و لذت‌بخش را برای شما فراهم می‌کند.";
+}
+
+@section stylesBeforeMain
+{
+    <link rel="stylesheet" href="@AssetVersion.Url("/assets/Site/css/SwiperLibrary.css")" />
+}
+@section styles
+{
+    @foreach (var sliderItem in Model.MainSlider)
+    {
+        <link rel="preload" as="image" href="@sliderItem.MobileImageUrl" type="image/webp">
+
+
+    }
+    <script type="application/ld+json">
+        {
+        "@@context": "https://schema.org",
+        "@@type": "Organization",
+        "name": "فروشگاه اینترنتی ژین بیوتی",
+        "url": "https://zheenbeauty.com/",
+        "logo": "https://zheenbeauty.com/assets/Site/images/zheen-logo.png",
+        "contactPoint": {
+        "@@type": "ContactPoint",
+        "telephone": "+98-21-26910970",
+        "contactType": "Customer Service"
+        },
+        "sameAs": [
+        "https://www.instagram.com/zheenbeauty.shop",
+        "https://t.me/zheenbeauty"
+        ]
+        }
+    </script>
+
+
+}
+<!-- Back to top button -->
+
+
+
+
+<a id="backToTopButton"></a>
+
+<!-- Hero Section - Slider -->
+@if (ViewBag.IsMobile == false)
+{
+    <section class="hero-section">
+        <div class="swiper main-slider desktop-slider-block">
+            <div class="swiper-wrapper">
+                @foreach (var slider in Model.MainSlider)
+                {
+                    <div class="swiper-slide main-slide pointer" onclick="location.href='@slider.ButtonLink';">
+                        <img src="https://zheenbeauty.com/@slider.ImageUrl" alt="@slider.Title" style="width: inherit;" fetchpriority="high">
+                    </div>
+                }
+            </div>
+            <!-- Pagination -->
+            <div class="swiper-pagination desktop-swiper-pagination"></div>
+        </div>
+    </section>
+}
+else
+{
+    <!-- Mobile Hero Section - Slider -->
+    <section class="mobile-hero-section">
+        <div class="swiper main-slider mobile-slider-block">
+            <div class="swiper-wrapper">
+                @foreach (var slider in Model.MainSlider)
+                {
+                    <div class="swiper-slide main-slide-mobile" onclick="location.href='@slider.ButtonLink';">
+                        <img src="https://zheenbeauty.com/@slider.MobileImageUrl" alt="@slider.Title" style="width: inherit;" fetchpriority="high">
+                    </div>
+                }
+            </div>
+            <!-- Pagination -->
+            <div class="swiper-pagination mobile-swiper-pagination"></div>
+        </div>
+    </section>
+}
+<!-- Products Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex align-items-center mb-4 mt-2">
+            <h1 class="product-swiper-title text-start mb-0">جدیدترین محصول ژین بیوتی</h1>
+            <div class="flex-grow-1 ms-3 border-line"></div>
+        </div>
+        <div class="swiper newProductsSwiper mb-1">
+            <div class="swiper-wrapper">
+                @foreach (var product in Model.ProductsRow1)
+                {
+
+                    <div class="swiper-slide">
+                        <div class="card product-card position-relative">
+                           <a href="/product/@product.UrlParam" class="product-image-link">
+                               <div class="product-image-wrapper">
+
+                                   @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                   {
+                                       <img src="https://zheenbeauty.com/@product.ImageUrl"
+                                            class="card-img-top"
+                                            alt="@product.Title"
+                                            srcset="@(string.IsNullOrEmpty(product.MobileImageUrl) ? product.ImageUrl : product.MobileImageUrl) 480w,
+                         @(string.IsNullOrEmpty(product.TabletImageUrl) ? product.ImageUrl : product.TabletImageUrl) 900w,
+                         https://zheenbeauty.com/@product.ImageUrl 1200w"
+                                            sizes="(max-width: 576px) 480px, (max-width: 992px) 900px, 1200px">
+                                   }
+                                   else
+                                   {
+                                       <img src="/assets/Site/images/ZheenLogoProduct.png"
+                                            class="card-img-top"
+                                            alt="@product.Title">
+                                   }
+
+                                   @if (!(product.IsAvailable == false || product.Quantity == 0))
+                                   {
+                                       <div class="installment-overlay">
+                                           <div class="installment-price">
+                                               <span class="installment-price-number">۰</span>
+                                               <span class="installment-currency">تومانی</span>
+                                           </div>
+
+                                           <div class="installment-count">
+                                               <strong>۴</strong>
+                                               <span>قسط</span>
+                                           </div>
+                                       </div>
+                                   }
+
+                               </div>
+                           </a>
+                            @if (product.IsInPromotion && product.DiscountPercent != null)
+                            {
+                                <div class="discount-badge position-absolute bg-danger text-white p-1">
+                                    @product.DiscountPercent.Value.ToString("n0")%
+                                </div>
+                            }
+                            <div class="card-body text-center d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="card-title-container">
+                                        <span class="card-title text-start">
+                                            @product.Brand.Title
+                                        </span>
+                                        @if (product.Products.Any(p => p.IsDeleted == false && p.IsActive && p.ColorId != null))
+                                        {
+                                            <span class="color-card-text">@product.Products.Count(p => p.IsDeleted == false && p.IsActive && p.ColorId != null).ToString() رنگ </span>
+                                        }
+                                    </div>
+                                    <h3 class="card-text text-start">
+                                        <a href="/product/@product.UrlParam">
+                                            @product.Title
+                                        </a>
+                                    </h3>
+                                </div>
+                                <div>
+                                    @if (product.IsInPromotion)
+                                    {
+                                        <!-- Price Section -->
+                                        <p class="price-discount text-danger text-end">@product.AmountStr</p>
+                                        <p class="price text-end">@product.DiscountAmountStr تومان</p>
+                                    }
+                                    else
+                                    {
+                                        //this is required for margin
+                                        <p class="price-discount text-danger text-end"></p>
+                                        <p class="price text-end">@product.AmountStr تومان</p>
+
+                                    }
+                                </div>
+
+                                <div class="card-labels d-flex gap-2 mt-2">
+                                    @if (product.IsInPromotion)
+                                    {
+                                        if (product.DiscountAmount >= 5000000)
+                                        {
+                                            <span class="label-free-shipping">ارسال رایگان</span>
+
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (product.Amount >= 5000000)
+                                        {
+                                            <span class="label-free-shipping">ارسال رایگان</span>
+
+                                        }
+                                    }
+                                    <span class="label-instalment">خرید اقساطی</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                }
+
+
+                <!-- Add Pagination -->
+                <div class="swiper-pagination"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<section class="banners-section py-5">
+    <div class="container">
+        <div class="swiper banner-swiper">
+            <div class="swiper-wrapper banner-wrapper">
+                @foreach (var sliderItem in Model.SecondSlider)
+                {
+
+                    if (ViewBag.IsMobile == false)
+                    {
+
+                        <div class="swiper-slide banners-slide">
+                            <a href="@sliderItem.ButtonLink">
+                                <img src="@sliderItem.ImageUrl" alt="@sliderItem.Title" class="banner-ad">
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="swiper-slide banners-slide">
+                            <a href="@sliderItem.ButtonLink">
+                                <img src="@sliderItem.MobileImageUrl" alt="@sliderItem.Title" class="banner-ad">
+                            </a>
+                        </div>
+                    }
+                }
+
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+<!-- Best Sellers Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex align-items-center mb-4">
+            <h2 class="product-swiper-title text-start mb-0">پرفروش‌ترین‌ها</h2>
+            <div class="flex-grow-1 ms-3 border-line"></div>
+        </div>
+        <div class="swiper newProductsSwiper">
+            <div class="swiper-wrapper">
+                <!-- Product Card -->
+                @foreach (var product in Model.ProductsRow2)
+                {
+
+                    <div class="swiper-slide">
+                        <div class="card product-card position-relative">
+                            <div class="product-image-wrapper">
+                                <a href="/product/@product.UrlParam">
+                                    @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                    {
+                                        <img src="@product.ImageUrl" class="card-img-top" alt="@product.Title"
+                                             srcset="@(string.IsNullOrEmpty(product.MobileImageUrl) ? product.ImageUrl : product.MobileImageUrl) 480w, @(string.IsNullOrEmpty(product.TabletImageUrl) ? product.ImageUrl : product.TabletImageUrl) 900w, @product.ImageUrl 1200w"
+                                             sizes="(max-width: 576px) 480px, (max-width: 992px) 900px, 1200px">
+                                    }
+                                    else
+                                    {
+                                        <img src="/assets/Site/images/ZheenLogoProduct.png" class="card-img-top" alt="@product.Title">
+                                    }
+                                </a>
+
+                                @if (!(product.IsAvailable == false || product.Quantity == 0))
+                                {
+                                    <div class="installment-overlay">
+                                        <div class="installment-price">
+                                            <span class="installment-price-number">۰</span>
+                                            <span class="installment-currency">تومانی</span>
+                                        </div>
+
+                                        <div class="installment-count">
+                                            <strong>۴</strong>
+                                            <span>قسط</span>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                                @if (product.IsInPromotion && product.DiscountPercent != null)
+                                {
+                                    <div class="discount-badge position-absolute bg-danger text-white p-1">
+                                        @*۷٪*@
+                                        @product.DiscountPercent.Value.ToString("n0")%
+                                    </div>
+                                }
+                                <div class="card-body text-center d-flex flex-column justify-content-between">
+                                    <div>
+                                        <div class="card-title-container">
+                                            <span class="card-title text-start">
+                                                @product.Brand.Title
+                                            </span>
+                                            @if (product.Products.Any(p => p.IsDeleted == false && p.IsActive && p.ColorId != null))
+                                            {
+                                                <span class="color-card-text">@product.Products.Count(p => p.IsDeleted == false && p.IsActive && p.ColorId != null).ToString() رنگ </span>
+                                            }
+                                        </div>
+                                        <h3 class="card-text text-start">
+                                            <a href="/product/@product.UrlParam">
+                                                @product.Title
+                                            </a>
+                                        </h3>
+                                    </div>
+
+
+
+                                    <div>
+                                        @if (product.IsInPromotion)
+                                        {
+                                            <!-- Price Section -->
+                                            <p class="price-discount text-danger text-end">@product.AmountStr</p>
+                                            <p class="price text-end">@product.DiscountAmountStr تومان</p>
+                                        }
+                                        else
+                                        {
+                                            //this is required for margin
+                                            <p class="price-discount text-danger text-end"></p>
+                                            <p class="price text-end">@product.AmountStr تومان</p>
+
+                                        }
+                                    </div>
+                                    <div class="card-labels d-flex gap-2 mt-2">
+                                        @if (product.IsInPromotion)
+                                        {
+                                            if (product.DiscountAmount >= 5000000)
+                                            {
+                                                <span class="label-free-shipping">ارسال رایگان</span>
+
+                                            }
+                                        }
+                                        else
+                                        {
+                                            if (product.Amount >= 5000000)
+                                            {
+                                                <span class="label-free-shipping">ارسال رایگان</span>
+
+                                            }
+                                        }
+                                        <span class="label-instalment">خرید اقساطی</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                }
+
+                <!-- Add Pagination -->
+                <div class="swiper-pagination"></div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Small Banners -->
+<section class="small-banners-section py-5">
+    <div class="container">
+        <div class="row">
+            @foreach (var sliderItem in Model.ThirdSlider)
+            {
+                <div class="col-md-6 col-12 mb-4">
+                    <a href="@sliderItem.ButtonLink">
+                        <img src="@sliderItem.ImageUrl" alt="@sliderItem.Title"
+                             class="small-banner-ad rounded-2 img-fluid">
+                    </a>
+                </div>
+            }
+
+
+        </div>
+    </div>
+</section>
+
+<!---ZheenBeauty-->
+
+<section>
+    <div class="container">
+
+			<div class="content-wrapper">
+
+				<img src="~/assets/Site/images/digipay.jpg" style="max-width: 100%" />
+			</div>
+    </div>
+    </section>
+    <section class="zhin-section">
+    <div class="container">
+
+        <div class="content-wrapper">
+
+            <div class="text-box">
+                <h2 class="section-title">خرید لوازم آرایشی و بهداشتی از ژین بیوتی</h2>
+
+                <p>
+                    فروشگاه لوازم آرایشی و بهداشتی ژین بیوتی، همراهی مطمئن و آگاه در دنیای زیبایی و سلامت پوست و مو است. ما با ارائه‌ی محصولات آرایشی و بهداشتی اصل، باکیفیت و متنوع، تجربه‌ای آسان، مطمئن و لذت‌بخش از خرید را برای مشتریان خود فراهم می‌کنیم. ژین با درک دقیق از نیازهای شما و با تکیه بر پشتیبانی صمیمانه و ارتباطی دوستانه، از لحظه‌ی انتخاب تا دریافت محصول، همواره در کنار شماست.
+
+
+                </p>
+
+                <p>
+                    ما متعهد هستیم که فقط محصولات اصل را در سایت عرضه کنیم و
+                    <strong>
+                        به‌هیچ‌وجه کالای غیر اصل یا های‌کپی در ژین بیوتی جایی ندارد.
+                    </strong>
+
+                    از این رو، می‌توانید با خیالی آسوده انواع لوازم آرایشی، مراقبتی و بهداشتی مورد نیاز خود را از ما تهیه کرده و از کیفیت آن اطمینان کامل داشته باشید.
+
+
+
+                </p>
+                <p>
+                    ما در ژین بیوتی معتقدیم که زیبایی از اعتماد آغاز می‌شود؛ به همین دلیل، تمامی محصولات ما از برندهای معتبر داخلی و خارجی انتخاب می‌شوند و با بررسی دقیق اصالت و کیفیت، به شما ارائه می‌گردند. هدف ما این است که نه فقط یک فروشگاه، بلکه یک همراه همیشگی در مسیر مراقبت از زیبایی و سلامت شما باشیم.
+
+
+                </p>
+            </div>
+
+
+            <div class="image-box">
+                <img class="zh-image" src="/assets/Site/images/zheen-home.jpg" alt="خرید لوازم آرایشی و بهداشتی از ژین بیوتی">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Our Suggestion Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex align-items-center mb-4">
+            <h2 class="product-swiper-title text-start mb-0">پیشنهاد ما</h2>
+            <div class="flex-grow-1 ms-3 border-line"></div>
+        </div>
+        <div class="swiper newProductsSwiper">
+            <div class="swiper-wrapper">
+                @foreach (var product in Model.ProductsRow3)
+                {
+
+                    <div class="swiper-slide">
+                        <div class="card product-card position-relative">
+                            <div class="product-image-wrapper">
+                                <a href="/product/@product.UrlParam">
+                                    @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                    {
+                                        <img src="https://zheenbeauty.com/@product.ImageUrl" class="card-img-top" alt="@product.Title"
+                                             srcset="@(string.IsNullOrEmpty(product.MobileImageUrl) ? product.ImageUrl : product.MobileImageUrl) 480w, @(string.IsNullOrEmpty(product.TabletImageUrl) ? product.ImageUrl : product.TabletImageUrl) 900w, https://zheenbeauty.com/@product.ImageUrl 1200w"
+                                             sizes="(max-width: 576px) 480px, (max-width: 992px) 900px, 1200px">
+                                    }
+                                    else
+                                    {
+                                        <img src="/assets/Site/images/ZheenLogoProduct.png" class="card-img-top" alt="@product.Title">
+                                    }
+                                </a>
+                                @if (!(product.IsAvailable == false || product.Quantity == 0))
+                                {
+                                    <div class="installment-overlay">
+                                        <div class="installment-price">
+                                            <span class="installment-price-number">۰</span>
+                                            <span class="installment-currency">تومانی</span>
+                                        </div>
+
+                                        <div class="installment-count">
+                                            <strong>۴</strong>
+                                            <span>قسط</span>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                                @if (product.IsInPromotion && product.DiscountPercent != null)
+                                {
+                                    <div class="discount-badge position-absolute bg-danger text-white p-1">
+                                        @*۷٪*@
+                                        @product.DiscountPercent.Value.ToString("n0")%
+                                    </div>
+                                }
+                                <div class="card-body text-center d-flex flex-column justify-content-between">
+                                    <div>
+                                        <div class="card-title-container">
+                                            <span class="card-title text-start">
+                                                @product.Brand.Title
+                                            </span>
+                                            @if (product.Products.Any(p => p.IsDeleted == false && p.IsActive && p.ColorId != null))
+                                            {
+                                                <span class="color-card-text">@product.Products.Count(p => p.IsDeleted == false && p.IsActive && p.ColorId != null).ToString() رنگ </span>
+                                            }
+                                        </div>
+                                        <h3 class="card-text text-start">
+                                            <a href="/product/@product.UrlParam">
+                                                @product.Title
+                                            </a>
+
+                                        </h3>
+                                    </div>
+                                    <div>
+                                        @if (product.IsInPromotion)
+                                        {
+                                            <!-- Price Section -->
+                                            <p class="price-discount text-danger text-end">@product.AmountStr</p>
+                                            <p class="price text-end">@product.DiscountAmountStr تومان</p>
+                                        }
+                                        else
+                                        {
+                                            //this is required for margin
+                                            <p class="price-discount text-danger text-end"></p>
+                                            <p class="price text-end">@product.AmountStr تومان</p>
+
+                                        }
+                                    </div>
+
+                                    <div class="card-labels d-flex gap-2 mt-2">
+                                        @if (product.IsInPromotion)
+                                        {
+                                            if (product.DiscountAmount >= 5000000)
+                                            {
+                                                <span class="label-free-shipping">ارسال رایگان</span>
+
+                                            }
+                                        }
+                                        else
+                                        {
+                                            if (product.Amount >= 5000000)
+                                            {
+                                                <span class="label-free-shipping">ارسال رایگان</span>
+
+                                            }
+                                        }
+                                        <span class="label-instalment">خرید اقساطی</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                }
+
+                <div class="swiper-pagination"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Beauty magazine -->
+<section class="py-5 beauty-magazine-section container">
+    <div class="d-flex align-items-center mb-4">
+        <h2 class="product-swiper-title text-start mb-0">مجله‌ی ژین بیوتی</h2>
+        <div class="flex-grow-1 ms-3 border-line"></div>
+    </div>
+    <div class="swiper beauty-magazine-swiper">
+        <div class="swiper-wrapper">
+            @foreach (var blog in Model.Blogs)
+            {
+                <div class="swiper-slide">
+                    <div class="beauty-card">
+                        <div class="d-flex">
+                            <div class="image-container">
+                                <a href="/blog/detail/@blog.UrlParam">
+                                    <img src="@blog.ImageUrl" alt="@blog.Title">
+                                </a>
+                            </div>
+                            <div class="blog-flag">
+                                <img src="~/assets/Site/images/flag-band.png" alt="Zheen-Flag!">
+                            </div>
+                        </div>
+                        <div class="beauty-card-content text-start">
+                            <div class="mb-1 blog-calender"><i class="custom-icon-base calender-icon"></i> <span>@blog.CreationDateStr</span> <span>@blog.CreationDate.Hour:@blog.CreationDate.Minute</span></div>
+                            <a href="/blog/detail/@blog.UrlParam">
+                                <h6>@blog.Title</h6>
+                            </a>
+                            <p class="beauty-paragraph">
+                                @blog.Summary
+                            </p>
+                        </div>
+                        <a href="/blog/detail/@blog.UrlParam" class="read-more">ادامه مطلب</a>
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+</section>
+
+
+<!-- Brands -->
+<section class="brands-section py-5 mb-5">
+    <div class="container">
+        <!-- Swiper Container -->
+        <div class="swiper brandsSwiper">
+            <!-- Swiper Wrapper -->
+            <div class="swiper-wrapper">
+                <!-- Swiper Slides -->
+                @foreach (var brand in Model.Brands)
+                {
+                    <div class="swiper-slide brands-slide">
+                        <a href="/brand/@brand.UrlParam">
+                            <img src="@brand.ImageUrl" alt="@brand.Title" class="brand-logo img-fluid home-brand" />
+                        </a>
+                    </div>
+                }
+
+
+            </div>
+        </div>
+        <!-- Button Below the Slider -->
+        <div class="text-center brands-button-block">
+            <a href="/brand" class="btn brands-button">مشاهده همه برندها</a>
+        </div>
+    </div>
+</section>
+
+
+
+
+<script>
+    document.querySelectorAll('.product-card').forEach(function (card) {
+
+        const priceElement = card.querySelector('.price');
+        const installmentElement = card.querySelector('.installment-price-number');
+
+        if (!priceElement || !installmentElement) return;
+
+        let priceText = priceElement.textContent;
+
+        priceText = priceText
+            .replace(/[۰-۹]/g, function (digit) {
+                return '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit);
+            })
+            .replace(/[٠-٩]/g, function (digit) {
+                return '٠١٢٣٤٥٦٧٨٩'.indexOf(digit);
+            });
+
+        const price = parseInt(priceText.replace(/[^\d]/g, ''), 10);
+
+        if (isNaN(price)) return;
+
+        const installment = Math.round(price / 4);
+
+        installmentElement.textContent = installment.toLocaleString('fa-IR');
+    });
+</script>
+@*<script>
+
+        (function initBeautyMagazineSwiper() {
+            var beautyMagazineSwiper;
+
+            function initSwiper() {
+                if (!beautyMagazineSwiper) {
+                    beautyMagazineSwiper = new Swiper(".beauty-magazine-swiper", {
+                        loop: false,
+                        slidesPerView: 1.1, // For mobile view, default to 1
+                        spaceBetween: 10,
+                        pagination: {
+                            el: ".swiper-pagination",
+                            clickable: true,
+                        },
+                        breakpoints: {
+                            320: {
+                                loop: true,
+                                centeredSlides: true,
+                                slidesPerView: 1.3, // Show 2 slides on medium screens
+                                spaceBetween: 15,
+                            },
+                            // When window width is >= 768px
+                            768: {
+                                loop: false,
+                                centeredSlides: true,
+                                slidesPerView: 2, // Show 2 slides on medium screens
+                                spaceBetween: 20,
+                            },
+                            // When window width is >= 992px
+                            992: {
+                                slidesPerView: 3, // Show 3 slides on large screens
+                                spaceBetween: 1,
+                            },
+                        },
+                    });
+                }
+            }
+            // Initialize on page load
+            initSwiper();
+        })();
+    </script>*@

@@ -1,0 +1,177 @@
+﻿@model BeautyEshop.Web.ViewModels.Home.ReportDataViewModel
+@{
+    ViewBag.Title = "گزارشات بر اساس تاریخ";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+@section styles{
+    <style>
+        .c3-legend-item-tile {
+            display: none;
+        }
+    </style>
+    <link rel="stylesheet" href="~/assets/Admin/css/jalalidatepicker.min.css" />
+}
+
+<!-- PAGE-HEADER -->
+<div class="page-header">
+    <h1 class="page-title">گزارشات بر اساس تاریخ</h1>
+    <div>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="javascript:void(0)">گزارشات بر اساس تاریخ</a></li>
+        </ol>
+    </div>
+</div>
+<div class="side-app">
+    <!-- CONTAINER -->
+    <div class="main-container container-fluid">
+        <!-- PAGE-HEADER -->
+        <!-- PAGE-HEADER END -->
+        <!-- ROW-1 -->
+
+        <div class="row">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xl-12">
+                <div class="card overflow-hidden">
+                    <div class="card-body">
+                        <h6 class="card-title">گزارشات</h6>
+                        <form method="get" action="/Admin/Home/OrdersByDateReport">
+                            <div class="row">
+                                <div class="col-lg-4 col-md-6">
+                                    <label for="fromDate">از تاریخ</label>
+                                    <input id="fromDate" name="fromDateText" type="text" class="form-control" value="@ViewBag.StartDate"  data-jdp />
+                                </div>
+                                <div class="col-lg-4 col-md-6">
+                                    <label for="toDate">تا تاریخ</label>
+
+                                    <input id="toDate" name="toDateText" type="text" class="form-control" value="@ViewBag.EndDate"  data-jdp />
+
+                                </div>
+                                <div class="col-lg-4 col-md-12 align-self-end">
+                                    <button type="submit" class="btn btn-primary">نمایش گزارش</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <!-- تعداد سفارشات -->
+            <div class="col-lg-6 col-md-6 col-sm-12 col-xl-3">
+                <div class="card overflow-hidden">
+                    <div class="card-body">
+                        <div class="d-flex">
+                            <div class="mt-2">
+                                <h6 class="">تعداد سفارشات</h6>
+                                <h2 class="mb-0 number-font">@Model.OrdersCount</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- جمع کل سفارشات -->
+            <div class="col-lg-6 col-md-6 col-sm-12 col-xl-3">
+                <div class="card overflow-hidden">
+                    <div class="card-body">
+                        <div class="d-flex">
+                            <div class="mt-2">
+                                <h6 class="">جمع کل سفارشات</h6>
+                                <h2 class="mb-0 number-font">@Model.TotalOrdersAmount.ToString("n0")</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- تعداد محصولات -->
+            <div class="col-lg-6 col-md-6 col-sm-12 col-xl-3">
+                <div class="card overflow-hidden">
+                    <div class="card-body">
+                        <div class="d-flex">
+                            <div class="mt-2">
+                                <h6 class="">تعداد محصولات</h6>
+                                <h2 class="mb-0 number-font">@Model.TotalProductsCount</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- تعداد مشتریان -->
+            <div class="col-lg-6 col-md-6 col-sm-12 col-xl-3">
+                <div class="card overflow-hidden">
+                    <div class="card-body">
+                        <div class="d-flex">
+                            <div class="mt-2">
+                                <h6 class="">تعداد مشتریان</h6>
+                                <h2 class="mb-0 number-font">@Model.CustomersCount</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- جمع هزینه‌های ارسال -->
+            <div class="col-lg-6 col-md-6 col-sm-12 col-xl-3">
+                <div class="card overflow-hidden">
+                    <div class="card-body">
+                        <div class="d-flex">
+                            <div class="mt-2">
+                                <h6 class="">جمع هزینه‌های ارسال</h6>
+                                <h2 class="mb-0 number-font">@Model.TotalShippingCost.ToString("n0")</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- جمع تخفیفات -->
+            <div class="col-lg-6 col-md-6 col-sm-12 col-xl-3">
+                <div class="card overflow-hidden">
+                    <div class="card-body">
+                        <div class="d-flex">
+                            <div class="mt-2">
+                                <h6 class="">جمع تخفیفات</h6>
+                                <h2 class="mb-0 number-font">@Model.TotalDiscountAmount.ToString("n0")</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- مجموع هزینه خرید -->
+            <div class="col-lg-6 col-md-6 col-sm-12 col-xl-3">
+                <div class="card overflow-hidden">
+                    <div class="card-body">
+                        <div class="d-flex">
+                            <div class="mt-2">
+                                <h6 class="">مجموع هزینه خرید</h6>
+                                <h2 class="mb-0 number-font">@Model.TotalPurchaseCost.ToString("n0")</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- سود کل -->
+            <div class="col-lg-6 col-md-6 col-sm-12 col-xl-3">
+                <div class="card overflow-hidden">
+                    <div class="card-body">
+                        <div class="d-flex">
+                            <div class="mt-2">
+                                <h6 class="">سود کل</h6>
+                                <h2 class="mb-0 number-font">@Model.Profit.ToString("n0")</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ROW-1 END -->
+
+    </div>
+    <!-- CONTAINER END -->
+</div>
+@section Scripts {
+    <script src="~/assets/Admin/js/jalalidatepicker.min.js"></script>
+    <script>
+        jalaliDatepicker.startWatch({
+            // تنظیمات مورد نیاز، در صورت لزوم
+        });
+
+    </script>
+}

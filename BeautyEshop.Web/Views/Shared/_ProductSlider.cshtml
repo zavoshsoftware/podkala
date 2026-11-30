@@ -1,0 +1,58 @@
+﻿@model List<BeautyEshop.Models.Entities.Product.Product>
+
+<section class="py-5">
+    <div class="container">
+        <div class="swiper blogProductSwiper mb-1">
+            <div class="swiper-wrapper">
+                @foreach (var product in Model)
+                {
+                    <div class="swiper-slide">
+                        <div class="card product-card position-relative">
+                            <a href="/product/@product.UrlParam">
+                                @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                {
+                                    <img src="@product.ImageUrl" class="card-img-top" alt="@product.Title"
+                                         srcset="@(string.IsNullOrEmpty(product.MobileImageUrl) ? product.ImageUrl : product.MobileImageUrl) 480w, @(string.IsNullOrEmpty(product.TabletImageUrl) ? product.ImageUrl : product.TabletImageUrl) 900w, @product.ImageUrl 1200w"
+                                         sizes="(max-width: 576px) 480px, (max-width: 992px) 900px, 1200px">
+                                }
+                                else
+                                {
+                                    <img src="/assets/Site/images/ZheenLogoProduct.png" class="card-img-top" alt="@product.Title">
+                                }
+                            </a>
+                            @if (product.IsInPromotion && product.DiscountPercent != null)
+                            {
+                                <div class="discount-badge position-absolute bg-danger text-white p-1">
+                                    @product.DiscountPercent.Value.ToString("n0")%
+                                </div>
+                            }
+                            <div class="card-body text-center d-flex flex-column justify-content-between">
+                                <div>
+                                    <h6 class="card-text text-start">
+                                        <a href="/product/@product.UrlParam">
+                                            @product.Title
+                                        </a>
+                                    </h6>
+                                </div>
+                                <div>
+                                    @if (product.IsInPromotion)
+                                    {
+                                        <p class="price-discount text-danger text-end">@product.AmountStr</p>
+                                        <p class="price text-end">@product.DiscountAmountStr تومان</p>
+                                    }
+                                    else
+                                    {
+                                        <p class="price-discount text-danger text-end"></p>
+                                        <p class="price text-end">@product.AmountStr تومان</p>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <!-- Add Pagination -->
+            <div class="swiper-pagination"></div>
+        </div>
+    </div>
+</section>

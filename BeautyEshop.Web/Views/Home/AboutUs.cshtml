@@ -1,0 +1,60 @@
+﻿@model BeautyEshop.Web.ViewModels.Home.HomeViewModel
+@{
+    ViewBag.Title = "درباره‌ی ما";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Canonical = "https://zheenbeauty.com/aboutus";
+}
+
+@section styles{
+    <style>
+        .aboutus-image {
+            width: 100%;
+            height: auto;
+            object-fit: cover;
+            margin-bottom: 1.5rem;
+            border-radius: 8px; /* For a cleaner rounded look */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Add a slight shadow for depth */
+        }
+
+        .aboutus-description {
+            text-align: justify;
+            line-height: 1.7;
+            font-size: 1rem; /* Adjust the font size for better readability */
+        }
+
+        @@media (max-width: 575px) {
+            .aboutus-description {
+                font-size: 0.95rem; /* Slightly smaller text for mobile */
+                line-height: 1.6;
+            }
+        }
+    </style>
+}
+
+<div class="container py-4">
+    <picture>
+        <!-- Image for larger screens -->
+        <source srcset="~/assets/Site/images/zheen-about-us.png" media="(min-width: 576px)">
+        <!-- Image for mobile screens -->
+        <source srcset="~/assets/Site/images/zheen-about-us-mobile.png" media="(max-width: 575px)">
+        <!-- Fallback image (used if the browser doesn't support <picture>) -->
+        <img class="aboutus-image" src="~/assets/Site/images/zheen-about-us.png" alt="About Us">
+    </picture>
+
+	<div class="aboutus-description">
+		ژین، همراهی مطمئن و آگاه در دنیای زیبایی و سلامت پوست و مو است که با ارائه محصولات آرایشی و بهداشتی اصل و باکیفیت، تجربه ای آسان و قابل اعتماد از خرید را برای مشتریان خود فراهم می‌آورد. ژین با درکی عمیق
+		از نیازهای مشتریان و با تاکید بر پشتیبانی صمیمانه و ارتباط دوستانه، از
+		لحظه انتخاب تا تجربه نهایی خرید در کنار مشتریان است. هدف ژین این
+		است که هر فرد، با اعتماد به اصالت محصولات و پشتیبانی حرفه‌ای این
+		برند، به بهترین و درخشان‌ترین نسخه از خود تبدیل شود.    </div>
+	<div>
+		<h2>نمادها و مجوزهای ژین بیوتی</h2>
+		<p>
+      در صورت عدم نمایش اینماد، وی پی ان خود را خاموش کنید.
+		</p>
+		<a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=547822&Code=sojq7mf8EIfED9V9lddwYFC1lX8eaxGD'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=547822&Code=sojq7mf8EIfED9V9lddwYFC1lX8eaxGD' alt='' style='cursor: pointer' code='sojq7mf8EIfED9V9lddwYFC1lX8eaxGD'></a>
+
+		<img referrerpolicy='origin' id='rgvjjzpefukzjzpejxlzapfu' style='cursor: pointer' onclick='window.open("https://logo.samandehi.ir/Verify.aspx?id=376715&p=xlaojyoegvkajyoerfthdshw", "Popup", "toolbar=no, scrollbars=no, location=no, statusbar=no, menubar=no, resizable=0, width=450, height=630, top=30")' alt='logo-samandehi' src='https://logo.samandehi.ir/logo.aspx?id=376715&p=qftiyndtwlbqyndtnbpdujyn'/>
+
+	</div>
+</div>
