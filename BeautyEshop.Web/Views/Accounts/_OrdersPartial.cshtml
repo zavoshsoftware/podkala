@@ -1,43 +1,88 @@
-﻿
-<!-- MyOrders Tab -->
-@*<div id="orders" class="tab-pane fade ">*@
-<div id="orders" class="">
-    <h1>تاریخچه سفارشـات</h1>
-    <!-- Tabs Navigation -->
-    <ul class="nav nav-pills justify-content-center my-4 d-flex w-100" id="orderTabs"
-        role="tablist">
-        <li class="nav-item order-item p-0" role="presentation">
-            <button class="nav-link order-link active" id="waitForPayment-tab" data-bs-toggle="tab"
-                    data-bs-target="#waitForPayment" type="button" role="tab" aria-controls="waitForPayment"
-                    aria-selected="true">
-                در انتظار پرداخت
-            </button>
-        </li>
-        <li class="nav-item order-item p-0" role="presentation">
-            <button class="nav-link order-link" id="inProgress-tab" data-bs-toggle="tab"
-                    data-bs-target="#inProgress" type="button" role="tab" aria-controls="inProgress"
-                    aria-selected="false">
-                در حال پردازش
-            </button>
-        </li>
-        <li class="nav-item order-item p-0" role="presentation">
-            <button class="nav-link order-link" id="readyToSend-tab" data-bs-toggle="tab"
-                    data-bs-target="#readyToSend" type="button" role="tab" aria-controls="readyToSend"
-                    aria-selected="false">
-آماده ارسال            </button>
-        </li>
-        <li class="nav-item order-item p-0" role="presentation">
-            <button class="nav-link order-link" id="sent-tab" data-bs-toggle="tab"
-                    data-bs-target="#sent" type="button" role="tab" aria-controls="sent"
-                    aria-selected="false">
-                ارسال شده
-            </button>
-        </li>
-    </ul>
+﻿@{
+    var orders = new[]
+    {
+        new { Code = "1405012", Date = "۱۴۰۵/۰۹/۰۱", Status = "pending", Label = "در انتظار پرداخت", Amount = "۵٬۴۰۰٬۰۰۰", Discount = "۱۰۰٬۰۰۰", Product = "پاد ویپرسو XROS 6 Mini", Group = "پاد سیستم", Quantity = "۲", Image = "watermelon-ice.jpg" },
+        new { Code = "1405011", Date = "۱۴۰۵/۰۸/۲۸", Status = "processing", Label = "در حال پردازش", Amount = "۱٬۸۹۰٬۰۰۰", Discount = "۰", Product = "پاد ویپرسو XROS 5 Nano", Group = "پاد سیستم", Quantity = "۱", Image = "Full-Colors-1.jpg" },
+        new { Code = "1405010", Date = "۱۴۰۵/۰۸/۲۵", Status = "sent", Label = "ارسال‌شده", Amount = "۲٬۴۵۰٬۰۰۰", Discount = "۰", Product = "پاد گیک ویپ Sonder Q2", Group = "پاد سیستم", Quantity = "۱", Image = "1.png" }
+    };
+    var filters = new[]
+    {
+        new { Key = "all", Label = "همه" },
+        new { Key = "pending", Label = "در انتظار پرداخت" },
+        new { Key = "processing", Label = "در حال پردازش" },
+        new { Key = "ready", Label = "آماده ارسال" },
+        new { Key = "sent", Label = "ارسال‌شده" }
+    };
+    var selected = orders.FirstOrDefault(order => order.Code == Request.QueryString["order"]);
+}
 
-    <!-- Tab Content -->
-    <div class="tab-content text-center" id="orderTabsContent">
-        <!-- Orders are will be loaded here -->
-
+<div class="pk-profile-orders">
+@if (selected == null)
+{
+    <div class="pk-orders-heading">
+        <h1>سفارش‌های من</h1>
+        <div class="pk-orders-filters" role="group" aria-label="فیلتر وضعیت سفارش">
+            @foreach (var filter in filters)
+            {
+                <button type="button" data-order-filter="@filter.Key" aria-pressed="@(filter.Key == "all" ? "true" : "false")">@filter.Label</button>
+            }
+        </div>
     </div>
+    <div class="pk-orders-list">
+        @foreach (var order in orders)
+        {
+            <article class="pk-order-card" data-order-status="@order.Status">
+                <dl class="pk-order-meta">
+                    <div><dt>کد سفارش</dt><dd><bdi>@order.Code</bdi></dd></div>
+                    <div><dt>تاریخ</dt><dd><bdi>@order.Date</bdi></dd></div>
+                    <div><dt>وضعیت</dt><dd><span class="pk-order-badge">@order.Label</span></dd></div>
+                    <div><dt>مبلغ</dt><dd>@order.Amount تومان</dd></div>
+                </dl>
+                <a class="pk-order-view" href="@Url.Action("Profile", "Accounts", new { tab = "orders", order = order.Code })">
+                    مشاهده
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6" /></svg>
+                </a>
+            </article>
+        }
+        <p class="pk-order-card pk-order-empty" data-orders-empty role="status" hidden>هیچ سفارشی هنوز ثبت نشده است.</p>
+    </div>
+}
+else
+{
+    <div class="pk-orders-heading">
+        <h1>جزئیات سفارش</h1>
+        <a class="pk-order-view" href="@Url.Action("Profile", "Accounts", new { tab = "orders" })">بازگشت به سفارش‌ها</a>
+    </div>
+    <section class="pk-order-card">
+        <h2>اطلاعات سفارش</h2>
+        <dl class="pk-order-meta">
+            <div><dt>کد سفارش</dt><dd><bdi>@selected.Code</bdi></dd></div>
+            <div><dt>تاریخ</dt><dd><bdi>@selected.Date</bdi></dd></div>
+            <div><dt>وضعیت</dt><dd><span class="pk-order-badge">@selected.Label</span></dd></div>
+        </dl>
+    </section>
+    <section class="pk-order-card">
+        <h2>اطلاعات تحویل</h2>
+        <dl class="pk-order-meta pk-order-recipient">
+            <div><dt>نام تحویل‌گیرنده</dt><dd>علی رضایی</dd></div>
+            <div><dt>نشانی</dt><dd>تهران، خیابان بهار، پلاک ۱۲</dd></div>
+        </dl>
+    </section>
+    <section class="pk-order-card">
+        <h2>مبالغ سفارش</h2>
+        <dl class="pk-order-meta">
+            <div><dt>مبلغ پرداختی</dt><dd>@selected.Amount تومان</dd></div>
+            <div><dt>تخفیف</dt><dd>@selected.Discount تومان</dd></div>
+        </dl>
+    </section>
+    <section class="pk-order-card">
+        <h2>محصولات سفارش</h2>
+        <div class="pk-order-product">
+            <img src="@Url.Content("~/assets/Site/images/products/" + selected.Image)" alt="" width="68" height="68" />
+            <div><small>@selected.Group</small><h3>@selected.Product</h3><span>تعداد: @selected.Quantity</span></div>
+            <button type="button" data-order-add>افزودن به سبد خرید</button>
+        </div>
+        <p class="pk-list-toast m-0" data-order-feedback role="status"></p>
+    </section>
+}
 </div>

@@ -1,78 +1,58 @@
 ﻿@model BeautyEshop.Web.ViewModels.Account.FavouritesViewModel
-<!-- Favorite Tab -->
-<div id="favorites" class="">
-    <h1>علاقه‌مندی‌ها</h1>
-    @if (Model.Products.Any())
-    {
-        <div class="profile-favorites">
-            <!-- Product Card -->
 
-            @foreach (var product in Model.Products)
-            {
-                <div class="card product-card position-relative">
-                    <a href="/product/@product.UrlParam">
-                        <img src="@product.ImageUrl" class="card-img-top" alt="Product 1"
-                             srcset="@(string.IsNullOrEmpty(product.MobileImageUrl) ? product.ImageUrl : product.MobileImageUrl) 480w, @(string.IsNullOrEmpty(product.TabletImageUrl) ? product.ImageUrl : product.TabletImageUrl) 900w, @product.ImageUrl 1200w"
-                             sizes="(max-width: 576px) 480px, (max-width: 992px) 900px, 1200px">
-                    </a>
-                    <!-- Discount Badge, shown only when there's a discount -->
-                    @if (product.IsInPromotion && product.DiscountPercent != null)
+@{
+    var products = Model.Products.Where(item => item != null).ToList();
+    var samples = products.Count == 0;
+    if (samples)
+    {
+        var brand = new BeautyEshop.Models.Entities.Product.Brand { Title = "VAPORESSO" };
+        products.Add(new BeautyEshop.Models.Entities.Product.Product
+        {
+            Title = "پاد ویپرسو XROS 6 Mini", ImageUrl = "~/assets/Site/images/products/watermelon-ice.jpg",
+            Brand = brand, Amount = 3100000, IsInPromotion = true, DiscountAmount = 2750000, DiscountPercent = 11
+        });
+        products.Add(new BeautyEshop.Models.Entities.Product.Product
+        {
+            Title = "پاد ویپرسو XROS 5 Nano", ImageUrl = "~/assets/Site/images/products/Full-Colors-1.jpg",
+            Brand = brand, Amount = 1890000
+        });
+    }
+}
+<section class="pk-profile-favorites" aria-labelledby="favorites-title" data-remove-url="@Url.Action("DeleteFavouriteProduct", "Accounts")">
+    <h1 id="favorites-title">علاقه‌مندی‌ها</h1>
+    @Html.AntiForgeryToken()
+    <div class="pk-favorite-grid">
+        @foreach (var product in products)
+        {
+            var url = samples ? Url.RouteUrl("ProductDetails") : Url.Action("Details", "Products", new { urlParam = product.UrlParam });
+            var discounted = product.IsInPromotion && product.DiscountAmount.HasValue;
+            <article class="pk-list-card pk-favorite-card">
+                <div class="pk-list-photo">
+                    @if (!string.IsNullOrWhiteSpace(product.ImageUrl))
                     {
-                        <div class="discount-badge position-absolute bg-danger text-white p-1">
-                            @product.DiscountPercent.Value.ToString("n0")%
-                        </div>
+                        <img src="@Url.Content(product.ImageUrl.Replace((char)92, '/'))" alt="" width="300" height="300" loading="lazy" />
                     }
-                    <div class="card-body text-center d-flex flex-column justify-content-between">
-                        <div>
-                            <!-- Title and Color Indicator -->
-                            <div class="card-title-container">
-                                <h5 class="card-title text-start">
-                                    @(product.Brand?.Title)
-                                </h5>
-                                @*<div class="product-color"></div>*@
-                            </div>
-                            <!-- Description text, clamped to two lines -->
-                            <a class="text-decoration-none text-dark" href="#">
-                                <p class="card-text text-start">
-                                    @product.Title
-
-                                </p>
-                            </a>
-                        </div>
-                        <div>
-                            <!-- Price Section -->
-                            @if (product.IsInPromotion)
-                            {
-                                <p class="price-discount text-danger text-end">@product.AmountStr</p>
-                                <p class="price text-end">@product.DiscountAmountStr تومان</p>
-                            }
-                            else
-                            {
-                                <p class="price-discount text-danger text-end"></p>
-                                <p class="price text-end">@product.AmountStr تومان</p>
-                            }
-                        </div>
-                        <div class="product-actions">
-                            <button class="remove-favorite" data-id="@product.Id" onclick="deleteFavoriteCard(this)">
-                                <i class="custom-icon-base profile-trash-icon" aria-hidden="true"></i>
-                            </button>
-                            <button onclick="window.location.href='/product/@product.UrlParam'" class="add-to-cart">مشاهده</button>
-                        </div>
-                    </div>
+                    <button class="pk-list-action pk-list-favorite" type="button" aria-pressed="true" aria-label="حذف @product.Title از علاقه‌مندی‌ها" data-id="@product.Id" data-sample="@(samples ? "true" : "false")" onclick="deleteFavoriteCard(this)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 1 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg>
+                    </button>
+                    @if (discounted && product.DiscountPercent.HasValue)
+                    {
+                        <div class="pk-list-badges"><span>@(product.DiscountPercent.Value.ToString("N0"))٪ تخفیف</span></div>
+                    }
                 </div>
-            }
-            <!-- Repeat for more products -->
-        </div>
-
-    }
-    else
-    {
-        <div class="no-product-block">
-            <div class="no-product-found">
-                <img src="~/assets/Site/images/no-favorite-product.png" alt="no-product-found" />
-            </div>
-            <h5 class="no-product-block-text text-center">هنوز هیچ محصولی به علاقه‌مندی‌های شما اضافه نشده است!</h5>
-        </div>
-    }
-</div>
-
+                <div class="pk-list-meta">@(product.Brand?.Title)</div>
+                <h3>@product.Title</h3>
+                <div class="pk-list-price-row">
+                    <div class="pk-list-price">
+                        <del>@(discounted ? product.AmountStr + " تومان" : "")</del>
+                        <strong>@(discounted ? product.DiscountAmountStr : product.AmountStr)</strong>
+                        <small>تومان</small>
+                    </div>
+                    <a class="pk-favorite-view" href="@url">مشاهده</a>
+                </div>
+            </article>
+        }
+    </div>
+    <p class="pk-favorite-status" role="status"></p>
+    <p class="pk-order-card pk-order-empty" data-favorites-empty hidden>هنوز هیچ محصولی به علاقه‌مندی‌های شما اضافه نشده است.</p>
+</section>

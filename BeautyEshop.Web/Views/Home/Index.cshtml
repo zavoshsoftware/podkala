@@ -1,682 +1,401 @@
-﻿@model BeautyEshop.Web.ViewModels.Home.HomeViewModel
-@{
-    ViewBag.Title = "خرید لوازم آرایشی و بهداشتی از ژین بیوتی";
+﻿@{
     Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewBag.Canonical = "https://zheenbeauty.com/";
-    ViewBag.Description = "ژین بیوتی، فروشگاه آنلاین محصولات آرایشی، بهداشتی و مراقبت از مو، ارائه‌دهنده بهترین و باکیفیت ترین محصولات از برندهای معتبر جهانی. با ضمانت اصالت کالا و ارسال به سراسر ایران، تجربه خریدی مطمئن و لذت‌بخش را برای شما فراهم می‌کند.";
+    ViewBag.Title = "پادکالا | انتخاب خاص، خرید مطمئن";
 }
 
-@section stylesBeforeMain
-{
-    <link rel="stylesheet" href="@AssetVersion.Url("/assets/Site/css/SwiperLibrary.css")" />
+@section Styles {
+    <link rel="stylesheet" href="@AssetVersion.Url("~/assets/Site/css/SwiperLibrary.css")" />
+    <link rel="stylesheet" href="@AssetVersion.Url("~/assets/Site/css/home.css")" />
 }
-@section styles
-{
-    @foreach (var sliderItem in Model.MainSlider)
-    {
-        <link rel="preload" as="image" href="@sliderItem.MobileImageUrl" type="image/webp">
 
-
-    }
-    <script type="application/ld+json">
-        {
-        "@@context": "https://schema.org",
-        "@@type": "Organization",
-        "name": "فروشگاه اینترنتی ژین بیوتی",
-        "url": "https://zheenbeauty.com/",
-        "logo": "https://zheenbeauty.com/assets/Site/images/zheen-logo.png",
-        "contactPoint": {
-        "@@type": "ContactPoint",
-        "telephone": "+98-21-26910970",
-        "contactType": "Customer Service"
-        },
-        "sameAs": [
-        "https://www.instagram.com/zheenbeauty.shop",
-        "https://t.me/zheenbeauty"
-        ]
-        }
-    </script>
-
-
-}
-<!-- Back to top button -->
-
-
-
-
-<a id="backToTopButton"></a>
-
-<!-- Hero Section - Slider -->
-@if (ViewBag.IsMobile == false)
-{
-    <section class="hero-section">
-        <div class="swiper main-slider desktop-slider-block">
-            <div class="swiper-wrapper">
-                @foreach (var slider in Model.MainSlider)
-                {
-                    <div class="swiper-slide main-slide pointer" onclick="location.href='@slider.ButtonLink';">
-                        <img src="https://zheenbeauty.com/@slider.ImageUrl" alt="@slider.Title" style="width: inherit;" fetchpriority="high">
-                    </div>
-                }
-            </div>
-            <!-- Pagination -->
-            <div class="swiper-pagination desktop-swiper-pagination"></div>
-        </div>
-    </section>
-}
-else
-{
-    <!-- Mobile Hero Section - Slider -->
-    <section class="mobile-hero-section">
-        <div class="swiper main-slider mobile-slider-block">
-            <div class="swiper-wrapper">
-                @foreach (var slider in Model.MainSlider)
-                {
-                    <div class="swiper-slide main-slide-mobile" onclick="location.href='@slider.ButtonLink';">
-                        <img src="https://zheenbeauty.com/@slider.MobileImageUrl" alt="@slider.Title" style="width: inherit;" fetchpriority="high">
-                    </div>
-                }
-            </div>
-            <!-- Pagination -->
-            <div class="swiper-pagination mobile-swiper-pagination"></div>
-        </div>
-    </section>
-}
-<!-- Products Section -->
-<section class="py-5">
-    <div class="container">
-        <div class="d-flex align-items-center mb-4 mt-2">
-            <h1 class="product-swiper-title text-start mb-0">جدیدترین محصول ژین بیوتی</h1>
-            <div class="flex-grow-1 ms-3 border-line"></div>
-        </div>
-        <div class="swiper newProductsSwiper mb-1">
-            <div class="swiper-wrapper">
-                @foreach (var product in Model.ProductsRow1)
-                {
-
+<section class="pk-wrap pk-home" aria-label="بنرهای صفحه اصلی">
+    <div class="row pk-home-row">
+        <div class="col-12 col-md-8">
+            <div class="swiper pk-home-slider" id="pk-home-slider" aria-label="اسلایدر صفحه اصلی" aria-roledescription="اسلایدر">
+                <div class="swiper-wrapper">
                     <div class="swiper-slide">
-                        <div class="card product-card position-relative">
-                           <a href="/product/@product.UrlParam" class="product-image-link">
-                               <div class="product-image-wrapper">
-
-                                   @if (!string.IsNullOrEmpty(product.ImageUrl))
-                                   {
-                                       <img src="https://zheenbeauty.com/@product.ImageUrl"
-                                            class="card-img-top"
-                                            alt="@product.Title"
-                                            srcset="@(string.IsNullOrEmpty(product.MobileImageUrl) ? product.ImageUrl : product.MobileImageUrl) 480w,
-                         @(string.IsNullOrEmpty(product.TabletImageUrl) ? product.ImageUrl : product.TabletImageUrl) 900w,
-                         https://zheenbeauty.com/@product.ImageUrl 1200w"
-                                            sizes="(max-width: 576px) 480px, (max-width: 992px) 900px, 1200px">
-                                   }
-                                   else
-                                   {
-                                       <img src="/assets/Site/images/ZheenLogoProduct.png"
-                                            class="card-img-top"
-                                            alt="@product.Title">
-                                   }
-
-                                   @if (!(product.IsAvailable == false || product.Quantity == 0))
-                                   {
-                                       <div class="installment-overlay">
-                                           <div class="installment-price">
-                                               <span class="installment-price-number">۰</span>
-                                               <span class="installment-currency">تومانی</span>
-                                           </div>
-
-                                           <div class="installment-count">
-                                               <strong>۴</strong>
-                                               <span>قسط</span>
-                                           </div>
-                                       </div>
-                                   }
-
-                               </div>
-                           </a>
-                            @if (product.IsInPromotion && product.DiscountPercent != null)
-                            {
-                                <div class="discount-badge position-absolute bg-danger text-white p-1">
-                                    @product.DiscountPercent.Value.ToString("n0")%
-                                </div>
-                            }
-                            <div class="card-body text-center d-flex flex-column justify-content-between">
-                                <div>
-                                    <div class="card-title-container">
-                                        <span class="card-title text-start">
-                                            @product.Brand.Title
-                                        </span>
-                                        @if (product.Products.Any(p => p.IsDeleted == false && p.IsActive && p.ColorId != null))
-                                        {
-                                            <span class="color-card-text">@product.Products.Count(p => p.IsDeleted == false && p.IsActive && p.ColorId != null).ToString() رنگ </span>
-                                        }
-                                    </div>
-                                    <h3 class="card-text text-start">
-                                        <a href="/product/@product.UrlParam">
-                                            @product.Title
-                                        </a>
-                                    </h3>
-                                </div>
-                                <div>
-                                    @if (product.IsInPromotion)
-                                    {
-                                        <!-- Price Section -->
-                                        <p class="price-discount text-danger text-end">@product.AmountStr</p>
-                                        <p class="price text-end">@product.DiscountAmountStr تومان</p>
-                                    }
-                                    else
-                                    {
-                                        //this is required for margin
-                                        <p class="price-discount text-danger text-end"></p>
-                                        <p class="price text-end">@product.AmountStr تومان</p>
-
-                                    }
-                                </div>
-
-                                <div class="card-labels d-flex gap-2 mt-2">
-                                    @if (product.IsInPromotion)
-                                    {
-                                        if (product.DiscountAmount >= 5000000)
-                                        {
-                                            <span class="label-free-shipping">ارسال رایگان</span>
-
-                                        }
-                                    }
-                                    else
-                                    {
-                                        if (product.Amount >= 5000000)
-                                        {
-                                            <span class="label-free-shipping">ارسال رایگان</span>
-
-                                        }
-                                    }
-                                    <span class="label-instalment">خرید اقساطی</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                }
-
-
-                <!-- Add Pagination -->
-                <div class="swiper-pagination"></div>
-            </div>
-        </div>
-    </div>
-</section>
-
-
-<section class="banners-section py-5">
-    <div class="container">
-        <div class="swiper banner-swiper">
-            <div class="swiper-wrapper banner-wrapper">
-                @foreach (var sliderItem in Model.SecondSlider)
-                {
-
-                    if (ViewBag.IsMobile == false)
-                    {
-
-                        <div class="swiper-slide banners-slide">
-                            <a href="@sliderItem.ButtonLink">
-                                <img src="@sliderItem.ImageUrl" alt="@sliderItem.Title" class="banner-ad">
-                            </a>
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="swiper-slide banners-slide">
-                            <a href="@sliderItem.ButtonLink">
-                                <img src="@sliderItem.MobileImageUrl" alt="@sliderItem.Title" class="banner-ad">
-                            </a>
-                        </div>
-                    }
-                }
-
-            </div>
-        </div>
-    </div>
-</section>
-
-
-
-<!-- Best Sellers Section -->
-<section class="py-5">
-    <div class="container">
-        <div class="d-flex align-items-center mb-4">
-            <h2 class="product-swiper-title text-start mb-0">پرفروش‌ترین‌ها</h2>
-            <div class="flex-grow-1 ms-3 border-line"></div>
-        </div>
-        <div class="swiper newProductsSwiper">
-            <div class="swiper-wrapper">
-                <!-- Product Card -->
-                @foreach (var product in Model.ProductsRow2)
-                {
-
-                    <div class="swiper-slide">
-                        <div class="card product-card position-relative">
-                            <div class="product-image-wrapper">
-                                <a href="/product/@product.UrlParam">
-                                    @if (!string.IsNullOrEmpty(product.ImageUrl))
-                                    {
-                                        <img src="@product.ImageUrl" class="card-img-top" alt="@product.Title"
-                                             srcset="@(string.IsNullOrEmpty(product.MobileImageUrl) ? product.ImageUrl : product.MobileImageUrl) 480w, @(string.IsNullOrEmpty(product.TabletImageUrl) ? product.ImageUrl : product.TabletImageUrl) 900w, @product.ImageUrl 1200w"
-                                             sizes="(max-width: 576px) 480px, (max-width: 992px) 900px, 1200px">
-                                    }
-                                    else
-                                    {
-                                        <img src="/assets/Site/images/ZheenLogoProduct.png" class="card-img-top" alt="@product.Title">
-                                    }
-                                </a>
-
-                                @if (!(product.IsAvailable == false || product.Quantity == 0))
-                                {
-                                    <div class="installment-overlay">
-                                        <div class="installment-price">
-                                            <span class="installment-price-number">۰</span>
-                                            <span class="installment-currency">تومانی</span>
-                                        </div>
-
-                                        <div class="installment-count">
-                                            <strong>۴</strong>
-                                            <span>قسط</span>
-                                        </div>
-                                    </div>
-                                }
-                            </div>
-
-                                @if (product.IsInPromotion && product.DiscountPercent != null)
-                                {
-                                    <div class="discount-badge position-absolute bg-danger text-white p-1">
-                                        @*۷٪*@
-                                        @product.DiscountPercent.Value.ToString("n0")%
-                                    </div>
-                                }
-                                <div class="card-body text-center d-flex flex-column justify-content-between">
-                                    <div>
-                                        <div class="card-title-container">
-                                            <span class="card-title text-start">
-                                                @product.Brand.Title
-                                            </span>
-                                            @if (product.Products.Any(p => p.IsDeleted == false && p.IsActive && p.ColorId != null))
-                                            {
-                                                <span class="color-card-text">@product.Products.Count(p => p.IsDeleted == false && p.IsActive && p.ColorId != null).ToString() رنگ </span>
-                                            }
-                                        </div>
-                                        <h3 class="card-text text-start">
-                                            <a href="/product/@product.UrlParam">
-                                                @product.Title
-                                            </a>
-                                        </h3>
-                                    </div>
-
-
-
-                                    <div>
-                                        @if (product.IsInPromotion)
-                                        {
-                                            <!-- Price Section -->
-                                            <p class="price-discount text-danger text-end">@product.AmountStr</p>
-                                            <p class="price text-end">@product.DiscountAmountStr تومان</p>
-                                        }
-                                        else
-                                        {
-                                            //this is required for margin
-                                            <p class="price-discount text-danger text-end"></p>
-                                            <p class="price text-end">@product.AmountStr تومان</p>
-
-                                        }
-                                    </div>
-                                    <div class="card-labels d-flex gap-2 mt-2">
-                                        @if (product.IsInPromotion)
-                                        {
-                                            if (product.DiscountAmount >= 5000000)
-                                            {
-                                                <span class="label-free-shipping">ارسال رایگان</span>
-
-                                            }
-                                        }
-                                        else
-                                        {
-                                            if (product.Amount >= 5000000)
-                                            {
-                                                <span class="label-free-shipping">ارسال رایگان</span>
-
-                                            }
-                                        }
-                                        <span class="label-instalment">خرید اقساطی</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                }
-
-                <!-- Add Pagination -->
-                <div class="swiper-pagination"></div>
-            </div>
-        </div>
-    </div>
-</section>
-<!-- Small Banners -->
-<section class="small-banners-section py-5">
-    <div class="container">
-        <div class="row">
-            @foreach (var sliderItem in Model.ThirdSlider)
-            {
-                <div class="col-md-6 col-12 mb-4">
-                    <a href="@sliderItem.ButtonLink">
-                        <img src="@sliderItem.ImageUrl" alt="@sliderItem.Title"
-                             class="small-banner-ad rounded-2 img-fluid">
-                    </a>
-                </div>
-            }
-
-
-        </div>
-    </div>
-</section>
-
-<!---ZheenBeauty-->
-
-<section>
-    <div class="container">
-
-			<div class="content-wrapper">
-
-				<img src="~/assets/Site/images/digipay.jpg" style="max-width: 100%" />
-			</div>
-    </div>
-    </section>
-    <section class="zhin-section">
-    <div class="container">
-
-        <div class="content-wrapper">
-
-            <div class="text-box">
-                <h2 class="section-title">خرید لوازم آرایشی و بهداشتی از ژین بیوتی</h2>
-
-                <p>
-                    فروشگاه لوازم آرایشی و بهداشتی ژین بیوتی، همراهی مطمئن و آگاه در دنیای زیبایی و سلامت پوست و مو است. ما با ارائه‌ی محصولات آرایشی و بهداشتی اصل، باکیفیت و متنوع، تجربه‌ای آسان، مطمئن و لذت‌بخش از خرید را برای مشتریان خود فراهم می‌کنیم. ژین با درک دقیق از نیازهای شما و با تکیه بر پشتیبانی صمیمانه و ارتباطی دوستانه، از لحظه‌ی انتخاب تا دریافت محصول، همواره در کنار شماست.
-
-
-                </p>
-
-                <p>
-                    ما متعهد هستیم که فقط محصولات اصل را در سایت عرضه کنیم و
-                    <strong>
-                        به‌هیچ‌وجه کالای غیر اصل یا های‌کپی در ژین بیوتی جایی ندارد.
-                    </strong>
-
-                    از این رو، می‌توانید با خیالی آسوده انواع لوازم آرایشی، مراقبتی و بهداشتی مورد نیاز خود را از ما تهیه کرده و از کیفیت آن اطمینان کامل داشته باشید.
-
-
-
-                </p>
-                <p>
-                    ما در ژین بیوتی معتقدیم که زیبایی از اعتماد آغاز می‌شود؛ به همین دلیل، تمامی محصولات ما از برندهای معتبر داخلی و خارجی انتخاب می‌شوند و با بررسی دقیق اصالت و کیفیت، به شما ارائه می‌گردند. هدف ما این است که نه فقط یک فروشگاه، بلکه یک همراه همیشگی در مسیر مراقبت از زیبایی و سلامت شما باشیم.
-
-
-                </p>
-            </div>
-
-
-            <div class="image-box">
-                <img class="zh-image" src="/assets/Site/images/zheen-home.jpg" alt="خرید لوازم آرایشی و بهداشتی از ژین بیوتی">
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Our Suggestion Section -->
-<section class="py-5">
-    <div class="container">
-        <div class="d-flex align-items-center mb-4">
-            <h2 class="product-swiper-title text-start mb-0">پیشنهاد ما</h2>
-            <div class="flex-grow-1 ms-3 border-line"></div>
-        </div>
-        <div class="swiper newProductsSwiper">
-            <div class="swiper-wrapper">
-                @foreach (var product in Model.ProductsRow3)
-                {
-
-                    <div class="swiper-slide">
-                        <div class="card product-card position-relative">
-                            <div class="product-image-wrapper">
-                                <a href="/product/@product.UrlParam">
-                                    @if (!string.IsNullOrEmpty(product.ImageUrl))
-                                    {
-                                        <img src="https://zheenbeauty.com/@product.ImageUrl" class="card-img-top" alt="@product.Title"
-                                             srcset="@(string.IsNullOrEmpty(product.MobileImageUrl) ? product.ImageUrl : product.MobileImageUrl) 480w, @(string.IsNullOrEmpty(product.TabletImageUrl) ? product.ImageUrl : product.TabletImageUrl) 900w, https://zheenbeauty.com/@product.ImageUrl 1200w"
-                                             sizes="(max-width: 576px) 480px, (max-width: 992px) 900px, 1200px">
-                                    }
-                                    else
-                                    {
-                                        <img src="/assets/Site/images/ZheenLogoProduct.png" class="card-img-top" alt="@product.Title">
-                                    }
-                                </a>
-                                @if (!(product.IsAvailable == false || product.Quantity == 0))
-                                {
-                                    <div class="installment-overlay">
-                                        <div class="installment-price">
-                                            <span class="installment-price-number">۰</span>
-                                            <span class="installment-currency">تومانی</span>
-                                        </div>
-
-                                        <div class="installment-count">
-                                            <strong>۴</strong>
-                                            <span>قسط</span>
-                                        </div>
-                                    </div>
-                                }
-                            </div>
-
-                                @if (product.IsInPromotion && product.DiscountPercent != null)
-                                {
-                                    <div class="discount-badge position-absolute bg-danger text-white p-1">
-                                        @*۷٪*@
-                                        @product.DiscountPercent.Value.ToString("n0")%
-                                    </div>
-                                }
-                                <div class="card-body text-center d-flex flex-column justify-content-between">
-                                    <div>
-                                        <div class="card-title-container">
-                                            <span class="card-title text-start">
-                                                @product.Brand.Title
-                                            </span>
-                                            @if (product.Products.Any(p => p.IsDeleted == false && p.IsActive && p.ColorId != null))
-                                            {
-                                                <span class="color-card-text">@product.Products.Count(p => p.IsDeleted == false && p.IsActive && p.ColorId != null).ToString() رنگ </span>
-                                            }
-                                        </div>
-                                        <h3 class="card-text text-start">
-                                            <a href="/product/@product.UrlParam">
-                                                @product.Title
-                                            </a>
-
-                                        </h3>
-                                    </div>
-                                    <div>
-                                        @if (product.IsInPromotion)
-                                        {
-                                            <!-- Price Section -->
-                                            <p class="price-discount text-danger text-end">@product.AmountStr</p>
-                                            <p class="price text-end">@product.DiscountAmountStr تومان</p>
-                                        }
-                                        else
-                                        {
-                                            //this is required for margin
-                                            <p class="price-discount text-danger text-end"></p>
-                                            <p class="price text-end">@product.AmountStr تومان</p>
-
-                                        }
-                                    </div>
-
-                                    <div class="card-labels d-flex gap-2 mt-2">
-                                        @if (product.IsInPromotion)
-                                        {
-                                            if (product.DiscountAmount >= 5000000)
-                                            {
-                                                <span class="label-free-shipping">ارسال رایگان</span>
-
-                                            }
-                                        }
-                                        else
-                                        {
-                                            if (product.Amount >= 5000000)
-                                            {
-                                                <span class="label-free-shipping">ارسال رایگان</span>
-
-                                            }
-                                        }
-                                        <span class="label-instalment">خرید اقساطی</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                }
-
-                <div class="swiper-pagination"></div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Beauty magazine -->
-<section class="py-5 beauty-magazine-section container">
-    <div class="d-flex align-items-center mb-4">
-        <h2 class="product-swiper-title text-start mb-0">مجله‌ی ژین بیوتی</h2>
-        <div class="flex-grow-1 ms-3 border-line"></div>
-    </div>
-    <div class="swiper beauty-magazine-swiper">
-        <div class="swiper-wrapper">
-            @foreach (var blog in Model.Blogs)
-            {
-                <div class="swiper-slide">
-                    <div class="beauty-card">
-                        <div class="d-flex">
-                            <div class="image-container">
-                                <a href="/blog/detail/@blog.UrlParam">
-                                    <img src="@blog.ImageUrl" alt="@blog.Title">
-                                </a>
-                            </div>
-                            <div class="blog-flag">
-                                <img src="~/assets/Site/images/flag-band.png" alt="Zheen-Flag!">
-                            </div>
-                        </div>
-                        <div class="beauty-card-content text-start">
-                            <div class="mb-1 blog-calender"><i class="custom-icon-base calender-icon"></i> <span>@blog.CreationDateStr</span> <span>@blog.CreationDate.Hour:@blog.CreationDate.Minute</span></div>
-                            <a href="/blog/detail/@blog.UrlParam">
-                                <h6>@blog.Title</h6>
-                            </a>
-                            <p class="beauty-paragraph">
-                                @blog.Summary
-                            </p>
-                        </div>
-                        <a href="/blog/detail/@blog.UrlParam" class="read-more">ادامه مطلب</a>
-                    </div>
-                </div>
-            }
-
-        </div>
-    </div>
-</section>
-
-
-<!-- Brands -->
-<section class="brands-section py-5 mb-5">
-    <div class="container">
-        <!-- Swiper Container -->
-        <div class="swiper brandsSwiper">
-            <!-- Swiper Wrapper -->
-            <div class="swiper-wrapper">
-                <!-- Swiper Slides -->
-                @foreach (var brand in Model.Brands)
-                {
-                    <div class="swiper-slide brands-slide">
-                        <a href="/brand/@brand.UrlParam">
-                            <img src="@brand.ImageUrl" alt="@brand.Title" class="brand-logo img-fluid home-brand" />
+                        <a class="pk-home-banner" href="#" aria-label="مشاهده محصولات">
+                            <img src="~/assets/Site/images/home/mainslider.png" alt="بنر اصلی پادکالا" width="758" height="664" fetchpriority="high" decoding="async" />
                         </a>
                     </div>
-                }
-
-
+                    <div class="swiper-slide">
+                        <div class="pk-home-banner pk-home-art">
+                            <img src="@AssetVersion.Url("~/assets/Site/images/home/hero-abstract.png")" alt="طرح انتزاعی با فرم‌های نارنجی و بنفش روی زمینه تیره" width="1346" height="1169" decoding="async" />
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-        <!-- Button Below the Slider -->
-        <div class="text-center brands-button-block">
-            <a href="/brand" class="btn brands-button">مشاهده همه برندها</a>
+        <div class="col-12 col-md-4 pk-home-side">
+            <a class="pk-home-banner" href="#" aria-label="مشاهده محصولات جدید">
+                <img src="~/assets/Site/images/home/xros.png" alt="بنر محصولات جدید" width="371" height="314" decoding="async" />
+            </a>
+            <a class="pk-home-banner" href="#" aria-label="شرایط خرید اقساطی">
+                <img src="~/assets/Site/images/home/snappay.png" alt="بنر خرید اقساطی اسنپ‌پی" width="375" height="317" decoding="async" />
+            </a>
         </div>
     </div>
 </section>
 
 
+<section class="pk-wrap pk-service-strip" aria-label="خدمات فروشگاه">
+    <div class="pk-service"><span class="pk-service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z" /><path d="m8.5 12 2.5 2.5 4.5-5" /></svg></span><span><strong>تضمین اصالت</strong><small>کالای اورجینال با ضمانت</small></span></div>
+    <div class="pk-service"><span class="pk-service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h12v12H2zM14 9h4l4 5v3h-8" /><circle cx="6" cy="18" r="2" /><circle cx="18" cy="18" r="2" /></svg></span><span><strong>ارسال سریع</strong><small>پردازش سفارش در همان روز</small></span></div>
+    <div class="pk-service"><span class="pk-service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="M2 9h20M6 15h5" /></svg></span><span><strong>خرید اقساطی</strong><small>۴ قسط بدون سود با اسنپ‌پی</small></span></div>
+    <div class="pk-service"><span class="pk-service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13v-2a9 9 0 0 1 18 0v2" /><path d="M3 12h4v9H4a1 1 0 0 1-1-1zM21 12h-4v9h3a1 1 0 0 0 1-1z" /></svg></span><span><strong>مشاوره تخصصی</strong><small>انتخاب مناسب سبک مصرف شما</small></span></div>
+</section>
+
+<section class="pk-wrap pk-categories" aria-labelledby="pk-categories-title">
+    <div class="pk-category-heading">
+        <div><p>سریع‌تر پیدا کن</p><h2 id="pk-categories-title">دنبال چی می‌گردی؟</h2></div>
+        <a href="#">همه دسته‌بندی‌ها <span aria-hidden="true">←</span></a>
+    </div>
+    <div class="pk-category-slider" id="pk-category-slider" aria-label="دسته‌بندی محصولات">
+        <div class="swiper-wrapper">
+            <div class="swiper-slide pk-category-page">
+                <a class="pk-category-card" href="#"><span class="pk-category-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="3" /><path d="M10 6h4M10 18h4" /></svg></span><span><strong>پاد سیستم</strong><small>دستگاه‌های جمع‌وجور</small></span></a>
+                <a class="pk-category-card" href="#"><span class="pk-category-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-13h-8z" /></svg></span><span><strong>پاد یکبار مصرف</strong><small>ساده و آماده استفاده</small></span></a>
+                <a class="pk-category-card" href="#"><span class="pk-category-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2c2 7-4 7-1 12 2-1 3-3 3-5 7 7 3 13-3 13S3 16 7 11c0 3 1 4 2 4-2-6 4-7 4-13Z" /></svg></span><span><strong>ویپ</strong><small>قدرت و کنترل بیشتر</small></span></a>
+                <a class="pk-category-card" href="#"><span class="pk-category-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2S5 11 5 16a7 7 0 0 0 14 0c0-5-7-14-7-14Z" /></svg></span><span><strong>جویس</strong><small>مایع مخصوص ویپ</small></span></a>
+            </div>
+            <div class="swiper-slide pk-category-page">
+                <a class="pk-category-card" href="#"><span class="pk-category-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2S5 11 5 16a7 7 0 0 0 14 0c0-5-7-14-7-14Z" /></svg></span><span><strong>سالت نیکوتین</strong><small>طعم‌های متنوع</small></span></a>
+                <a class="pk-category-card" href="#"><span class="pk-category-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="3" /><path d="M10 6h4M10 18h4" /></svg></span><span><strong>دستگاه آیکاس</strong><small>تنباکوی گرمایشی</small></span></a>
+                <a class="pk-category-card" href="#"><span class="pk-category-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v11l-9 5-9-5V7zM3 7l9 5 9-5M12 12v11M7 5l9 5" /></svg></span><span><strong>سیگار آیکاس</strong><small>فیلترهای حرارتی</small></span></a>
+                <a class="pk-category-card" href="#"><span class="pk-category-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v11l-9 5-9-5V7zM3 7l9 5 9-5M12 12v11M7 5l9 5" /></svg></span><span><strong>کویل و کارتریج</strong><small>لوازم مصرفی</small></span></a>
+            </div>
+            <div class="swiper-slide pk-category-page">
+                <a class="pk-category-card" href="#"><span class="pk-category-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 2 2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 15l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" /></svg></span><span><strong>لوازم جانبی</strong><small>تجهیزات و قطعات</small></span></a>
+                <a class="pk-category-card" href="#"><span class="pk-category-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2c2 7-4 7-1 12 2-1 3-3 3-5 7 7 3 13-3 13S3 16 7 11c0 3 1 4 2 4-2-6 4-7 4-13Z" /></svg></span><span><strong>فندک</strong><small>مدل‌های خاص</small></span></a>
+                <a class="pk-category-card" href="#"><span class="pk-category-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v11l-9 5-9-5V7zM3 7l9 5 9-5M12 12v11M7 5l9 5" /></svg></span><span><strong>زیرسیگاری</strong><small>انتخاب‌های خاص</small></span></a>
+                <a class="pk-category-card" href="#"><span class="pk-category-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v9a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 9h2a3 3 0 0 1 0 6h-2M6 2v2M10 2v2M14 2v2" /></svg></span><span><strong>قهوه</strong><small>انتخاب انرژی‌بخش</small></span></a>
+            </div>
+            <div class="swiper-slide pk-category-page">
+                <a class="pk-category-card" href="#"><span class="pk-category-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 2 2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 15l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" /></svg></span><span><strong>عود و جاعودی</strong><small>رایحه و آرامش</small></span></a>
+            </div>
+        </div>
+    </div>
+    <div class="pk-category-navigation" aria-label="جابه‌جایی دسته‌بندی‌ها">
+        <button class="pk-category-prev" type="button" aria-label="دسته‌بندی‌های قبلی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
+        <button class="pk-category-next" type="button" aria-label="دسته‌بندی‌های بعدی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button>
+    </div>
+</section>
 
 
-<script>
-    document.querySelectorAll('.product-card').forEach(function (card) {
+<section class="pk-wrap pk-products-section" aria-labelledby="pk-products-section-title">
+    <div class="pk-products-heading">
+        <div><p>انتخاب مشتری‌ها</p><h2 id="pk-products-section-title">پرفروش‌های این هفته</h2></div>
+        <div class="pk-product-filters" role="group" aria-label="فیلتر ">
+            <button type="button" data-product-filter="all" aria-pressed="true">همه</button>
+            <button type="button" data-product-filter="installment" aria-pressed="false">اقساطی</button>
+            <button type="button" data-product-filter="new" aria-pressed="false">جدیدها</button>
+        </div>
+    </div>
+    <div class="pk-products-stage">
+        <div class="swiper pk-products-grid" id="pk-products-slider">
+            <div class="swiper-wrapper">
+                <article class="swiper-slide pk-product-card" data-product-id="bag-1" data-new="true" data-installment="true">
+                    <div class="pk-product-image">
+                        <img class="pk-product-img"
+                             src="~/assets/Site/images/products/watermelon-ice.jpg"
+                             alt=""
+                             loading="lazy" />
+                        <button class="pk-product-favorite" type="button" aria-label="افزودن پاد ویپرسو XROS 6 Mini به علاقه‌مندی‌ها" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg></button>
+                        <div class="pk-product-badges"><span class="pk-product-discount">۷٪ تخفیف</span><span class="pk-product-installment-badge">۴ قسط</span></div>
+                    </div>
+                    <div class="pk-product-info"><p class="pk-product-group">VAPORESSO</p><h3><a class="pk-card-link" href="#">پاد ویپرسو XROS 6 Mini</a></h3></div>
+                    <div class="pk-product-price-row">
+                        <div class="pk-product-price"><div class="pk-product-old"><del>۶,۱۹۰,۰۰۰ تومان</del></div><strong>۵,۷۵۰,۰۰۰</strong><small>تومان</small></div>
+                        <button class="pk-product-add" type="button" aria-label="افزودن پاد ویپرسو XROS 6 Mini به سبد خرید" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+                    </div>
+                    <div class="pk-product-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>۱,۴۳۷,۵۰۰ تومان</strong></div>
+                </article>
+                <article class="swiper-slide pk-product-card" data-product-id="bag-2" data-new="true" data-installment="true">
+                    <div class="pk-product-image">
+                        <img class="pk-product-img"
+                             src="~/assets/Site/images/products/Full-Colors-1.jpg"
+                             alt=""
+                             loading="lazy" />
+                        <button class="pk-product-favorite" type="button" aria-label="افزودن پاد ویپرسو XROS 5 Nano به علاقه‌مندی‌ها" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg></button>
+                        <div class="pk-product-badges"><span class="pk-product-discount">۵٪ تخفیف</span><span class="pk-product-installment-badge">۴ قسط</span></div>
+                    </div>
+                    <div class="pk-product-info"><p class="pk-product-group">VAPORESSO</p><h3><a class="pk-card-link" href="#">پاد ویپرسو XROS 5 Nano</a></h3></div>
+                    <div class="pk-product-price-row">
+                        <div class="pk-product-price"><div class="pk-product-old"><del>۶,۸۰۰,۰۰۰ تومان</del></div><strong>۶,۴۵۰,۰۰۰</strong><small>تومان</small></div>
+                        <button class="pk-product-add" type="button" aria-label="افزودن پاد ویپرسو XROS 5 Nano به سبد خرید" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+                    </div>
+                    <div class="pk-product-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>۱,۶۱۲,۵۰۰ تومان</strong></div>
+                </article>
+                <article class="swiper-slide pk-product-card" data-product-id="bag-3" data-new="false" data-installment="true">
+                    <div class="pk-product-image">
+                        <img class="pk-product-img"
+                             src="~/assets/Site/images/products/1.png"
+                             alt=""
+                             loading="lazy" />
+                        <button class="pk-product-favorite" type="button" aria-label="افزودن پاد گیک ویپ Sonder Q2 به علاقه‌مندی‌ها" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg></button>
+                        <div class="pk-product-badges"><span class="pk-product-installment-badge">۴ قسط</span></div>
+                    </div>
+                    <div class="pk-product-info"><p class="pk-product-group">GEEKVAPE‌</p><h3><a class="pk-card-link" href="#">پاد گیک ویپ Sonder Q2</a></h3></div>
+                    <div class="pk-product-price-row">
+                        <div class="pk-product-price"><div class="pk-product-old"></div><strong>۳,۲۹۰,۰۰۰</strong><small>تومان</small></div>
+                        <button class="pk-product-add" type="button" aria-label="افزودن پاد گیک ویپ Sonder Q2 به سبد خرید" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+                    </div>
+                    <div class="pk-product-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>۸۲۲,۵۰۰ تومان</strong></div>
+                </article>
+                <article class="swiper-slide pk-product-card" data-product-id="bag-4" data-new="false" data-installment="true">
+                    <div class="pk-product-image">
+                        <img class="pk-product-img"
+                             src="~/assets/Site/images/products/01-1.jpg"
+                             alt=""
+                             loading="lazy" />
+                        <button class="pk-product-favorite" type="button" aria-label="افزودن پاد لاست ویپ Ursa Nano Pro 2 به علاقه‌مندی‌ها" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg></button>
+                        <div class="pk-product-badges"><span class="pk-product-discount">۶٪ تخفیف</span><span class="pk-product-installment-badge">۴ قسط</span></div>
+                    </div>
+                    <div class="pk-product-info"><p class="pk-product-group">LOST VAPE</p><h3><a class="pk-card-link" href="#">پاد لاست ویپ Ursa Nano Pro 2</a></h3></div>
+                    <div class="pk-product-price-row">
+                        <div class="pk-product-price"><div class="pk-product-old"><del>۵,۳۰۰,۰۰۰ تومان</del></div><strong>۴,۹۷۰,۰۰۰</strong><small>تومان</small></div>
+                        <button class="pk-product-add" type="button" aria-label="افزودن پاد لاست ویپ Ursa Nano Pro 2 به سبد خرید" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+                    </div>
+                    <div class="pk-product-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>۱,۲۴۲,۵۰۰ تومان</strong></div>
+                </article>
+                <article class="swiper-slide pk-product-card" data-product-id="bag-4" data-new="false" data-installment="true">
+                    <div class="pk-product-image">
+                        <img class="pk-product-img"
+                             src="~/assets/Site/images/products/Shiny-Silver.webp"
+                             alt=""
+                             loading="lazy" />
+                        <button class="pk-product-favorite" type="button" aria-label="افزودن پاد لاست ویپ Ursa Nano Pro 2 به علاقه‌مندی‌ها" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg></button>
+                        <div class="pk-product-badges"><span class="pk-product-discount">۶٪ تخفیف</span><span class="pk-product-installment-badge">۴ قسط</span></div>
+                    </div>
+                    <div class="pk-product-info"><p class="pk-product-group">LOST VAPE</p><h3><a class="pk-card-link" href="#">پاد لاست ویپ Ursa Nano Pro 2</a></h3></div>
+                    <div class="pk-product-price-row">
+                        <div class="pk-product-price"><div class="pk-product-old"><del>۵,۳۰۰,۰۰۰ تومان</del></div><strong>۴,۹۷۰,۰۰۰</strong><small>تومان</small></div>
+                        <button class="pk-product-add" type="button" aria-label="افزودن پاد لاست ویپ Ursa Nano Pro 2 به سبد خرید" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+                    </div>
+                    <div class="pk-product-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>۱,۲۴۲,۵۰۰ تومان</strong></div>
+                </article>
+                <article class="swiper-slide pk-product-card" data-product-id="bag-4" data-new="false" data-installment="true">
+                    <div class="pk-product-image">
+                        <img class="pk-product-img"
+                             src="~/assets/Site/images/products/Ursa-Nano-Pro-2-Cover.webp"
+                             alt=""
+                             loading="lazy" />
+                        <button class="pk-product-favorite" type="button" aria-label="افزودن پاد لاست ویپ Ursa Nano Pro 2 به علاقه‌مندی‌ها" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg></button>
+                        <div class="pk-product-badges"><span class="pk-product-discount">۶٪ تخفیف</span><span class="pk-product-installment-badge">۴ قسط</span></div>
+                    </div>
+                    <div class="pk-product-info"><p class="pk-product-group">LOST VAPE</p><h3><a class="pk-card-link" href="#">پاد لاست ویپ Ursa Nano Pro 2</a></h3></div>
+                    <div class="pk-product-price-row">
+                        <div class="pk-product-price"><div class="pk-product-old"><del>۵,۳۰۰,۰۰۰ تومان</del></div><strong>۴,۹۷۰,۰۰۰</strong><small>تومان</small></div>
+                        <button class="pk-product-add" type="button" aria-label="افزودن پاد لاست ویپ Ursa Nano Pro 2 به سبد خرید" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+                    </div>
+                    <div class="pk-product-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>۱,۲۴۲,۵۰۰ تومان</strong></div>
+                </article>
+            </div>
+        </div>
+        <button class="pk-products-prev" type="button" aria-label="کارت‌های قبلی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
+        <button class="pk-products-next" type="button" aria-label="کارت‌های بعدی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button>
+    </div>
+    <div class="pk-products-footer"><a class="pk-products-more" href="#">مشاهده همه محصولات</a></div>
+    <p class="pk-products-status visually-hidden" role="status" aria-live="polite"></p>
+</section>
 
-        const priceElement = card.querySelector('.price');
-        const installmentElement = card.querySelector('.installment-price-number');
 
-        if (!priceElement || !installmentElement) return;
 
-        let priceText = priceElement.textContent;
+<section class="pk-snappay-section" aria-label="اسنپ‌پی">
+    <img src="~/assets/Site/images/home/snappaySection.png" alt="اسنپ‌پی" width="1905" height="362" loading="lazy" decoding="async" />
+</section>
 
-        priceText = priceText
-            .replace(/[۰-۹]/g, function (digit) {
-                return '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit);
-            })
-            .replace(/[٠-٩]/g, function (digit) {
-                return '٠١٢٣٤٥٦٧٨٩'.indexOf(digit);
-            });
+<section class="pk-wrap pk-products-section pk-bags-collection" aria-labelledby="pk-bags-collection-title">
+    <div class="pk-products-heading pk-collection-heading">
+        <div><p>آماده، ساده، همیشه همراه</p><h2 id="pk-bags-collection-title">پادهای یک‌بار مصرف</h2><div class="pk-collection-description">مدل‌های محبوب با پاف‌های متنوع؛ بدون نیاز به شارژ و نگهداری پیچیده.</div></div>
+        <a class="pk-collection-link" href="#">مشاهده همه پادهای یک‌بار مصرف <span aria-hidden="true">←</span></a>
+    </div>
+    <div class="pk-products-stage">
+        <div class="swiper pk-products-grid" id="pk-bags-collection-slider">
+            <div class="swiper-wrapper">
+                <article class="swiper-slide pk-product-card" data-product-id="collection-bag-1" data-new="true" data-installment="true">
+                    <div class="pk-product-image">
+                        <img class="pk-product-img"
+                             src="~/assets/Site/images/products/Ursa-Nano-Pro-2-Cover.webp"
+                             alt="پاد لاست ویپ Ursa Nano Pro 2"
+                             loading="lazy" />
+                        <button class="pk-product-favorite" type="button" aria-label="افزودن پاد یک‌بار مصرف ۴۰۰۰۰ پاف وزول به علاقه‌مندی‌ها" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg></button>
+                        <div class="pk-product-badges"><span class="pk-product-discount">۲۰٪ تخفیف</span><span class="pk-product-installment-badge">۴ قسط</span></div>
+                    </div>
+                    <div class="pk-product-info"><p class="pk-product-group">VOZOL</p><h3><a class="pk-card-link" href="#">پاد یک‌بار مصرف ۴۰۰۰۰ پاف وزول</a></h3></div>
+                    <div class="pk-product-price-row">
+                        <div class="pk-product-price"><div class="pk-product-old"><del>۴,۹۹۸,۷۵۰ تومان</del></div><strong>۳,۹۹۹,۰۰۰</strong><small>تومان</small></div>
+                        <button class="pk-product-add" type="button" aria-label="افزودن پاد یک‌بار مصرف ۴۰۰۰۰ پاف وزول به سبد خرید" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+                    </div>
+                    <div class="pk-product-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>۹۹۹,۷۵۰ تومان</strong></div>
+                </article>
+                <article class="swiper-slide pk-product-card" data-product-id="collection-bag-2" data-new="true" data-installment="true">
+                    <div class="pk-product-image">
+                        <img class="pk-product-img"
+                             src="~/assets/Site/images/products/watermelon-ice.jpg"
+                             alt="پاد لاست ویپ Ursa Nano Pro 2"
+                             loading="lazy" />
+                        <button class="pk-product-favorite" type="button" aria-label="افزودن پاد یک‌بار مصرف ۱۱۰۰۰ پاف BRO به علاقه‌مندی‌ها" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg></button>
+                        <div class="pk-product-badges"><span class="pk-product-discount">۲۰٪ تخفیف</span><span class="pk-product-installment-badge">۴ قسط</span></div>
+                    </div>
+                    <div class="pk-product-info"><p class="pk-product-group">BRO</p><h3><a class="pk-card-link" href="#">پاد یک‌بار مصرف ۱۱۰۰۰ پاف BRO</a></h3></div>
+                    <div class="pk-product-price-row">
+                        <div class="pk-product-price"><div class="pk-product-old"><del>۱,۵۴۸,۷۵۰ تومان</del></div><strong>۱,۲۳۹,۰۰۰</strong><small>تومان</small></div>
+                        <button class="pk-product-add" type="button" aria-label="افزودن پاد یک‌بار مصرف ۱۱۰۰۰ پاف BRO به سبد خرید" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+                    </div>
+                    <div class="pk-product-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>۳۰۹,۷۵۰ تومان</strong></div>
+                </article>
+                <article class="swiper-slide pk-product-card" data-product-id="collection-bag-3" data-new="true" data-installment="true">
+                    <div class="pk-product-image">
+                        <img class="pk-product-img"
+                             src="~/assets/Site/images/products/Shiny-Silver.webp"
+                             alt="پاد لاست ویپ Ursa Nano Pro 2"
+                             loading="lazy" />
+                        <button class="pk-product-favorite" type="button" aria-label="افزودن پاد یک‌بار مصرف ۱۵۰۰۰ پاف E-LUX علاقه‌مندی‌ها" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg></button>
+                        <div class="pk-product-badges"><span class="pk-product-discount">۲۰٪ تخفیف</span><span class="pk-product-installment-badge">۴ قسط</span></div>
+                    </div>
+                    <div class="pk-product-info"><p class="pk-product-group">E-LUX</p><h3><a class="pk-card-link" href="#">پاد یک‌بار مصرف ۱۵۰۰۰ پاف E-LUX</a></h3></div>
+                    <div class="pk-product-price-row">
+                        <div class="pk-product-price"><div class="pk-product-old"><del>۱,۶۱۲,۵۰۰ تومان</del></div><strong>۱,۲۹۰,۰۰۰</strong><small>تومان</small></div>
+                        <button class="pk-product-add" type="button" aria-label="افزودن پاد یک‌بار مصرف ۱۵۰۰۰ پاف E-LUX به سبد خرید" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+                    </div>
+                    <div class="pk-product-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>۳۲۲,۵۰۰ تومان</strong></div>
+                </article>
+                <article class="swiper-slide pk-product-card" data-product-id="collection-bag-4" data-new="true" data-installment="true">
+                    <div class="pk-product-image">
+                        <img class="pk-product-img"
+                             src="~/assets/Site/images/products/Full-Colors-1.jpg"
+                             alt="پاد لاست ویپ Ursa Nano Pro 2"
+                             loading="lazy" />
+                        <button class="pk-product-favorite" type="button" aria-label="افزودن پاد یک‌بار مصرف ۱۸۰۰۰ پاف Elen Bar به علاقه‌مندی‌ها" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg></button>
+                        <div class="pk-product-badges"><span class="pk-product-discount">۲۰٪ تخفیف</span><span class="pk-product-installment-badge">۴ قسط</span></div>
+                    </div>
+                    <div class="pk-product-info"><p class="pk-product-group">ELEN BAR</p><h3><a class="pk-card-link" href="#">پاد یک‌بار مصرف ۱۸۰۰۰ پاف Elen Bar</a></h3></div>
+                    <div class="pk-product-price-row">
+                        <div class="pk-product-price"><div class="pk-product-old"><del>۲,۹۳۷,۵۰۰ تومان</del></div><strong>۲,۳۵۰,۰۰۰</strong><small>تومان</small></div>
+                        <button class="pk-product-add" type="button" aria-label="افزودن پاد یک‌بار مصرف ۱۸۰۰۰ پاف Elen Bar به سبد خرید" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+                    </div>
+                    <div class="pk-product-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>۵۸۷,۵۰۰ تومان</strong></div>
+                </article>
+                <article class="swiper-slide pk-product-card" data-product-id="collection-bag-4" data-new="true" data-installment="true">
+                    <div class="pk-product-image">
+                        <img class="pk-product-img"
+                             src="~/assets/Site/images/products/01-1.jpg"
+                             alt="پاد لاست ویپ Ursa Nano Pro 2"
+                             loading="lazy" />
+                        <button class="pk-product-favorite" type="button" aria-label="افزودن پاد یک‌بار مصرف ۱۸۰۰۰ پاف Elen Bar به علاقه‌مندی‌ها" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg></button>
+                        <div class="pk-product-badges"><span class="pk-product-discount">۲۰٪ تخفیف</span><span class="pk-product-installment-badge">۴ قسط</span></div>
+                    </div>
+                    <div class="pk-product-info"><p class="pk-product-group">ELEN BAR</p><h3><a class="pk-card-link" href="#">پاد یک‌بار مصرف ۱۸۰۰۰ پاف Elen Bar</a></h3></div>
+                    <div class="pk-product-price-row">
+                        <div class="pk-product-price"><div class="pk-product-old"><del>۲,۹۳۷,۵۰۰ تومان</del></div><strong>۲,۳۵۰,۰۰۰</strong><small>تومان</small></div>
+                        <button class="pk-product-add" type="button" aria-label="افزودن پاد یک‌بار مصرف ۱۸۰۰۰ پاف Elen Bar به سبد خرید" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+                    </div>
+                    <div class="pk-product-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>۵۸۷,۵۰۰ تومان</strong></div>
+                </article>
+                <article class="swiper-slide pk-product-card" data-product-id="collection-bag-4" data-new="true" data-installment="true">
+                    <div class="pk-product-image">
+                        <img class="pk-product-img"
+                             src="~/assets/Site/images/products/1.png"
+                             alt="پاد لاست ویپ Ursa Nano Pro 2"
+                             loading="lazy" />
+                        <button class="pk-product-favorite" type="button" aria-label="افزودن پاد یک‌بار مصرف ۱۸۰۰۰ پاف Elen Bar به علاقه‌مندی‌ها" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg></button>
+                        <div class="pk-product-badges"><span class="pk-product-discount">۲۰٪ تخفیف</span><span class="pk-product-installment-badge">۴ قسط</span></div>
+                    </div>
+                    <div class="pk-product-info"><p class="pk-product-group">ELEN BAR</p><h3><a class="pk-card-link" href="#">پاد یک‌بار مصرف ۱۸۰۰۰ پاف Elen Bar</a></h3></div>
+                    <div class="pk-product-price-row">
+                        <div class="pk-product-price"><div class="pk-product-old"><del>۲,۹۳۷,۵۰۰ تومان</del></div><strong>۲,۳۵۰,۰۰۰</strong><small>تومان</small></div>
+                        <button class="pk-product-add" type="button" aria-label="افزودن پاد یک‌بار مصرف ۱۸۰۰۰ پاف Elen Bar به سبد خرید" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+                    </div>
+                    <div class="pk-product-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>۵۸۷,۵۰۰ تومان</strong></div>
+                </article>
+            </div>
+        </div>
+        <button class="pk-products-prev" type="button" aria-label="کارت‌های قبلی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
+        <button class="pk-products-next" type="button" aria-label="کارت‌های بعدی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button>
+    </div>
+    <p class="pk-products-status visually-hidden" role="status" aria-live="polite"></p>
+</section>
 
-        const price = parseInt(priceText.replace(/[^\d]/g, ''), 10);
+<section class="pk-wrap pk-easy-choice" aria-label="انتخاب آسان">
+    <img src="~/assets/Site/images/home/EasyChoice.png" alt="انتخاب آسان" width="1289" height="252" loading="lazy" decoding="async" />
+</section>
 
-        if (isNaN(price)) return;
 
-        const installment = Math.round(price / 4);
+<section class="pk-wrap pk-articles" aria-labelledby="pk-articles-title">
+    <div class="pk-articles-heading">
+        <div><p>مجله پادکالا</p><h2 id="pk-articles-title">آخرین مقالات</h2><div class="pk-articles-description">راهنمای انتخاب، استفاده بهتر و نگهداری اصولی محصولات.</div></div>
+        <a class="pk-articles-all" href="@Url.Content("~/blog")">مشاهده همه مقالات <span aria-hidden="true">←</span></a>
+    </div>
+    <div class="swiper pk-articles-slider" id="pk-articles-slider" dir="rtl">
+        <div class="swiper-wrapper">
+        <article class="swiper-slide pk-article-card">
+            <a class="pk-article-image" href="/blog" aria-label="پاد بخرم یا ویپ؟ اگر قصد ترک سیگار داری، این مقایسه نجاتت می‌ده!"><img src="~/assets/Site/images/products/پادیا-300x200.jpg" alt="تصویر مقاله" width="300" height="200" loading="lazy" decoding="async" /></a>
+            <div class="pk-article-body">
+                <div class="pk-article-meta"><span>راهنمای انتخاب</span><time>۱ آذر ۱۴۰۵</time></div>
+                <h3><a class="pk-card-link" href="/blog">پاد بخرم یا ویپ؟ اگر قصد ترک سیگار داری، این مقایسه نجاتت می‌ده!</a></h3>
+                <a class="pk-article-read" href="/blog">مطالعه مقاله <span aria-hidden="true">←</span></a>
+            </div>
+        </article>
+        <article class="swiper-slide pk-article-card">
+            <a class="pk-article-image" href="/blog" aria-label="تفاوت جویس با سالت نیکوتین چیست؟"><img src="~/assets/Site/images/products/پادکا1ا-300x200.jpg" alt="تصویر مقاله" width="300" height="200" loading="lazy" decoding="async" /></a>
+            <div class="pk-article-body">
+                <div class="pk-article-meta"><span>راهنمای خرید</span><time>۲۸ آبان ۱۴۰۵</time></div>
+                <h3><a class="pk-card-link" href="/blog">تفاوت جویس با سالت نیکوتین چیست؟</a></h3>
+                <a class="pk-article-read" href="/blog">مطالعه مقاله <span aria-hidden="true">←</span></a>
+            </div>
+        </article>
+        <article class="swiper-slide pk-article-card">
+            <a class="pk-article-image" href="/blog" aria-label="چرا پادم طعم سوختگی می‌دهد؟ ۳ اشتباه رایج"> <img src="~/assets/Site/images/products/پاد-ظعم-سوختگی-میده-300x200.jpg" alt="تصویر مقاله" width="300" height="200" loading="lazy" decoding="async" /></a>
+            <div class="pk-article-body">
+                <div class="pk-article-meta"><span>نگهداری و مراقبت</span><time>۱۶ آبان ۱۴۰۵</time></div>
+                <h3><a class="pk-card-link" href="/blog">چرا پادم طعم سوختگی می‌دهد؟ ۳ اشتباه رایج</a></h3>
+                <a class="pk-article-read" href="/blog">مطالعه مقاله <span aria-hidden="true">←</span></a>
+            </div>
+        </article>
+        <article class="swiper-slide pk-article-card">
+            <a class="pk-article-image" href="/blog" aria-label="راهنمای خرید سیگار آیکاس؛ آیا دود و بو را حذف می‌کند؟"><img src="~/assets/Site/images/products/پادکال1ا-copy-300x200.jpg" alt="تصویر مقاله" width="300" height="200" loading="lazy" decoding="async" /> </a>
+            <div class="pk-article-body">
+                <div class="pk-article-meta"><span>راهنمای خرید</span><time>۱۳ آبان ۱۴۰۵</time></div>
+                <h3><a class="pk-card-link" href="/blog">راهنمای خرید سیگار آیکاس؛ آیا دود و بو را حذف می‌کند؟</a></h3>
+                <a class="pk-article-read" href="/blog">مطالعه مقاله <span aria-hidden="true">←</span></a>
+            </div>
+        </article>
+        <article class="swiper-slide pk-article-card">
+            <a class="pk-article-image" href="/blog" aria-label="پاد بخرم یا ویپ؟ اگر قصد ترک سیگار داری، این مقایسه نجاتت می‌ده!"><img src="~/assets/Site/images/products/پادیا-300x200.jpg" alt="تصویر مقاله" width="300" height="200" loading="lazy" decoding="async" /></a>
+            <div class="pk-article-body">
+                <div class="pk-article-meta"><span>راهنمای انتخاب</span><time>۱ آذر ۱۴۰۵</time></div>
+                <h3><a class="pk-card-link" href="/blog">پاد بخرم یا ویپ؟ اگر قصد ترک سیگار داری، این مقایسه نجاتت می‌ده!</a></h3>
+                <a class="pk-article-read" href="/blog">مطالعه مقاله <span aria-hidden="true">←</span></a>
+            </div>
+        </article>
+        <article class="swiper-slide pk-article-card">
+            <a class="pk-article-image" href="/blog" aria-label="تفاوت جویس با سالت نیکوتین چیست؟"><img src="~/assets/Site/images/products/پادکا1ا-300x200.jpg" alt="تصویر مقاله" width="300" height="200" loading="lazy" decoding="async" /></a>
+            <div class="pk-article-body">
+                <div class="pk-article-meta"><span>راهنمای خرید</span><time>۲۸ آبان ۱۴۰۵</time></div>
+                <h3><a class="pk-card-link" href="/blog">تفاوت جویس با سالت نیکوتین چیست؟</a></h3>
+                <a class="pk-article-read" href="/blog">مطالعه مقاله <span aria-hidden="true">←</span></a>
+            </div>
+        </article>
+        </div>
+        <div class="pk-articles-pagination"></div>
+    </div>
+</section>
 
-        installmentElement.textContent = installment.toLocaleString('fa-IR');
-    });
-</script>
-@*<script>
+<section class="pk-wrap pk-selected-brands" aria-labelledby="pk-selected-brands-title">
+    <p class="pk-selected-brands-eyebrow">برندهای منتخب</p>
+    <h2 id="pk-selected-brands-title">اصل‌ها را از اصل بخواه</h2>
+    <ul class="pk-selected-brands-grid">
+        <li><a href="#" lang="en" dir="ltr">VAPORESSO</a></li>
+        <li><a href="#" lang="en" dir="ltr">VOOPOO</a></li>
+        <li><a href="#" lang="en" dir="ltr">GEEKVAPE</a></li>
+        <li><a href="#" lang="en" dir="ltr">UWELL</a></li>
+        <li><a href="#" lang="en" dir="ltr">OXVA</a></li>
+        <li><a href="#" lang="en" dir="ltr">LOST VAPE</a></li>
+    </ul>
+</section>
 
-        (function initBeautyMagazineSwiper() {
-            var beautyMagazineSwiper;
-
-            function initSwiper() {
-                if (!beautyMagazineSwiper) {
-                    beautyMagazineSwiper = new Swiper(".beauty-magazine-swiper", {
-                        loop: false,
-                        slidesPerView: 1.1, // For mobile view, default to 1
-                        spaceBetween: 10,
-                        pagination: {
-                            el: ".swiper-pagination",
-                            clickable: true,
-                        },
-                        breakpoints: {
-                            320: {
-                                loop: true,
-                                centeredSlides: true,
-                                slidesPerView: 1.3, // Show 2 slides on medium screens
-                                spaceBetween: 15,
-                            },
-                            // When window width is >= 768px
-                            768: {
-                                loop: false,
-                                centeredSlides: true,
-                                slidesPerView: 2, // Show 2 slides on medium screens
-                                spaceBetween: 20,
-                            },
-                            // When window width is >= 992px
-                            992: {
-                                slidesPerView: 3, // Show 3 slides on large screens
-                                spaceBetween: 1,
-                            },
-                        },
-                    });
-                }
-            }
-            // Initialize on page load
-            initSwiper();
-        })();
-    </script>*@
+@section Scripts {
+    <script src="@AssetVersion.Url("~/assets/Site/js/SwiperLibrary.js")" defer></script>
+    <script src="@AssetVersion.Url("~/assets/Site/js/home.js")" defer></script>
+}

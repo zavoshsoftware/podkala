@@ -47,7 +47,7 @@ namespace BeautyEshop.Web.Controllers
             {
                 if (model.UserCellNumber != null)
                 {
-                    model.UserCellNumber = PersianToEnglish(model.UserCellNumber);
+                    model.UserCellNumber = PersianToEnglish(Regex.Replace(model.UserCellNumber, @"\s+", ""));
 
                     bool isValidMobile = Regex.IsMatch(model.UserCellNumber,
                         @"(^(09|9)[0123456789][0123456789]\d{7}$)|(^(09|9)[0123456789][0123456789]\d{7}$)",
@@ -332,7 +332,7 @@ namespace BeautyEshop.Web.Controllers
 
                 if (user != null)
                 {
-                    if (model.ActivationCode == user.Password)
+                    if (PersianToEnglish((model.ActivationCode ?? "").Trim()) == user.Password)
                     {
                         LoginTask(user);
                         UseRegisterRequest(user);
@@ -340,7 +340,7 @@ namespace BeautyEshop.Web.Controllers
                         if (!string.IsNullOrEmpty(model.ReturnUrl))
                             return Redirect(model.ReturnUrl);
                         else
-                            return Redirect("/");
+                            return RedirectToAction("Profile");
                     }
 
                     TempData["WrongSubmit"] = "کد وارد شده صحیح نیست.";
@@ -561,8 +561,52 @@ namespace BeautyEshop.Web.Controllers
         public ActionResult Profile(string tab = "userInfo")
         {
             HomeViewModel result = new HomeViewModel();
-            ViewBag.ActiveTab = tab;
+            ViewBag.ActiveTab = new[] { "userInfo", "orders", "favorites", "addresses" }.Contains(tab) ? tab : "userInfo";
             return View(result);
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Customer")]
+        [ValidateAntiForgeryToken]
+        public ActionResult UpdateProfile(string firstName, string lastName, string email, string birthDate, string gender)
+        {
+            long id;
+            if (!long.TryParse(User.Identity.Name, out id))
+                return new HttpUnauthorizedResult();
+
+            var user = _service._user.GetById(id);
+            if (user == null || user.SecurityRole != SecurityRole.Customer)
+                return new HttpUnauthorizedResult();
+
+            DateTime? birthday = null;
+            if (!string.IsNullOrWhiteSpace(birthDate))
+            {
+                var match = Regex.Match(PersianToEnglish(birthDate.Trim()), @"^([0-9]{4})/([0-9]{1,2})/([0-9]{1,2})$");
+                if (match.Success)
+                {
+                    try
+                    {
+                        birthday = new System.Globalization.PersianCalendar().ToDateTime(
+                            int.Parse(match.Groups[1].Value), int.Parse(match.Groups[2].Value),
+                            int.Parse(match.Groups[3].Value), 0, 0, 0, 0);
+                    }
+                    catch (ArgumentOutOfRangeException) { }
+                }
+                if (!birthday.HasValue || birthday.Value > DateTime.Today)
+                {
+                    TempData["ProfileStatus"] = "تاریخ تولد واردشده معتبر نیست.";
+                    return RedirectToAction("Profile");
+                }
+            }
+
+            user.FirstName = firstName;
+            user.LastName = lastName;
+            user.Email = email;
+            user.BirthDate = birthday;
+            user.IsMale = gender == "male" ? (bool?)true : gender == "female" ? (bool?)false : null;
+            _service._user.Update(user);
+            TempData["ProfileStatus"] = "اطلاعات کاربری ذخیره شد.";
+            return RedirectToAction("Profile");
         }
 
 
@@ -730,27 +774,39 @@ namespace BeautyEshop.Web.Controllers
         }
 
 
+        [HttpPost]
+        [Authorize(Roles = "Customer")]
+        [ValidateAntiForgeryToken]
         public ActionResult DeleteFavouriteProduct(long productId)
         {
             var identity = (System.Security.Claims.ClaimsIdentity)User.Identity;
             string idString = identity.FindFirst(System.Security.Claims.ClaimTypes.Name).Value;
             long userId = Convert.ToInt64(idString);
             var userProductLike = _service._userProductLike.FirstOrDefault(p => p.IsActive && p.UserId == userId && p.ProductId == productId);
-            _service._userProductLike.Delete(userProductLike);
-            return Json("true", JsonRequestBehavior.AllowGet);
+            if (userProductLike != null)
+                _service._userProductLike.Delete(userProductLike);
+            return Json("true");
         }
+        [HttpPost]
+        [Authorize(Roles = "Customer")]
+        [ValidateAntiForgeryToken]
         public ActionResult DeleteAddress(long addressId)
         {
             var address = _service._userAddress.GetById(addressId);
+            if (address == null || address.UserId.ToString() != User.Identity.Name)
+                return HttpNotFound();
             _service._userAddress.Delete(address);
-            return Json("true", JsonRequestBehavior.AllowGet);
+            return Json("true");
         }
 
 
         [HttpGet]
+        [Authorize(Roles = "Customer")]
         public ActionResult GetAddress(int id)
         {
             var address = _service._userAddress.GetById(id);
+            if (address == null || address.UserId.ToString() != User.Identity.Name)
+                return HttpNotFound();
             AddressesViewModel addressesViewModel = new AddressesViewModel();
             addressesViewModel.Title = address.Title;
             addressesViewModel.Address = address.Address;
@@ -775,11 +831,15 @@ namespace BeautyEshop.Web.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Customer")]
+        [ValidateAntiForgeryToken]
         public ActionResult SaveAddress(AddressesViewModel model)
         {
             if (ModelState.IsValid)
             {
                 var address = model.Id == 0 ? new UserAddress() : _service._userAddress.GetById(model.Id);
+                if (address == null || (model.Id != 0 && address.UserId.ToString() != User.Identity.Name))
+                    return HttpNotFound();
                 address.Title = model.Title;
                 address.PostalCode = model.PostalCode;
                 address.PhoneNumber = model.PhoneNumber;

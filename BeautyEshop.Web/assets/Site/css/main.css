@@ -287,7 +287,6 @@ input[type="checkbox"] {
         border: none;
         padding: .6rem;
     }
-  
 }
 
 @media (max-width: 577px) {
@@ -426,11 +425,11 @@ input[type="checkbox"] {
     .mega-menu-heading a {
         color: #81998C;
         text-decoration: none;
-    font-size: 20px !important;
+        font-size: 20px !important;
         font-weight: 500;
     }
 
-    /*.mega-menu-heading a {
+/*.mega-menu-heading a {
         color: #81998C;
         text-decoration: none
     }*/
@@ -555,7 +554,7 @@ input[type="checkbox"] {
 }
 
 .basket-badge i {
-    font-style: normal; 
+    font-style: normal;
     position: absolute;
     bottom: 0;
     right: 0;
@@ -1295,7 +1294,7 @@ input[type="checkbox"] {
     transform: translateX(-50%);
     color: white;
     padding: 6px 18px;
-     border-radius: 0 !important; 
+    border-radius: 0 !important;
     font-size: 14px;
     z-index: 2;
     background: rgb(143 143 143);
@@ -1395,7 +1394,6 @@ input[type="checkbox"] {
 
 .card-labels {
     direction: rtl;
-    
 }
 
 .card-labels1 {
@@ -1420,7 +1418,6 @@ input[type="checkbox"] {
     padding: 1.2px 3px;
     border-radius: 3px;
     font-size: 0.78rem;
-
 }
 
 /*mobile*/
@@ -1482,6 +1479,7 @@ input[type="checkbox"] {
     .search-box {
         display: none !important;
     }
+
     .color-card-text {
         font-size: 0.75rem;
     }
@@ -1764,7 +1762,7 @@ input[type="checkbox"] {
         width: 58px;
     }
 
-    .beauty-card > .d-flex > .image-container { 
+    .beauty-card > .d-flex > .image-container {
         height: auto;
     }
 
@@ -1782,7 +1780,7 @@ input[type="checkbox"] {
         font-size: 12px;
     }
 
-/*    .blog-flag {
+    /*    .blog-flag {
         top: 0;
         bottom: 0;
     }*/
@@ -2028,7 +2026,7 @@ input[type="checkbox"] {
 
 .product-image-wrapper {
     position: relative;
-/*    overflow: hidden;*/
+    /*    overflow: hidden;*/
 }
 
     .product-image-wrapper .card-img-top {
@@ -2064,7 +2062,6 @@ input[type="checkbox"] {
     font-size: 14px;
     font-weight: 600;
     color: #000;
-
 }
 
 .installment-currency {
@@ -2090,7 +2087,7 @@ input[type="checkbox"] {
 
     .installment-count strong {
         font-size: 11px;
-        font-weight: 800;
+        font-weight: 600;
     }
 
     .installment-count span {
@@ -2506,13 +2503,11 @@ input[type="checkbox"] {
     .label-free-shipping {
         color: #2e7d32;
         background-color: rgba(76, 175, 80, 0.1);
-        
     }
 
     .label-instalment {
         color: #1565c0;
         background-color: rgba(33, 150, 243, 0.1);
-        
     }
 }
 
@@ -2532,8 +2527,8 @@ input[type="checkbox"] {
 
     .label-free-shipping,
     .label-instalment {
-        font-size: 0.7rem; 
-        padding: 1px 4px; 
+        font-size: 0.7rem;
+        padding: 1px 4px;
         border-radius: 3px;
         line-height: 1.2;
         white-space: nowrap;
@@ -2552,12 +2547,12 @@ input[type="checkbox"] {
     }
 
     .color-card-text {
-        font-size: 0.813rem; 
+        font-size: 0.813rem;
         overflow: hidden;
         min-height: 0;
         color: #837D7D;
         width: 25%;
-        line-height: 1.2; 
+        line-height: 1.2;
     }
 
     @media (max-width: 450px) {
@@ -2576,7 +2571,7 @@ input[type="checkbox"] {
         }
 
         .color-card-text {
-            font-size: 0.75rem; 
+            font-size: 0.75rem;
             width: 30%;
         }
     }
@@ -2681,7 +2676,7 @@ input[type="checkbox"] {
         flex-direction: column;
         align-items: center;
         text-align: center;
-        gap: 10px; 
+        gap: 10px;
     }
 
     .text-box {
@@ -2690,7 +2685,7 @@ input[type="checkbox"] {
     }
 
     .image-box img {
-        margin: 7px auto 0 auto; 
+        margin: 7px auto 0 auto;
         max-width: 100%;
         height: auto;
         display: block;
@@ -2706,4 +2701,3 @@ input[type="checkbox"] {
         display: block;
     }
 }
-

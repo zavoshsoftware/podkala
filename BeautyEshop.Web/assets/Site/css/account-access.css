@@ -1,0 +1,177 @@
+.pk-account-access {
+    display: grid;
+    place-items: center;
+    padding-block: clamp(32px, 7vw, 88px);
+}
+
+.pk-account-card {
+    width: min(100%, 460px);
+    padding: clamp(22px, 5vw, 38px);
+    border: 1px solid #e4e8ee;
+    border-radius: 20px;
+    background: #fff;
+    color: #000;
+}
+
+.pk-account-eyebrow {
+    margin: 0 0 8px;
+    color: #c84321;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .5px;
+}
+
+.pk-account-card h1 {
+    margin: 0 0 12px;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.pk-account-description {
+    margin: 0 0 22px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.9;
+}
+
+.pk-account-card form {
+    display: grid;
+    gap: 8px;
+}
+
+.pk-account-card label {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.pk-account-card input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #e4e8ee;
+    border-radius: 12px;
+    color: inherit;
+    font: inherit;
+}
+
+    .pk-account-card input::placeholder {
+        color: #68738a;
+    }
+
+.pk-account-card :focus-visible {
+    outline: 2px solid #c84321;
+    outline-offset: 3px;
+}
+
+.pk-account-card button {
+    margin-top: 8px;
+    padding: 12px;
+    border: 0;
+    border-radius: 12px;
+    background: #c84321;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .pk-account-card button:hover {
+        background: #a93519;
+    }
+
+.pk-account-error, .pk-account-card .field-validation-error {
+    margin: 0;
+    color: #a93519;
+    font-size: 12px;
+}
+
+.pk-account-card .field-validation-valid {
+    display: none;
+}
+
+.pk-account-back {
+    color: #a93519;
+}
+
+@media (min-width: 1024px) {
+    .pk-account-card {
+        width: min(100%, 640px);
+        padding: 44px;
+    }
+
+        .pk-account-card form {
+            gap: 12px;
+        }
+
+        .pk-account-card button {
+            justify-self: start;
+            width: min(100%, 112px);
+            margin-top: 16px;
+        }
+}
+
+.pk-activate-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+    font-size: 12px;
+}
+
+    .pk-activate-meta p {
+        margin: 0;
+    }
+
+.pk-account-card .pk-activate-resend {
+    margin: 0;
+    padding: 0;
+    width: auto;
+    background: transparent;
+    color: #a93519;
+}
+
+    .pk-account-card .pk-activate-resend:disabled {
+        color: #68738a;
+        cursor: default;
+    }
+
+.pk-account-card form button:disabled {
+    opacity: .7;
+    cursor: default;
+}
+
+.pk-account-card button.is-loading {
+    display: grid;
+    place-items: center;
+    min-height: 48px;
+}
+
+    .pk-account-card button.is-loading::before {
+        content: "";
+        width: 16px;
+        height: 16px;
+        border: 2px solid currentColor;
+        border-inline-end-color: transparent;
+        border-radius: 50%;
+        animation: pk-activate-spin .7s linear infinite;
+    }
+
+@keyframes pk-activate-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pk-account-card button.is-loading::before {
+        animation: none;
+    }
+}
+
+.pk-wholesale .pk-account-card { width: min(100%, 710px); }
+.pk-wholesale .pk-account-eyebrow { margin-bottom: clamp(12px, 3vw, 24px); }
+.pk-wholesale .pk-account-card button { justify-self: start; width: auto; min-width: 85px; padding-inline: 22px; }
+.pk-wholesale form label:not(:first-child) { margin-top: 5px; }
+.pk-wholesale-feedback { margin: 4px 0 0; font-size: 13px; }

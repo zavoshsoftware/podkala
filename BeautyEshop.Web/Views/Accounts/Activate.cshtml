@@ -1,48 +1,45 @@
 ﻿@model BeautyEshop.Web.ViewModels.Account.ActivateAccountViewModel
 @{
-    ViewBag.Title = "ورود";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "تأیید شماره موبایل | پادکالا";
 }
 
-
-@section styles{
-    <link href="@AssetVersion.Url("~/assets/Site/css/activate.css")" rel="stylesheet" />
+@section Styles {
+    <link rel="stylesheet" href="@AssetVersion.Url("~/assets/Site/css/account-access.css")" />
 }
-<div class="container sign-up-page">
-    <div class="border-container">
-        <form method="post" action="/activate" class="p-3">
-            <img src="/assets/Site/images/stone-background.png" alt="Background Stone" class="background-stone">
-            <img src="/assets/Site/images/zheen-logo.png" alt="Zheen Logo" class="zheen-logo-sign-up">
-            <div class="d-flex justify-content-between code-info-section">
-                <p>کد به شماره <span>@Model.UserCellNumber</span> فرستاده شد.</p>
-                <div id="timerContainer">
-                    <span id="timer" style="display: none;"></span>
-                    <a href="#" class="resend-code" id="resendCode">ارسال مجدد</a>
-                </div>
+
+<section class="pk-wrap pk-account-access" aria-labelledby="account-access-title">
+    <div class="pk-account-card">
+        <p class="pk-account-eyebrow">حساب کاربری</p>
+        <h1 id="account-access-title">کد ارسال‌شده را وارد کنید</h1>
+        @if (string.IsNullOrWhiteSpace(Model.Code) || string.IsNullOrWhiteSpace(Model.UserCellNumber))
+        {
+            <a class="pk-account-back" href="@Url.Content("~/login")">بازگشت به ورود</a>
+        }
+        else
+        {
+            <div class="pk-activate-meta">
+                <p>کد به شماره <bdi dir="ltr">@Model.UserCellNumber</bdi> فرستاده شد.</p>
+                <button type="button" class="pk-activate-resend" data-resend-url="@Url.Action("UpdateActivateCode", "Accounts")" disabled>ارسال مجدد کد <bdi data-activate-timer>۰۱:۰۰</bdi></button>
             </div>
-            <input type="hidden" id="Code" name="Code" value="@Model.Code">
-
-            <input type="hidden" id="UserCellNumber" name="UserCellNumber" value="@Model.UserCellNumber">
-            <input type="hidden" id="ReturnUrl" name="ReturnUrl" value="@Model.ReturnUrl">
-
-            <input type="text" id="ActivationCode" name="ActivationCode" placeholder="کد تایید را اینجا وارد کنید" required>
-            @if (TempData["WrongSubmit"] != null)
-            {
-                <div class="w-100 code-error">
-                    <p class="text-danger mb-2">
-                        @TempData["WrongSubmit"]
-                    </p>
-                </div>
-            }
-            <button type="submit" class="sign-up-btn" id="btn-activate">ورود</button>
-        </form>
+            <p class="pk-account-error" data-activate-status role="status" hidden></p>
+            <form method="post" action="@Url.Content("~/activate")" id="pk-activate-form">
+                @Html.HiddenFor(m => m.Code)
+                @Html.HiddenFor(m => m.UserCellNumber)
+                @Html.HiddenFor(m => m.ReturnUrl)
+                <label for="ActivationCode">کد تأیید</label>
+                <input id="ActivationCode" name="ActivationCode" type="text" inputmode="numeric" autocomplete="one-time-code"
+                       dir="ltr" placeholder="12345" maxlength="5" pattern="[0-9۰-۹]{5}" required />
+                @if (TempData["WrongSubmit"] != null)
+                {
+                    <p class="pk-account-error" role="alert">@TempData["WrongSubmit"]</p>
+                }
+                <button type="submit">ادامه</button>
+            </form>
+        }
     </div>
-</div>
+</section>
 
-
-@section scripts{
-    <script src="@AssetVersion.Url("~/assets/Site/js/codeActivate.js")"></script>
-    <script>
-        sessionStorage.setItem("fromActivate", "true");
-    </script>
+@section Scripts {
+    <script src="@AssetVersion.Url("~/assets/Site/js/account-activate.js")" defer></script>
 }

@@ -431,65 +431,11 @@ namespace BeautyEshop.Web.Controllers
             return 0;
         }
 
+        [HttpGet]
         [Route("basket")]
         public ActionResult Basket()
         {
-            RemoveCookie("discount");
-            CartViewModel cart = new CartViewModel();
-            List<ProductInCart> productInCarts = GetProductInBasketByCoockie();
-            cart.Products = productInCarts;
-            decimal? subTotal = GetSubtotal(productInCarts);
-
-            cart.SubTotal = subTotal.Value.ToString("n0") + " تومان";
-            //var shipmentAmount = GetShipmentAmountByTotal((decimal)subTotal);
-            //cart.ShipmentAmount = shipmentAmount.ToString("n0") + "تومان";
-            decimal discountAmount = 0;
-            cart.DiscountAmount = discountAmount.ToString("n0") + " تومان";
-
-
-
-            //ShipmentCalculator
-            decimal subTotalBeforeShipment = (decimal)(subTotal - discountAmount);
-            decimal remailToFreeShipmentAmount = GetRemainAmountForFreeShipment(subTotalBeforeShipment);
-            cart.RemailToFreeShipmentAmount = remailToFreeShipmentAmount;
-            var settingValue = _service._settingValue.GetActiveEntites(c => c.Key == "shipment-free").FirstOrDefault();
-
-            if (settingValue != null)
-            {
-                decimal shipmentFreeDecimal = Convert.ToDecimal(settingValue.Value);
-
-                cart.FreeShipmentAmountMaxLimit = shipmentFreeDecimal;
-            }
-            decimal shipmentAmount = 0;
-            if (remailToFreeShipmentAmount != 0)
-                shipmentAmount = Convert.ToDecimal(_service._settingValue
-                    .GetActiveEntites(c => c.Key == "shipment-amount")
-                    .FirstOrDefault()?.Value);
-            else
-                shipmentAmount = 0;
-
-
-            decimal? total = (subTotal + shipmentAmount) - discountAmount;
-            if (total < 0)
-                total = 0;
-            // decimal total = subTotal;
-            cart.ShipmentAmount = shipmentAmount.ToString("n0") + " تومان";
-            cart.Total = total.Value.ToString("n0") + " تومان";
-
-            // پیشنهاد محصول؛ صفحه‌ی سبد نباید به‌خاطر هر خطایی اینجا از کار بیفته
-            try
-            {
-                var suggestion = new BeautyEshop.Web.Helpers.BasketSuggestionProvider(_service)
-                    .Get(productInCarts.Select(p => p.Product.Id).ToList(), remailToFreeShipmentAmount);
-                cart.RelatedProducts = suggestion.Products;
-                cart.SuggestionTitle = suggestion.Title;
-                cart.SuggestionSubtitle = suggestion.Subtitle;
-            }
-            catch
-            {
-                cart.RelatedProducts = new List<Product>();
-            }
-            return View(cart);
+            return View();
         }
 
         public decimal GetRemainAmountForFreeShipment(decimal? subAmount)

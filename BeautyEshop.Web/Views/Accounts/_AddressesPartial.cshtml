@@ -1,118 +1,66 @@
 ﻿@model BeautyEshop.Web.ViewModels.Account.AddressesViewModel
-<!-- MyAddresses Tab -->
-<div id="addresses" class="">
-    <h1>آدرس‌های من</h1>
-    <button class="add-to-cart mb-4" onclick="showAddressForm()">افزودن آدرس</button>
+<section class="pk-addresses" aria-labelledby="pk-addresses-title"
+         data-load-url="@Url.Action("GetAddress", "Accounts")" data-cities-url="@Url.Action("GetCities", "Accounts")"
+         data-save-url="@Url.Action("SaveAddress", "Accounts")" data-delete-url="@Url.Action("DeleteAddress", "Accounts")">
+    <div class="pk-address-heading">
+        <h1 id="pk-addresses-title">آدرس‌های من</h1>
+        <button type="button" class="pk-address-primary" data-address-edit="0">افزودن آدرس</button>
+    </div>
     @if (Model.UserAddresses.Any())
     {
-        foreach (var address in Model.UserAddresses)
-        {
-            <div class="profile-address-cart" data-id="@address.Id">
-                <div class="profile-address-edit-menu">
-                    <button class="ellipsis-icon" onclick="editMenuDropdown(this)">
-                        <i class="fa fa-ellipsis-v" aria-hidden="true"></i>
-                    </button>
-                    <div class="profile-address-dropdown">
-                        <div role="button" onclick="showAddressForm('@address.Id')" class="mb-2">ویرایش آدرس</div>
-                        <div role="button" onclick="showDeleteModal(this)">حـذف آدرس</div>
+        <div class="pk-address-grid">
+            @foreach (var address in Model.UserAddresses)
+            {
+                <article class="pk-address-card">
+                    <h2>@address.Title</h2>
+                    <p class="pk-address-text">@address.Address</p>
+                    <dl>
+                        <div><dt>کد پستی</dt><dd><bdi>@address.PostalCode</bdi></dd></div>
+                        <div><dt>شماره تماس</dt><dd><bdi>@address.PhoneNumber</bdi></dd></div>
+                    </dl>
+                    <div class="pk-address-actions">
+                        <button type="button" data-address-edit="@address.Id">ویرایش</button>
+                        <button type="button" data-address-delete="@address.Id">حذف</button>
                     </div>
-                </div>
-                <div class="profile-address-info">
-                    <div class="profile-address-name">
-                        <i class="custom-icon-base profile-home-icon"></i>@address.Title
-                    </div>
-                    <div class="d-inline-flex align-items-start">
-                        <i class="custom-icon-base profile-address-black-icon flex-shrink-0"></i>
-                        <div class="mb-0 text-wrap">
-                            @address.Address
-                        </div>
-                    </div>
-                    <div class="profile-address-post">
-                        <i class="custom-icon-base profile-post-icon"></i>@address.PostalCode
-                    </div>
-                    <div class="profile-address-mobile">
-                        <i class="custom-icon-base profile-mobile-icon"></i>@address.PhoneNumber
-                    </div>
-                </div>
-            </div>
-        }
+                </article>
+            }
+        </div>
     }
-
-    <!-- Delete Confirmation Modal -->
-    <div class="modal fade" id="deleteConfirmationModal" tabindex="-1"
-         aria-labelledby="deleteModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header profile-delete-modal-header">
-                    <h1 class="modal-title mb-0" id="deleteModalLabel">حذف آدرس</h1>
-                </div>
-                <div class="modal-body">
-                    آیا از حذف این آدرس از لیست آدرس ها اطمینان دارید؟
-                </div>
-                <div class="modal-footer profile-delete-modal-footer">
-                    <button type="button" id="cancelDeleteButton"
-                            data-bs-dismiss="modal">
-                        انصراف
-                    </button>
-                    <button type="button" onclick="ConfirmDeleteAddress()" id="confirmDeleteButton">
-                        حذف
-                        آدرس
-                    </button>
-                </div>
-            </div>
+    else
+    {
+        <p class="pk-address-card">هنوز آدرسی ثبت نشده است.</p>
+    }
+    <dialog class="pk-address-dialog" aria-labelledby="pk-address-dialog-title">
+        <div class="pk-address-heading">
+            <h2 id="pk-address-dialog-title">ویرایش آدرس</h2>
+            <button type="button" class="pk-address-close" data-address-close aria-label="بستن">×</button>
         </div>
-    </div>
-</div>
-<!-- Address Form Modal -->
-<div class="modal fade" id="addressFormModal" tabindex="-1" aria-labelledby="addressFormLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="addressFormLabel">افزودن/ویرایش آدرس</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <form id="addressForm">
-                    <input type="hidden" id="addressId" value="0">
-                    <div class="mb-3">
-                        <label for="title" class="form-label">عنوان آدرس*</label>
-                        <input type="text" style="border: 1px solid #81998c;" class="form-control" id="title" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="postalCode" class="form-label">کد پستی</label>
-                        <input type="number" style="border: 1px solid #81998c;"  class="form-control" id="postalCode" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="phoneNumber" class="form-label">شماره تلفن</label>
-                        <input type="number" style="border: 1px solid #81998c;"  class="form-control" id="phoneNumber" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="province" class="form-label">استان*</label>
-                        <select id="province" class="form-select" onchange="loadCities(this.value)">
-                            <option value="0">انتخاب کنید</option>
-                            @foreach (var province in ViewBag.ProvinceId)
-                            {
-                                <option value="@province.Value">@province.Text</option>
-                            }
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="city" class="form-label">شهر*</label>
-                        <select id="city" class="form-select">
-                            <option value="0">انتخاب کنید</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="userAddress" class="form-label">آدرس شما*</label>
-                        <textarea style="border: 1px solid #81998c;"  class="w-100 form-control" id="userAddress"></textarea>
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary border-0" data-bs-dismiss="modal">لغو</button>
-                <button type="button" class="btn btn-primary" id="submitAddressForm" onclick="submitAddressForm()">ثبت</button>
-            </div>
-        </div>
-    </div>
-</div>
-
+        <form class="pk-address-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" value="0" />
+            <label>عنوان آدرس<input name="Title" required /></label>
+            <label>شماره موبایل<input name="PhoneNumber" type="tel" dir="ltr" /></label>
+            <label>استان
+                <select name="ProvinceId" required>
+                    <option value="">انتخاب استان</option>
+                    @foreach (var province in ViewBag.ProvinceId)
+                    {
+                        <option value="@province.Value">@province.Text</option>
+                    }
+                </select>
+            </label>
+            <label>شهر<select name="CityId" required><option value="">انتخاب شهر</option></select></label>
+            <label class="pk-address-wide">نشانی کامل<textarea name="Address" rows="3" required></textarea></label>
+            <label class="pk-address-wide">کد پستی<input name="PostalCode" inputmode="numeric" dir="ltr" /></label>
+            <p class="pk-address-status pk-address-wide" role="status"></p>
+            <button type="submit" class="pk-address-primary">ذخیره آدرس</button>
+        </form>
+        <form class="pk-address-delete-form" hidden>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="addressId" />
+            <p>این آدرس حذف شود؟</p>
+            <p class="pk-address-status" role="status"></p>
+            <button type="submit" class="pk-address-primary">حذف آدرس</button>
+        </form>
+    </dialog>
+</section>

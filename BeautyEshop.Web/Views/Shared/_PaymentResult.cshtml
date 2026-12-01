@@ -1,0 +1,56 @@
+﻿@model BeautyEshop.Web.ViewModels.Order.CallBackViewModel
+@{
+    var success = Model != null && Model.IsSuccess;
+}
+<div class="pk-wrap pk-payment-result">
+    <section class="pk-payment-card @(success ? "is-success" : "is-failed")" aria-labelledby="payment-result-title">
+        <div class="pk-payment-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" />
+                @if (success)
+                {
+                    <path d="m8 12 3 3 5-6" />
+                }
+                else
+                {
+                    <path d="M12 7v6m0 4h.01" />
+                }
+            </svg>
+        </div>
+        @if (success)
+        {
+            <h1 id="payment-result-title">پرداخت شما با موفقیت ثبت شد.</h1>
+            if (!string.IsNullOrWhiteSpace(Model.RefrenceId))
+            {
+                <p class="pk-payment-reference">کد رهگیری <bdi>@Model.RefrenceId</bdi></p>
+            }
+            <a class="pk-payment-button" href="@Url.Action("Profile", "Accounts", new { tab = "orders" })">مشاهده سفارش‌ها</a>
+        }
+        else
+        {
+            <h1 id="payment-result-title">پرداخت ناموفق بود.</h1>
+            <p>متأسفانه در فرایند خرید مشکلی پیش آمد. اگر مبلغی از حسابتان کسر شده باشد، ظرف ۴۸ ساعت به حسابتان بازگردانده می‌شود.</p>
+            <a class="pk-payment-button" href="@Url.Content("~/basket")">بازگشت به سبد خرید</a>
+        }
+    </section>
+
+    @if (success && Model.OrderDetails != null && Model.OrderDetails.Any())
+    {
+        <details class="pk-payment-card pk-payment-items" open>
+            <summary>جزئیات سفارش شما</summary>
+            @foreach (var item in Model.OrderDetails)
+            {
+                var image = item.Product?.Parent?.ImageUrl ?? item.Product?.ImageUrl;
+                <div class="pk-payment-item">
+                    @if (!string.IsNullOrWhiteSpace(image))
+                    {
+                        <img src="@Url.Content(image.Replace((char)92, '/'))" alt="" width="68" height="68" loading="lazy" />
+                    }
+                    <div>
+                        <h2>@(item.Product?.Title)</h2>
+                        <p>تعداد: @item.Quantity <span aria-hidden="true">·</span> رنگ: @(item.Product?.Color?.Title ?? "بدون رنگ")</p>
+                    </div>
+                </div>
+            }
+        </details>
+    }
+</div>

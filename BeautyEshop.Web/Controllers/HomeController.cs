@@ -221,6 +221,13 @@ namespace BeautyEshop.Web.Controllers
                 return Json(new { error = ex.Message });
             }
         }
+        [HttpGet]
+        [Route("wholesale")]
+        public ActionResult Wholesale()
+        {
+            return View();
+        }
+
         [Route("contactus")]
         public ActionResult ContactUs()
         {

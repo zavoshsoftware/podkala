@@ -1,60 +1,64 @@
-﻿@model BeautyEshop.Web.ViewModels.Home.HomeViewModel
-@{
-    ViewBag.Title = "درباره‌ی ما";
+﻿@{
     Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewBag.Canonical = "https://zheenbeauty.com/aboutus";
+    ViewBag.Title = "درباره ما | پادکالا";
 }
 
-@section styles{
-    <style>
-        .aboutus-image {
-            width: 100%;
-            height: auto;
-            object-fit: cover;
-            margin-bottom: 1.5rem;
-            border-radius: 8px; /* For a cleaner rounded look */
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Add a slight shadow for depth */
-        }
-
-        .aboutus-description {
-            text-align: justify;
-            line-height: 1.7;
-            font-size: 1rem; /* Adjust the font size for better readability */
-        }
-
-        @@media (max-width: 575px) {
-            .aboutus-description {
-                font-size: 0.95rem; /* Slightly smaller text for mobile */
-                line-height: 1.6;
-            }
-        }
-    </style>
+@section Styles {
+    <link rel="stylesheet" href="@AssetVersion.Url("~/assets/Site/css/about.css")" />
 }
 
-<div class="container py-4">
-    <picture>
-        <!-- Image for larger screens -->
-        <source srcset="~/assets/Site/images/zheen-about-us.png" media="(min-width: 576px)">
-        <!-- Image for mobile screens -->
-        <source srcset="~/assets/Site/images/zheen-about-us-mobile.png" media="(max-width: 575px)">
-        <!-- Fallback image (used if the browser doesn't support <picture>) -->
-        <img class="aboutus-image" src="~/assets/Site/images/zheen-about-us.png" alt="About Us">
-    </picture>
+<div class="pk-wrap pk-about">
+    <nav aria-label="مسیر صفحه"><a href="@Url.Content("~/")">خانه</a> <span aria-hidden="true">/</span> <span aria-current="page">درباره ما</span></nav>
+    <h1>درباره ما</h1>
+    <p>پادکالا برای عرضه ویپ، پاد سیستم، سالت نیکوتین و لوازم جانبی اصل راه‌اندازی شد تا خرید این محصولات ساده و مطمئن باشد.</p>
 
-	<div class="aboutus-description">
-		ژین، همراهی مطمئن و آگاه در دنیای زیبایی و سلامت پوست و مو است که با ارائه محصولات آرایشی و بهداشتی اصل و باکیفیت، تجربه ای آسان و قابل اعتماد از خرید را برای مشتریان خود فراهم می‌آورد. ژین با درکی عمیق
-		از نیازهای مشتریان و با تاکید بر پشتیبانی صمیمانه و ارتباط دوستانه، از
-		لحظه انتخاب تا تجربه نهایی خرید در کنار مشتریان است. هدف ژین این
-		است که هر فرد، با اعتماد به اصالت محصولات و پشتیبانی حرفه‌ای این
-		برند، به بهترین و درخشان‌ترین نسخه از خود تبدیل شود.    </div>
-	<div>
-		<h2>نمادها و مجوزهای ژین بیوتی</h2>
-		<p>
-      در صورت عدم نمایش اینماد، وی پی ان خود را خاموش کنید.
-		</p>
-		<a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=547822&Code=sojq7mf8EIfED9V9lddwYFC1lX8eaxGD'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=547822&Code=sojq7mf8EIfED9V9lddwYFC1lX8eaxGD' alt='' style='cursor: pointer' code='sojq7mf8EIfED9V9lddwYFC1lX8eaxGD'></a>
+    <section class="pk-about-card">
+        <h2>به پادکالا خوش آمدید</h2>
+        <p>در انتخاب دستگاه، اصالت و کیفیت ساخت به اندازه عملکرد آن اهمیت دارد. برای همین محصولات برندهای معتبر را همراه با مشخصات دقیق، مشاوره تخصصی و قیمت مناسب عرضه می‌کنیم.</p>
+        <ol class="pk-about-steps">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1 13H5L4 8Zm5 1V6a3 3 0 0 1 6 0v3" /></svg><span>محصول و روش تحویل را انتخاب کنید.</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4V5Zm4 6 2 2 5-5" /></svg><span>پیام تأیید سفارش را دریافت کنید.</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v11H3V6Zm11 4h4l3 3v4h-7m-6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z" /></svg><span>منتظر رسیدن بسته بمانید.</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l8-4 8 4v10l-8 4-8-4V7Zm0 0 8 4 8-4m-8 4v10" /></svg><span>سفارش را در محل تحویل بگیرید.</span></li>
+        </ol>
+    </section>
 
-		<img referrerpolicy='origin' id='rgvjjzpefukzjzpejxlzapfu' style='cursor: pointer' onclick='window.open("https://logo.samandehi.ir/Verify.aspx?id=376715&p=xlaojyoegvkajyoerfthdshw", "Popup", "toolbar=no, scrollbars=no, location=no, statusbar=no, menubar=no, resizable=0, width=450, height=630, top=30")' alt='logo-samandehi' src='https://logo.samandehi.ir/logo.aspx?id=376715&p=qftiyndtwlbqyndtnbpdujyn'/>
+    <section class="pk-about-card">
+        <h2>تمرکز ما در پادکالا</h2>
+        <ul>
+            <li>عرضه کالاهای اصل و باکیفیت</li>
+            <li>تنوع در پاد سیستم، ویپ، جویس و سالت</li>
+            <li>ارسال سریع با بسته‌بندی مطمئن</li>
+            <li>مشاوره و پشتیبانی قبل و بعد از خرید</li>
+            <li>به‌روزرسانی مجموعه با محصولات تازه بازار</li>
+        </ul>
+        <p>چه تازه با این محصولات آشنا شده باشید و چه تجربه بیشتری داشته باشید، می‌توانید با کمک راهنماها و مشاوره پادکالا گزینه مناسب خود را انتخاب کنید.</p>
+        <p>در کنار فروش، آموزش‌ها و راهنمای کاربردی درباره دستگاه‌ها و لوازم جانبی هم در اختیار کاربران قرار می‌دهیم.</p>
+    </section>
 
-	</div>
+    <section class="pk-about-card pk-about-faq" aria-labelledby="about-faq-title">
+        <h2 id="about-faq-title">سوالات متداول</h2>
+        <details>
+        <summary>آیا محصولات اصل هستند؟</summary>
+        <p>بله. کالاهای فروشگاه با ضمانت اصالت عرضه می‌شوند و از میان برندهای معتبر انتخاب شده‌اند.</p>
+        </details>
+        <details>
+        <summary>سفارش چه زمانی به دستم می‌رسد؟</summary>
+        <p>سفارش‌ها در اولین فرصت آماده و ارسال می‌شوند. مدت تحویل به شهر مقصد و روش ارسال بستگی دارد.</p>
+        </details>
+        <details>
+        <summary>قبل از خرید می‌توانم مشاوره بگیرم؟</summary>
+        <p>بله. تیم پشتیبانی برای انتخاب دستگاه، سالت نیکوتین و لوازم جانبی به شما کمک می‌کند.</p>
+        </details>
+        <details>
+        <summary>چه دستگاهی برای تازه‌کارها مناسب‌تر است؟</summary>
+        <p>پاد سیستم‌ها معمولاً به خاطر اندازه کوچک، کاربری ساده و مصرف اقتصادی انتخاب مناسب‌تری برای شروع هستند.</p>
+        </details>
+        <details>
+        <summary>ویپ چه تفاوتی با پاد سیستم دارد؟</summary>
+        <p>پاد سیستم سبک‌تر و ساده‌تر است و اغلب برای سالت نیکوتین به کار می‌رود. ویپ معمولاً قدرت و تنظیمات بیشتری دارد و برای کاربران باتجربه مناسب‌تر است.</p>
+        </details>
+    </section>
+
+
 </div>

@@ -1,196 +1,52 @@
-﻿@model BeautyEshop.Web.ViewModels.Home.HomeViewModel
-@{
-    ViewBag.Title = "تماس با ما";
+﻿@{
     Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewBag.Canonical = "https://zheenbeauty.com/contactus";
-}
-@section styles{
-    <style>
-        .map-container {
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
-        .list-unstyled {
-            margin-bottom: 2rem;
-        }
-
-            .list-unstyled li {
-                display: flex;
-                align-items: baseline;
-                margin-bottom: 1rem;
-            }
-
-                .list-unstyled li strong {
-                    min-width: 100px; /* Adjust based on your title lengths */
-                    text-align: right;
-                    display: inline-block;
-                    font-weight: 600;
-                }
-
-                .list-unstyled li span {
-                    flex: 1; /* Makes the data span fill remaining space */
-                    text-align: right;
-                }
-
-        .order-tracking a {
-            color: #81998C;
-            text-decoration: none;
-        }
-
-        .contact-form-container {
-            border: 1px solid #ccc;
-        }
-
-        .contact-form-input {
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            padding: 0.5rem;
-            width: 100%;
-        }
-
-        .btn-primary-color {
-            background-color: #81998C;
-            color: #fff;
-            border: none;
-            padding: 0.6rem 1.5rem;
-            border-radius: 5px;
-            transition: all 0.3s ease;
-        }
-
-            .btn-primary-color:hover {
-                background-color: #687c71;
-            }
-        /* Container for the day-off grid */
-        .day-off-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr); /* Seven columns for desktop */
-            gap: 1rem;
-        }
-
-        .day-off-box {
-            text-align: center;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            padding: 0.5rem;
-            background-color: #fff;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            width: 100%; /* Ensures the box fits within the grid cell */
-            height: 100px; /* Static size */
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-            .day-off-box:hover {
-                transform: translateY(-5px);
-                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-            }
-
-        .day-off-title {
-            font-size: 0.85rem; /* Reduced font size */
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 0.25rem;
-        }
-
-        .day-off-text {
-            font-size: 0.75rem; /* Reduced font size */
-            color: #555;
-            margin-bottom: 0;
-        }
-
-        /* Responsive Adjustments */
-        @@media (max-width: 992px) {
-            .day-off-grid {
-                grid-template-columns: repeat(4, 1fr); /* Four columns for medium screens */
-            }
-        }
-
-        @@media (max-width: 768px) {
-            .day-off-grid {
-                grid-template-columns: repeat(2, 1fr); /* Two columns for small screens */
-            }
-        }
-    </style>
+    ViewBag.Title = "تماس با ما | پادکالا";
 }
 
-<div class="container py-5">
-    <div class="row align-items-center">
-        <!-- Information Section -->
-        <div class="col-lg-6">
-            <h1 class="mb-3 h5"> تماس با ما</h1>
-            <p> شما می‌توانید از روش‌های زیر با ژین در ارتباط باشید:</p>
-            <ul class="list-unstyled">
-                <li>
-                    <strong>تلفن:</strong>
-                    <span>02126910970</span>
-                </li>
-                <li>
-                    <strong>ایمیل:</strong>
-                    <span>info@zheenbeauty.com</span>
-                </li>
-                <li>
-                    <strong>کد پستی:</strong>
-                    <span>1469966734</span>
-                </li>
-                <li>
-                    <strong>آدرس:</strong>
-                    <span>تهران، اشرفی‌اصفهانی، بالاتر از نیایش، کوچه دوم</span>
-                </li>
-            </ul>
-            @*<p class="order-tracking">
-                برای پیگیری سفارش
-                <a href="#">اینجـا</a>
-                کلیک کنید.
-            </p>*@
+@section Styles {
+    <link rel="stylesheet" href="@AssetVersion.Url("~/assets/Site/css/contact.css")" />
+}
+
+<div class="pk-wrap pk-contact">
+    <nav class="pk-contact-breadcrumb" aria-label="مسیر صفحه">
+        <a href="@Url.Content("~/")">خانه</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">تماس با ما</span>
+    </nav>
+    <h1>تماس با ما</h1>
+    <div class="pk-contact-location">
+        <div class="pk-contact-card pk-contact-details">
+            <section aria-labelledby="contact-address">
+                <h2 id="contact-address">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>
+                    نشانی
+                </h2>
+                <address>استان تهران، شهرستان تهران، شهر تهران، مرکزی، میدان ولیعصر، کوچه ولدی، پلاک ۴۸، درب اداری شمالی مجتمع ولی عصر، طبقه ۶، واحد ۳۶</address>
+            </section>
+            <section aria-labelledby="contact-phone">
+                <h2 id="contact-phone">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a12 12 0 0 1-7-7l2-2-2-5Z" /></svg>
+                    شماره تماس
+                </h2>
+                <a href="tel:02143000244" dir="ltr">02143000244</a>
+            </section>
         </div>
-        <!-- Map Section -->
-        <div class="col-lg-6 mb-4 mb-lg-0">
-            <div class="map-container">
-                <iframe src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d809.2828039844361!2d51.33645126961852!3d35.772152998284874!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMzXCsDQ2JzE5LjgiTiA1McKwMjAnMTMuNSJF!5e0!3m2!1sen!2sus!4v1735726308244!5m2!1sen!2sus"
-                        width="100%" height="300" style="border:0;" allowfullscreen="" loading="lazy"
-                        referrerpolicy="no-referrer-when-downgrade"></iframe>
-            </div>
+        <div class="pk-contact-map">
+            <iframe title="نقشه نشانی پادکالا" src="https://neshan.org/maps/iframe/places/SbvPaw5xib9C/35.7092183/51.4071515" width="600" height="450" allowfullscreen loading="lazy"></iframe>
         </div>
     </div>
+    <section class="pk-contact-card" aria-labelledby="contact-feedback">
+        <h2 id="contact-feedback">پیشنهادات و انتقادات</h2>
+        <form class="pk-contact-form" method="post">
+            <label>نام و نام خانوادگی<input autocomplete="name" required /></label>
+            <label>ایمیل<input type="email" autocomplete="email" dir="ltr" required /></label>
+            <label class="pk-contact-wide">نظرات<textarea rows="5" required></textarea></label>
+            <button type="submit">ارسال</button>
+            <p class="pk-contact-wide" role="status"></p>
+        </form>
+    </section>
 </div>
-<section class="py-5">
-    <div class="container">
-        <div class="row gy-4">
-            <!-- Contact Form Section -->
-            <div class="col-12">
-                <div class="contact-form-container p-4 rounded">
-                    <h2 class="h6 mb-4 text-center">شنبه تا چهارشنبه از ساعت ۹ الی ۲۴ و پنجشنبه از ساعت ۹ الی ۲۲، پاسخـگوی سوالات شما هستیم.</h2>
-                    <p>در صورتی که خارج از ساعات اداری تماس گرفتید، می‌توانید از طریق فرم زیر پیام خود را بگذارید. کارشناسان ما پس از بررسی با شما تماس خواهند گرفت.</p>
-                    <form>
-                        <div class="row">
-                            <div class="col-md-4 mb-3">
-                                <label for="fullName" class="form-label">نام و نام خانوادگی*</label>
-                                <input type="text" id="fullName" class="form-control contact-form-input" required>
-                            </div>
-                            <div class="col-md-4 mb-3">
-                                <label for="phone" class="form-label">شماره تماس*</label>
-                                <input type="text" id="phone" class="form-control contact-form-input" required>
-                            </div>
-                            <div class="col-md-4 mb-3">
-                                <label for="email" class="form-label">ایمیل</label>
-                                <input type="email" id="email" class="form-control contact-form-input">
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <label for="message" class="form-label">متن پیام*</label>
-                            <textarea id="message" rows="4" class="form-control contact-form-input" required></textarea>
-                        </div>
-                        <button type="submit" class="btn btn-primary-color w-100">ارسال</button>
-                    </form>
-                </div>
-            </div>
 
-            <!-- Day-Off Section -->
-     
-        </div>
-    </div>
-</section>
+@section Scripts {
+    <script src="@AssetVersion.Url("~/assets/Site/js/contact.js")" defer></script>
+}

@@ -1,77 +1,54 @@
 ﻿@model BeautyEshop.Web.ViewModels.Home.HomeViewModel
 @{
-    ViewBag.Title = "profile";
+    ViewBag.Title = "حساب کاربری | پادکالا";
     Layout = "~/Views/Shared/_Layout.cshtml";
-    var userAgent = Request.UserAgent.ToLower();
-    if (userAgent.Contains("mobile") || userAgent.Contains("android") || userAgent.Contains("iphone"))
+    var activeTab = (string)ViewBag.ActiveTab;
+    var menu = new[]
     {
-        ViewBag.IsMobile = true;
-    }
-    else
-    {
-        ViewBag.IsMobile = false;
-    }
+        new { Key = "userInfo", Title = "اطلاعات کاربری", Icon = "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" },
+        new { Key = "orders", Title = "سفارش‌های من", Icon = "M5 8h14l1 13H4L5 8Zm4 1V6a3 3 0 0 1 6 0v3" },
+        new { Key = "favorites", Title = "علاقه‌مندی‌ها", Icon = "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" },
+        new { Key = "addresses", Title = "آدرس‌های من", Icon = "M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z" }
+    };
 }
 
-
-@section styles{
-    <link href="@AssetVersion.Url("~/assets/Site/css/profile.css")" rel="stylesheet" />
+@section Styles {
+    <link rel="stylesheet" href="@AssetVersion.Url("~/assets/Site/css/product-list.css")" />
+    <link rel="stylesheet" href="@AssetVersion.Url("~/assets/Site/css/profile.css")" />
+    <link rel="stylesheet" href="@AssetVersion.Url("~/assets/Admin/css/jalalidatepicker.min.css")" />
 }
 
-<section class="profile-page py-4">
-    <div class="container">
-        <div class="row">
-            <!-- Sidebar -->
-            <aside class="col-md-3 col-12 profile-sidebar">
-                <ul class="nav flex-column nav-pills">
-                    <li class="nav-item">
-                        <a class="nav-link sidebar-link profile-link @(ViewBag.ActiveTab == "userInfo" ? "active" : "")"
-                           href="/profile?tab=userInfo">
-                            <i class="custom-icon-base profile-user-icon"></i>اطلاعات کاربری
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link sidebar-link profile-link @(ViewBag.ActiveTab == "orders" ? "active" : "")"
-                           href="/profile?tab=orders">
-                            <i class="custom-icon-base profile-order-icon"></i>سفارش‌های من
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link sidebar-link profile-link @(ViewBag.ActiveTab == "favorites" ? "active" : "")"
-                           href="/profile?tab=favorites">
-                            <i class="custom-icon-base profile-favorite-icon"></i>علاقه‌مندی‌ها
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link sidebar-link profile-link @(ViewBag.ActiveTab == "addresses" ? "active" : "")"
-                           href="/profile?tab=addresses">
-                            <i class="custom-icon-base profile-address-icon"></i>آدرس‌های من
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link sidebar-link profile-link @(ViewBag.ActiveTab == "invite-friends" ? "active" : "")"
-                           href="/profile?tab=invite-friends">
-                            <i class="custom-icon-base profile-group-icon"></i>دعوت به دوستان
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link sidebar-link" href="#" data-bs-toggle="modal"
-                           data-bs-target="#logoutModal">
-                            <i class="custom-icon-base profile-signout-icon"></i>خروج
-                        </a>
-                    </li>
-                </ul>
-            </aside>
-
-            <!-- Tabs Content (MAIN SECTION OF THE PAGE) -->
-            <main class="col-md-9 col-12 tab-content profile-tab-section" id="profileTabContent">
-
-            </main>
-        </div>
+<section class="pk-wrap pk-profile" aria-label="حساب کاربری">
+    <aside class="pk-profile-nav">
+        <nav aria-label="منوی حساب کاربری">
+            @foreach (var entry in menu)
+            {
+                <a href="@Url.Action("Profile", "Accounts", new { tab = entry.Key })" aria-current="@(activeTab == entry.Key ? "page" : null)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="@entry.Icon" /></svg>
+                    <span>@entry.Title</span>
+                    <svg class="pk-profile-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+                </a>
+            }
+            <a href="@Url.Action("LogOff", "Accounts")">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l-5-5 5-5M5 12h14M14 4h6v16h-6" /></svg>
+                <span>خروج</span>
+            </a>
+        </nav>
+    </aside>
+    <div class="pk-profile-panel" id="profileTabContent" data-profile-tab="@activeTab">
+        @if (activeTab == "userInfo")
+        {
+            @Html.Action("UserInfo", "Accounts")
+        }
+        else if (activeTab == "orders")
+        {
+            @Html.Partial("_OrdersPartial", (object)null)
+        }
     </div>
 </section>
-
-
-@section scripts{
-    <script src="@AssetVersion.Url("~/assets/Site/js/profile.js")"></script>
+@section Scripts {
+    <script src="@AssetVersion.Url("~/assets/Admin/js/jalalidatepicker.min.js")" defer></script>
+    <script src="@AssetVersion.Url("~/assets/Admin/lib/jquery/dist/jquery.min.js")" defer></script>
+    <script src="@AssetVersion.Url("~/assets/Admin/lib/bootstrap/dist/js/bootstrap.bundle.min.js")" defer></script>
+    <script src="@AssetVersion.Url("~/assets/Site/js/profile.js")" defer></script>
 }

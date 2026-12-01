@@ -1,81 +1,24 @@
 ﻿@model BeautyEshop.Web.ViewModels.Account.UserInfoViewModel
-    @using BeautyEshop.Web.Helpers
-<!-- UserInfo Tab -->
-<div id="userInfo" class="tab-pane fade show active">
-    <h1>اطلاعـات کاربری</h1>
-    <div class="profile-user-info-inputs row g-2  w-100">
-        <div class="user-info-input col-12 col-md-6">
-            <label for="text">نام:</label>
-            <input type="text" id="firstName" placeholder="آوا" value="@Model.User.FirstName">
-        </div>
-        <div class="user-info-input col-12 col-md-6">
-            <label for="text">نام خانوادگی:</label>
-            <input type="text" id="lastName" placeholder="شایسته" value="@Model.User.LastName">
-        </div>
-        <div class="user-info-input col-12 col-md-6">
-            <label for="number">موبایل:</label>
-            <input type="number" id="phoneNumber" readonly value="@Model.User.PhoneNumber">
-        </div>
-        <div class="user-info-input col-12 col-md-6">
-            <label for="text">ایمیل:</label>
-            <input type="email" id="email" placeholder="ava.shayeste@example.com" value="@Model.User.Email">
-        </div>
-        <div class="user-info-input col-12 col-md-6">
-            <label for="number">کد ملی:</label>
-            <input type="number" id="nationalCode" placeholder="1234567890" value="@Model.User.NationalCode">
-        </div>
-        <div class="user-info-input col-12 col-md-6">
-            <label for="text">جنسیت:</label>
-            <select name="gender" id="userGender" class="form-select">
-                <option value="">انتخاب کنید</option>
-                <option value="مرد" @(Model.User.IsMale == true ? "selected" : "")>مرد</option>
-                <option value="زن" @(Model.User.IsMale == false ? "selected" : "")>زن</option>
-            </select>
-        </div>
-        <div class="w-100 mb-3">
-            <h3 style="font-size: 16px;">تاریـخ تولـد:</h3>
-            <div class="row g-2 mt-3">
-                <!-- Year Dropdown -->
-                <div class="user-info-input col-12 col-md-4">
-                    <label for="birthYear">سال:</label>
-                    <select name="birthYear" id="birthYear" class="form-select" @(Model.User.BirthDate.HasValue ? "readonly" : "")>
-                        <option value="">انتخاب کنید</option>
-                        @for (int year = 1330; year <= 1400; year++)
-                        {
-                            <option value="@year" @(Model.User.BirthDate.HasValue && Convert.ToInt64(DateConvertor.ToPersianYear(Model.User.BirthDate.Value)) == year ? "selected" : "")>@year</option>
-                        }
-                    </select>
-                </div>
-
-                <!-- Month Dropdown -->
-                <div class="user-info-input col-12 col-md-4">
-                    <label for="birthMonth">ماه:</label>
-                    <select name="birthMonth" id="birthMonth" class="form-select" @(Model.User.BirthDate.HasValue ? "readonly" : "")>
-                        <option value="">انتخاب کنید</option>
-                        @for (int month = 1; month <= 12; month++)
-                        {
-                            <option value="@month" @(Model.User.BirthDate.HasValue && Convert.ToInt64(DateConvertor.ToPersianMonth(Model.User.BirthDate.Value)) == month ? "selected" : "")>@month</option>
-                        }
-                    </select>
-                </div>
-
-                <!-- Day Dropdown -->
-                <div class="user-info-input col-12 col-md-4">
-                    <label for="birthDay">روز:</label>
-                    <select name="birthDay" id="birthDay" class="form-select" @(Model.User.BirthDate.HasValue ? "readonly" : "")>
-                        <option value="">انتخاب کنید</option>
-                        @for (int day = 1; day <= 31; day++)
-                        {
-                            <option value="@day" @(Model.User.BirthDate.HasValue && Convert.ToInt64(DateConvertor.ToPersianDay(Model.User.BirthDate.Value)) == day ? "selected" : "")>@day</option>
-                        }
-                    </select>
-                </div>
-            </div>
-        </div>
-        <div class="w-100 d-inline-flex justify-content-end">
-            <button type="button" onclick="submitProfileUserInfo()" class="profile-user-info-btn" id="submitBtn">
-                ثبت تغییـرات
-            </button>
-        </div>
+<h1>اطلاعات کاربری</h1>
+<form class="pk-profile-form" method="post" action="@Url.Action("UpdateProfile", "Accounts")">
+    @Html.AntiForgeryToken()
+    <label>نام<input name="firstName" autocomplete="given-name" value="@Model.User.FirstName" /></label>
+    <label>نام خانوادگی<input name="lastName" autocomplete="family-name" value="@Model.User.LastName" /></label>
+    <label>موبایل<input type="tel" autocomplete="tel" dir="ltr" value="@Model.User.PhoneNumber" readonly /></label>
+    <label>ایمیل<input type="email" name="email" autocomplete="email" dir="ltr" value="@Model.User.Email" /></label>
+    <label>تاریخ تولد شمسی<input name="birthDate" class="pk-profile-date" placeholder="۱۳۷۵/۰۱/۰۱" dir="ltr" value="@Model.User.BirthDateStr" data-jdp readonly /></label>
+    <label>جنسیت
+        <select name="gender">
+            <option value="" selected="@(Model.User.IsMale == null)">انتخاب نشده</option>
+            <option value="male" selected="@(Model.User.IsMale == true)">مرد</option>
+            <option value="female" selected="@(Model.User.IsMale == false)">زن</option>
+        </select>
+    </label>
+    <div class="pk-profile-form-footer">
+        <button type="submit">ثبت تغییرات</button>
+        @if (TempData["ProfileStatus"] != null)
+        {
+            <p role="status">@TempData["ProfileStatus"]</p>
+        }
     </div>
-</div>
+</form>

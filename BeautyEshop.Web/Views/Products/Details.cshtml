@@ -1,831 +1,123 @@
-﻿@model BeautyEshop.Web.ViewModels.Product.ProductDetailViewModel
-@{
+﻿@{
     Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewBag.Canonical = "https://zheenbeauty.com/product/" + @Model.Product.UrlParam;
-    ViewBag.ImgFullPath = "https://zheenbeauty.com" + @Model.Product.ImageUrl.Replace('\\', '/');
+    ViewBag.Title = "پاد ویپرسو XROS 6 Mini | پادکالا";
+    var photos = new[]
+    {
+        new { File = "watermelon-ice.jpg", Name = "هندوانه یخ" },
+        new { File = "blueberry-ice.jpg", Name = "بلوبری یخ" },
+        new { File = "melon-gum.jpg", Name = "آدامس ملون" },
+        new { File = "srrawmelon-peach.jpg", Name = "هلو و هندوانه" },
+        new { File = "strawberry-kiwi.jpg", Name = "توت‌فرنگی و کیوی" }
+    };
+    var images = Url.Content("~/assets/Site/images/products/");
 }
-
-@section stylesBeforeMain{
+@section Styles {
+    <meta name="robots" content="noindex" />
     <link rel="stylesheet" href="@AssetVersion.Url("~/assets/Site/css/SwiperLibrary.css")" />
+    <link rel="stylesheet" href="@AssetVersion.Url("~/assets/Site/css/product-list.css")" />
+    <link rel="stylesheet" href="@AssetVersion.Url("~/assets/Site/css/detail.css")" />
 }
-@section styles{
-    <link href="@AssetVersion.Url("~/assets/Site/css/detail.css")" rel="stylesheet" />
-
-    <meta name="robots" content="max-image-preview:large">
-    <link rel="preload" as="image" href="@Model.Product.ImageUrl" type="image/jpg">
-    <meta property="og:title" content="@Model.Product.Title" />
-    <meta property="og:description" content="@ViewBag.Description" />
-    <meta property="og:image" content="@ViewBag.ImgFullPath" />
-    <meta property="og:url" content="https://zheenbeauty.com/product/@Model.Product.UrlParam" />
-    <meta property="og:type" content="product" />
-    <meta property="product:price:amount" content="@Model.Product.AmountStr" />
-    <meta property="product:price:currency" content="IRR" />
-    <meta property="product:availability" content="in stock" />
-    <meta property="product:brand" content="@Model.Product.Brand.Title" />
-    <script type="application/ld+json">
-			{
-			"@@context": "https://schema.org",
-			"@@type": "Product",
-			"name": "@Model.Product.Title",
-			"image": [
-			"@ViewBag.ImgFullPath"
-			],
-			"description": "@Model.Product.TitleEn",
-			"sku": "@Model.Product.Barcode",
-			"brand": {
-			"@@type": "Brand",
-			"name": "@Model.Product.Brand.Title"
-			},
-			"offers": {
-			"@@type": "Offer",
-			"url": "https://zheenbeauty.com/product/@Model.Product.UrlParam",
-			"priceCurrency": "IRR",
-			"price": "@Model.Product.Amount.ToString().Split('.')[0]",
-			"priceValidUntil": "2026-12-12",
-			"availability": "InStock",
-			"seller": {
-			"@@type": "Organization",
-			"name": "ژین بیوتی"
-			},
-			"hasMerchantReturnPolicy": {
-			"@@type": "MerchantReturnPolicy",
-			"applicableCountry": "IR",
-			"returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
-			"merchantReturnDays": 7,
-			"returnMethod": "https://schema.org/ReturnByMail",
-			"returnFees": "https://schema.org/ReturnShippingFees"
-			},
-
-			"shippingDetails": {
-			"@@type": "OfferShippingDetails",
-			"shippingRate": {
-			"@@type": "MonetaryAmount",
-			"value": "80000",
-			"currency": "IRR"
-			},
-			"deliveryTime": {
-			"@@type": "ShippingDeliveryTime",
-			"handlingTime": {
-			"@@type": "QuantitativeValue",
-			"minValue": 1,
-			"maxValue": 2,
-			"unitCode": "DAY"
-			},
-			"transitTime": {
-			"@@type": "QuantitativeValue",
-			"minValue": 2,
-			"maxValue": 5,
-			"unitCode": "DAY"
-			}
-			},
-			"shippingDestination": {
-			"@@type": "DefinedRegion",
-			"addressCountry": "IR"
-			}
-			}
-			},
-
-			"aggregateRating": {
-			"@@type": "AggregateRating",
-			"ratingValue": "5",
-			"reviewCount": "@Model.Product.Visit"
-			}
-			}
-    </script>
-    
-    @if (Model.Video != null)
-		{
-<script type="application/ld+json">
-	{
-				"@@context": "https://schema.org",
-	"@@type": "VideoObject",
-	"name": "@Model.Video.Name",
-	"description": "@Model.Video.Summary",
-	"thumbnailUrl": "@Model.Video.ImageUrl",
-	"uploadDate": "@Model.Video.UploadDate",
-	"duration": "@Model.Video.Duration",
-	"contentUrl": "@Model.Video.ContentUrl",
-	"embedUrl": "@Model.Video.EmbedUrl",
-	"publisher": {
-					"@@type": "Organization",
-	"name": "ژین بیوتی",
-	"logo": {
-						"@@type": "ImageObject",
-	"url": "https://yourdomain.com/images/logo.png"
-	}
-				}
-			}
-</script>
-
-		}
-    <meta name="product_id" content="@Model.Product.Id">
-
-
-}
-<input type="hidden" id="mainProductId" value="@Model.Product.Id" />
-<nav aria-label="breadcrumb">
-    <div class="container mt-3 mb-3 page-breadcrumb">
-        <a href="/">ژین</a>
-        <span><i class="expand-icon"></i></span>
-        @foreach (var breadcrumb in Model.Breadcrump.OrderBy(b => b.Priority))
-        {
-            <a href="@breadcrumb.Url">@breadcrumb.Title</a>
-
-            <span><i class="expand-icon"></i></span>
-        }
-        <a href="#" onclick="return false;">@Model.Product.Title</a>
-    </div>
-</nav>
-
-<div class="container d-flex justify-content-end align-items-center mb-2 gap-2">
-    <span class="wishlist-icon" onclick="toggleFavorite('@Model.Product.Id', this)" data-liked="@Model.IsUserLikedProduct.ToString()">
-        <i class="favorite-icon @(Model.IsUserLikedProduct == true ? "favorite-active" : "")"></i>
-    </span>
-
-    <span class="share-icon" role="button" id="share-btn"><i class="share-icon-svg"></i></span>
-
-    <!-- Share modal -->
-    <div id="share-modal">
-        <!-- Share modal content -->
-        <div class="share-modal-content">
-            <div class=" d-flex justify-content-end align-items-center">
-                <span class="modal-close-btn" id="share-close-btn">&times;</span>
+<div class="pk-wrap preview-product">
+    <nav class="preview-crumb" aria-label="مسیر صفحه">
+        <a href="@Url.Content("~/")">خانه</a> /
+        <a href="@Url.Action("List", "Products")">محصولات</a> /
+        <span aria-current="page">پاد ویپرسو XROS 6 Mini</span>
+    </nav>
+    <div class="preview-grid">
+        <section class="preview-gallery" aria-label="تصاویر محصول">
+            <div class="preview-stage" data-gallery>
+                <div class="preview-badges"><span>جدید</span><span>خرید اقساطی</span></div>
+                <div class="preview-track">
+                    @foreach (var photo in photos)
+                    {
+                        <div class="preview-slide">
+                            <img src="@(images + photo.File)" alt="@photo.Name" width="480" height="480" />
+                        </div>
+                    }
+                </div>
+                <button type="button" data-move="-1" aria-label="تصویر قبلی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></button>
+                <button type="button" data-move="1" aria-label="تصویر بعدی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg></button>
             </div>
-            <p class="text-center">برای اشتراک گذاشتن محصول لینک را کپی کنید.</p>
-            <div class="d-flex justify-content-center">
-                <button class="share-btn mt-3 pointer">
-                    <i class="fa copy-icon" aria-hidden="true"></i> کپی کردن
-                    لینک
+            <div class="preview-tiles preview-thumbs">
+                @for (var i = 0; i < photos.Length; i++)
+                {
+                    <button type="button" data-thumb="@i" class="@(i >= 3 ? "preview-extra" : "")" aria-pressed="@(i == 0 ? "true" : "false")" aria-label="نمایش @photos[i].Name">
+                        <img src="@(images + photos[i].File)" alt="" />
+                    </button>
+                }
+                <button type="button" class="preview-more" aria-expanded="false" aria-label="نمایش همه عکس‌ها">
+                    <img src="@(images + photos[3].File)" alt="" /><span aria-hidden="true">…</span>
                 </button>
             </div>
-        </div>
-
-    </div>
-</div>
-
-
-<div class="container pb-4">
-    <!-- Product Header Section -->
-    <div class="row align-items-start">
-        <div class="col-lg-4 order-lg-1 thumbnail-container">
-            <!-- Smaller Thumbnail Images for Selection -->
-            <div class="thumbnail-images d-flex flex-column align-items-start">
-                @if (!string.IsNullOrEmpty(Model.Product.ImageUrl))
-                {
-                    <img src="@Model.Product.ImageUrl" alt="@Model.Product.Title" fetchpriority="high" class="thumbnail mb-2"
-                         srcset="@(string.IsNullOrEmpty(Model.Product.MobileImageUrl) ? Model.Product.ImageUrl : Model.Product.MobileImageUrl) 480w, @(string.IsNullOrEmpty(Model.Product.TabletImageUrl) ? Model.Product.ImageUrl : Model.Product.TabletImageUrl) 900w, @Model.Product.ImageUrl 1200w"
-                         sizes="(max-width: 576px) 480px, (max-width: 992px) 900px, 1200px">
-                }
-                else
-                {
-                    <img src="/assets/Site/images/ZheenLogoProduct.png" alt="@Model.Product.Title" class="thumbnail mb-2">
-                }
-                @foreach (var productImage in Model.ProductImages)
-                {
-                    if (!string.IsNullOrEmpty(productImage.ImageUrl))
+        </section>
+        <section class="preview-info" aria-labelledby="preview-title">
+            <p class="preview-brand">VAPORESSO • ضمانت اصالت</p>
+            <h1 id="preview-title">پاد ویپرسو XROS 6 Mini</h1>
+            <div class="preview-price"><del>۳٬۱۰۰٬۰۰۰ تومان</del><strong>۲٬۷۵۰٬۰۰۰ تومان</strong></div>
+            <div class="preview-installment"><strong>خرید در ۴ قسط با اسنپ‌پی</strong><span>هر قسط ۶۸۷٬۵۰۰ تومان</span></div>
+            <div class="preview-colors">
+                <p>انتخاب رنگ <span class="preview-color-name">@photos[0].Name</span></p>
+                <div class="preview-tiles">
+                    @for (var i = 0; i < photos.Length; i++)
                     {
-                        <img src="@productImage.ImageUrl" alt="@Model.Product.Title" class="thumbnail mb-2 color-image" data-color="@productImage.ProductId"
-                             srcset="@(string.IsNullOrEmpty(productImage.MobileImageUrl) ? productImage.ImageUrl : productImage.MobileImageUrl) 480w, @(string.IsNullOrEmpty(productImage.TabletImageUrl) ? productImage.ImageUrl : productImage.TabletImageUrl) 900w, @productImage.ImageUrl 1200w"
-                             sizes="(max-width: 576px) 480px, (max-width: 992px) 900px, 1200px">
+                        <button type="button" data-color="@i" aria-pressed="@(i == 0 ? "true" : "false")" aria-label="@photos[i].Name">
+                            <img src="@(images + photos[i].File)" alt="" />
+                        </button>
                     }
-                    else
-                    {
-                        <img src="/assets/Site/images/ZheenLogoProduct.png" alt="@Model.Product.Title" class="thumbnail mb-2 color-image" data-color="@productImage.ProductId">
-                    }
-                }
-            </div>
-
-            <!-- Main Image Display -->
-            <div class="main-image position-relative mb-3">
-                <button class="btn-next" aria-label="Next Image"><i class="custom-icon-base expand-icon"></i></button>
-                @if (!string.IsNullOrEmpty(Model.Product.ImageUrl))
-                {
-                    <div class="zoom-container">
-                        <img src="@Model.Product.ImageUrl" alt="@Model.Product.Title" class="img-fluid active-image"
-                             srcset="@(string.IsNullOrEmpty(Model.Product.MobileImageUrl) ? Model.Product.ImageUrl : Model.Product.MobileImageUrl) 480w, @(string.IsNullOrEmpty(Model.Product.TabletImageUrl) ? Model.Product.ImageUrl : Model.Product.TabletImageUrl) 900w, @Model.Product.ImageUrl 1200w"
-                             sizes="(max-width: 576px) 480px, (max-width: 992px) 900px, 1200px">
-                        <!-- Zoom Display -->
-                        <div id="zoomDisplay" class="zoom-overlay d-none">
-                            <img id="zoomedImage" src="@Model.Product.ImageUrl" alt="Zoomed View"
-                                 srcset="@(string.IsNullOrEmpty(Model.Product.MobileImageUrl) ? Model.Product.ImageUrl : Model.Product.MobileImageUrl) 480w, @(string.IsNullOrEmpty(Model.Product.TabletImageUrl) ? Model.Product.ImageUrl : Model.Product.TabletImageUrl) 900w, @Model.Product.ImageUrl 1200w"
-                                 sizes="(max-width: 576px) 480px, (max-width: 992px) 900px, 1200px">
-                        </div>
-                    </div>
-                }
-                else
-                {
-                    <div class="zoom-container">
-                        <img src="/assets/Site/images/ZheenLogoProduct.png" alt="@Model.Product.Title" class="img-fluid active-image">
-                        <!-- Zoom Display -->
-                        <div id="zoomDisplay" class="zoom-overlay d-none">
-                            <img id="zoomedImage" src="/assets/Site/images/ZheenLogoProduct.png" alt="Zoomed View">
-                        </div>
-                    </div>
-                }
-                <button class="btn-prev" aria-label="Previous Image"><i class="custom-icon-base expand-icon"></i></button>
-            </div>
-        </div>
-
-        <!-- Main Product Information -->
-        <div class="col-lg-4 order-lg-2">
-            <div class="product-info">
-
-                <div class="product-title lable-color" style="font-size: 13px;">
-                    <a href="/brand/@Model.Product.Brand.UrlParam">
-                        <span class="pe-2">
-                            @Model.Product.Brand.Title
-                        </span>
-                        <span>
-                            @Model.Product.Brand.TitleEn
-                        </span>
-                    </a>
-                </div>
-
-                <h1 class="product-title">@Model.Product.Title</h1>
-                <p class="product-title" style="font-size: 13px;">
-                    @Model.Product.TitleEn
-                </p>
-                <ul class="product-spec">
-                    @if (Model.Product.ProductGroupId != null)
-                    {
-                        <li>
-                            <strong>دسته بندی:</strong>
-                            <a href="@Model.Breadcrump.OrderByDescending(c => c.Priority).FirstOrDefault().Url">@Model.Product.ProductGroup.Title</a>
-                        </li>
-                    }
-                    @if (!string.IsNullOrEmpty(Model.Product.Size))
-                    {
-                        <li>
-                            <strong>
-                                سایز:
-                            </strong> @Model.Product.Size
-                        </li>
-                    }
-                    @if (!string.IsNullOrEmpty(Model.Product.MadeInBy))
-                    {
-                        <li>
-                            <strong>
-                                کشور تولیدکننده:
-                            </strong>@Model.Product.MadeInBy
-                        </li>
-                    }
-                    @foreach (var productSpec in Model.ProductSpecs)
-                    {
-                        <li>
-                            <strong>@productSpec.Key</strong>
-                            @productSpec.Value
-                        </li>
-                    }
-                </ul>
-                @*@if (Model.Product.ProductGroupId != null)
-                    {
-                        <p class="lable-color cateogry-in-detail" style="font-size: 14px;">
-                            <span style="font-weight: 600;">
-                                دسته بندی:
-                            </span>
-                            <a href="@Model.Breadcrump.OrderByDescending(c => c.Priority).FirstOrDefault().Url">@Model.Product.ProductGroup.Title</a>
-                        </p>
-                    }
-                    @if (!string.IsNullOrEmpty(Model.Product.Size))
-                    {
-                        <p class="lable-color" style="font-size: 14px;">
-                            <span style="font-weight: 600;">
-                                سایز:
-                            </span><span>@Model.Product.Size</span>
-                        </p>
-                    }
-                    @if (!string.IsNullOrEmpty(Model.Product.MadeInBy))
-                    {
-                        <p class="lable-color" style="font-size: 14px;">
-                            <span style="font-weight: 600;">
-                                کشور تولیدکننده:
-                            </span><span>@Model.Product.MadeInBy</span>
-                        </p>
-                    }*@
-                <!-- Color Selection -->
-                @if (Model.ChildProducts.Count > 1
-                    || Model.ChildProducts.Any(p => p.ColorId != null))
-                {
-                    <div class="color-selection mb-4">
-                        <span class="lable-color" style="font-weight:600;">رنگ: <span id="color-name" style="font-weight:500;"></span></span>
-                        <div class="colors d-flex flex-wrap">
-                            @foreach (var child in Model.ChildProducts)
-                            {
-                                var isAvailable = child.Quantity > 0 && child.IsAvailable;
-                                if (!isAvailable)
-                                {
-                                    <div class="unavailable-tooltip">
-                                        <div class="color-box color-box-unavailable"
-                                             data-id="@child.Id"
-                                             data-name="@child.Color.Title"
-                                             data-available="false">
-                                            <img class="w-100" src="@child.Color.ImageUrl" />
-                                        </div>
-                                        <span class="unavailable-tooltiptext">ناموجود</span>
-                                    </div>
-                                }
-                                else
-                                {
-                                    <div class="color-box"
-                                         id="@child.Color.Id"
-                                         data-id="@child.Id"
-                                         data-name="@child.Color.Title"
-                                         data-available="true">
-                                        <img class="w-100" src="@child.Color.ImageUrl" alt="@(child.Color?.Title)">
-                                    </div>
-                                }
-                            }
-
-                        </div>
-                    </div>
-                }
-
-            </div>
-        </div>
-
-        <!-- Right Sidebar: Share, Wishlist, Pricing, and Add to Cart -->
-        <div class="col-lg-4 order-lg-3 add-basket-container">
-            <div class="card p-3 mb-4">
-                <div class="service-box mb-3">
-                    <div class="d-flex mb-2 align-items-center">
-                        <img class="service-type-img" src="/assets/Site/images/service-type-3.webp" alt="عکس سرویس باکس">
-                        <p>ضمانت اصالت و سلامت کالا</p>
-                    </div>
-                    <div class="d-flex mb-2 align-items-center">
-                        <img class="service-type-img" src="/assets/Site/images/service-type-2.webp" alt="عکس سرویس باکس">
-                        <p>
-                            ارسال رایگان با خرید بیش از 2 میلیون تومان
-                        </p>
-                    </div>
-                    <div class="d-flex mb-2 align-items-center">
-                        <img class="service-type-img" src="/assets/Site/images/service-type-1.webp" alt="عکس سرویس باکس">
-                        <p>
-                            بازگشت کالا تا ۷ روز طبق شرایط مرجوعی
-                        </p>
-                    </div>
-                    <div class="d-flex align-items-center">
-                        <img class="service-type-img" src="/assets/Site/images/icon-whatsapp.webp" alt="عکس سرویس باکس">
-
-                        <p>
-                            <a href="whatsapp://send?phone=989360998526&amp;text=سلام" target="_blank" rel="noopener nofollow" style="color:#189d0e">جهت دریافت مشاوره در واتس اپ کلیک کنید</a>
-                        </p>
-                    </div>
-                </div>
-                <div class="order-box d-flex justify-content-between">
-                    @if (Model.Product.IsAvailable == false || Model.Product.Quantity == 0)
-                    {
-                        <div class="d-flex justify-content-between align-items-center  ">
-
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="d-flex justify-content-between align-items-center pricing-order-box">
-                            <div class="pointer order-quantity col-md-4" onclick="increaseQuantity()">
-                                <i class="fa-solid fa-plus "></i>
-                            </div>
-                            <div id="quantity-display"
-                                 class="d-flex flex-column align-items-center col-md-4 order-quantity">1</div>
-                            <div class="pointer order-quantity col-md-4 text-end" onclick="decreaseQuantity()">
-                                <i class="fa-solid fa-minus "></i>
-                            </div>
-                        </div>
-                    }
-                    <div class="price-box">
-                        @if (Model.Product.IsInPromotion && Model.Product.DiscountPercent.HasValue && Model.Product.DiscountAmount.HasValue)
-                        {
-                            <div class="d-flex align-items-center">
-                                <p class="original-price text-muted">@Model.Product.AmountStr</p>
-                                <div class="order-discount-badge bg-danger text-white">
-                                    @Model.Product.DiscountPercent.Value.ToString("n0")%
-                                </div>
-                            </div>
-                            <div>
-                                <p class="discounted-price">@Model.Product.DiscountAmountStr تومان</p>
-                            </div>
-                        }
-                        else
-                        {
-                            <div>
-                                <p class="discounted-price">@Model.Product.AmountStr تومان</p>
-                            </div>
-                        }
-
-                    </div>
-                    <div @(Model.Product.Quantity > 0 ? "style=display:none" : "") id="orderBoxUnavailableBadge" class="unavailable-badge position-absolute bg-danger text-white p-1">
-                        ناموجود
-                    </div>
-                </div>
-
-                <div class="add-to-cart mt-3">
-                    <button class="add-to-cart-btn" id="addToCartBtn" data-product-id="@Model.Product.Id" @(Model.Product.Quantity <= 0 || Model.Product.IsAvailable == false ? "style=display:none" : "")>افزودن به سبد خرید</button>
-                    <div data-product-id="@Model.Product.Id" @(Model.Product.Quantity > 0 ? "style=display:none" : "") id="notifAfterAvailableBtn" class="unavailable-in-detail w-100 mt-3">
-                        <label>موجود شد خبرم کن</label>
-                    </div>
                 </div>
             </div>
-        </div>
+            <div class="preview-actions">
+                <div class="preview-quantity" role="group" aria-label="تعداد">
+                    <button type="button" data-step="-1" aria-label="کاهش تعداد">−</button>
+                    <output>۱</output>
+                    <button type="button" data-step="1" aria-label="افزایش تعداد">+</button>
+                </div>
+                <button type="button" class="preview-add">افزودن به سبد خرید</button>
+                <button type="button" class="preview-heart" aria-pressed="false" aria-label="علاقه‌مندی">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 1 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg>
+                </button>
+            </div>
+            <p>ارسال سریع از تهران • مهلت تست سلامت • پشتیبانی قبل و بعد از خرید</p>
+            <p class="preview-status pk-list-toast m-0" role="status"></p>
+        </section>
     </div>
 
-    <!-- Modal -->
-    <div id="addToCartModal" class="modal">
-        <!-- Modal content -->
-        <div class="add-to-cart-modal-content">
-            <div class="add-to-cart-title d-flex justify-content-between align-items-center">
-                <div class="d-flex align-items-center">
-                    <i class="fa fa-check-circle pe-1 primary-color" aria-hidden="true"></i>
-                    <p class="primary-color">کالا به سبد خرید اضافه شد</p>
-                </div> <span class="modal-close-btn" id="cartCloseBtn">&times;</span>
+    <section class="preview-description" aria-labelledby="preview-description-title">
+        <h3 id="preview-description-title">چرا این محصول انتخاب خوبی است؟</h3>
+        <p>طراحی جمع‌وجور، کیفیت ساخت بالا و عملکرد دقیق، این مدل را به انتخابی مطمئن برای استفاده روزمره تبدیل کرده است. تمام محصولات پادکالا با ضمانت اصالت عرضه می‌شوند.</p>
+    </section>
+    <hr class="preview-review-divider" />
+    <section class="preview-reviews" aria-labelledby="preview-reviews-title">
+        <p class="preview-brand">تجربه خریداران</p>
+        <h2 id="preview-reviews-title">نظرات کاربران</h2>
+        <div class="preview-review-grid">
+            <div class="preview-review-list">
+                <article class="preview-review-card">
+                    <header><span aria-hidden="true">ک</span><div><h3>کاربر پادکالا</h3><small>۱۲ آبان ۱۴۰۵</small></div></header>
+                    <p>کیفیت ساخت و بسته‌بندی خیلی خوب بود و محصول کاملاً سالم به دستم رسید.</p>
+                </article>
+                <article class="preview-review-card">
+                    <header><span aria-hidden="true">خ</span><div><h3>خریدار محصول</h3><small>۲۸ مهر ۱۴۰۵</small></div></header>
+                    <p>ارسال سریع بود و قبل از خرید هم پاسخ سؤال‌هام رو کامل گرفتم.</p>
+                </article>
             </div>
-            <div class="d-flex mt-3 add-to-cart-modal-info">
-                <div class="cart-modal-img-block">
-                    <img class="cart-modal-img" src="" alt="">
-                </div>
-                <div>
-                    <div class="product-title lable-color">
-                        <span id="brand-title" class="pe-2">
-
-                        </span>
-                        <span id="brand-english-title">
-
-                        </span>
-                    </div>
-
-                    <label class="product-title">
-                    </label>
-                    <p class="product-title">
-
-                    </p>
-                    <div class="add-to-cart-color-box"></div>
-                </div>
-            </div>
-            <div class="add-to-cart mt-3">
-                <button id="conShopBtn">ادامه خرید</button>
-                <button onclick="window.location.href='/basket'" class="add-to-cart-btn">برو به سبد خرید</button>
-            </div>
-        </div>
-    </div>
-
-
-    <!-- Tabbed Product Details -->
-    <div class="product-description">
-        @if (!string.IsNullOrEmpty(Model.Product.Body))
-        {
-            <div id="custom-description-section" class="custom-scroll-section">
-                <h2 class="product-description-header">معرفی محصول</h2>
-                <div class="product-present-desc">
-                    @Html.Raw(Model.Product.Body ?? "")
-                </div>
-            </div>
-        }
-        @if (!string.IsNullOrEmpty(Model.Product.UsingMethod))
-        {
-            <div id="custom-description-section" class="custom-scroll-section">
-                <h2 class="product-description-header">نحوه استفاده از @Model.Product.Title</h2>
-                <div class="product-present-desc">
-                    @Html.Raw(Model.Product.UsingMethod ?? "")
-                </div>
-            </div>
-        }
-    </div>
-    
-
-
-
-    <!-- product slider -->
-    <section class="py-5">
-        <div class="d-flex align-items-center mb-4 mt-2">
-            <h3 class="text-start mb-0">محصولات مشابه</h3>
-            <div class="flex-grow-1 ms-3 border-line"></div>
-        </div>
-        <div class="swiper newProductsSwiper">
-
-            <div class="swiper-wrapper">
-                @foreach (var related in Model.RelatedProducts)
-                {
-                    <!-- Product Card -->
-                    <div class="swiper-slide">
-                        <div class="card product-card position-relative">
-                            @*<img src="/assets/Site/images/new-products-picture.jpg" class="card-img-top" alt="Product 1">*@
-                            <div class="product-image-wrapper">
-                                <a href="/product/@related.UrlParam">
-                                    @if (!string.IsNullOrEmpty(related.ImageUrl))
-                                    {
-                                        <img src="https://zheenbeauty.com/@related.ImageUrl" class="card-img-top" alt="@related.Title"
-                                             srcset="https://zheenbeauty.com/@(string.IsNullOrEmpty(related.MobileImageUrl) ? related.ImageUrl : related.MobileImageUrl) 480w, https://zheenbeauty.com/@(string.IsNullOrEmpty(related.TabletImageUrl) ? related.ImageUrl : related.TabletImageUrl) 900w, https://zheenbeauty.com/@related.ImageUrl 1200w"
-                                             sizes="(max-width: 576px) 480px, (max-width: 992px) 900px, 1200px">
-                                    }
-                                    else
-                                    {
-                                        <img src="/assets/Site/images/ZheenLogoProduct.png" class="card-img-top" alt="Product 1" loading="lazy">
-                                    }
-                                </a>
-                                @if (!(related.IsAvailable == false || related.Quantity == 0))
-                                {
-                                    <div class="installment-overlay">
-                                        <div class="installment-price">
-                                            <span class="installment-price-number">۰</span>
-                                            <span class="installment-currency">تومانی</span>
-                                        </div>
-
-                                        <div class="installment-count">
-                                            <strong>۴</strong>
-                                            <span>قسط</span>
-                                        </div>
-                                    </div>
-                                }
-                            </div>
-                                <!-- Discount Badge, shown only when there's a discount -->
-                                @if (related.IsInPromotion && related.DiscountPercent != null)
-                                {
-                                    <div class="discount-badge position-absolute bg-danger text-white p-1">
-                                        @*۷٪*@
-                                        @related.DiscountPercent.Value.ToString("n0")%
-                                    </div>
-                                }
-                                <div class="card-body text-center d-flex flex-column justify-content-between">
-                                    <div>
-                                        <!-- Title and Color Indicator -->
-                                        <div class="card-title-container">
-                                            <span class="card-title text-start">
-                                                @(related.Brand.Title)
-                                            </span>
-                                            @if (related.Products.Any(p => p.IsDeleted == false && p.IsActive && p.ColorId != null))
-                                            {
-                                                <span class="color-card-text">@related.Products.Count(p => p.IsDeleted == false && p.IsActive && p.ColorId != null).ToString() رنگ </span>
-                                            }
-                                            @*<div class="product-color"></div>*@
-                                        </div>
-                                        <!-- Description text, clamped to two lines -->
-                                        <a class="text-decoration-none text-dark" href="/product/@related.UrlParam">
-                                            <p class="card-text text-start">
-                                                @related.Title
-                                            </p>
-                                        </a>
-                                    </div>
-                                    <div>
-                                        <!-- Price Section -->
-                                        @if (related.IsInPromotion)
-                                        {
-                                            <!-- Price Section -->
-                                            <p class="price-discount text-danger text-end">@related.AmountStr</p>
-                                            <p class="price text-end">@related.DiscountAmountStr تومان</p>
-                                        }
-                                        else
-                                        {
-                                            //this is required for margin
-                                            <p class="price-discount text-danger text-end"></p>
-                                            <p class="price text-end">@related.AmountStr تومان</p>
-
-                                        }
-                                        @*<p class="price-discount text-danger text-end">70,000,000</p>
-                    <p class="price text-end">50,000,000 تومان</p>*@
-                                    </div>
-                                </div>
-
-                                <div class="card-labels1 d-flex gap-2 mt-2">
-                                    @if (related.IsInPromotion)
-                                    {
-                                        if (related.DiscountAmount >= 2000000)
-                                        {
-                                            <span class="label-free-shipping">ارسال رایگان</span>
-
-                                        }
-                                    }
-                                    else
-                                    {
-                                        if (related.Amount >= 2000000)
-                                        {
-                                            <span class="label-free-shipping">ارسال رایگان</span>
-
-                                        }
-                                    }
-                                    <span class="label-instalment">خرید اقساطی</span>
-                                </div>
-                            </div>
-                        </div>
-                }
-
-
-                <!-- Add Pagination -->
-                <div class="swiper-pagination"></div>
-            </div>
+            <form class="preview-review-form" aria-labelledby="preview-review-form-title">
+                <h3 id="preview-review-form-title">نظر خود را ثبت کنید</h3>
+                <p>تجربه شما به انتخاب بهتر دیگران کمک می‌کند.</p>
+                <label for="preview-review-name">نام شما</label>
+                <input id="preview-review-name" autocomplete="name" placeholder="نام و نام خانوادگی" required />
+                <label for="preview-review-phone">شماره موبایل</label>
+                <input id="preview-review-phone" type="tel" autocomplete="tel-national" dir="ltr" placeholder="۰۹۱۲۳۴۵۶۷۸۹" required />
+                <label for="preview-review-text">متن دیدگاه</label>
+                <textarea id="preview-review-text" rows="4" minlength="10" aria-describedby="preview-review-hint" placeholder="تجربه خود از این محصول را بنویسید…" required></textarea>
+                <small id="preview-review-hint">حداقل ۱۰ نویسه</small>
+                <button type="submit">ثبت دیدگاه</button>
+            </form>
         </div>
     </section>
-
-    <section class="py-5">
-        <div>
-            <div class="d-flex align-items-center mb-4 mt-2">
-                <h3 class="text-start mb-0">دیدگاه مخاطبان</h3>
-                <div class="flex-grow-1 ms-3 border-line"></div>
-            </div>
-            <div class="d-flex contact-comment justify-content-between">
-                <div class="comment-section col-md-8 col-sm-12 col-xs-12" @(!Model.ProductComments.Any() || Model.ProductComments.Count <= 4 ? "style=height:fit-content;" : "")>
-                    <div class="d-flex justify-content-between align-items-center comment-header">
-                        <div class="d-flex gap-3">
-                            @*<span><i class="fas fa-star rated-stars fa-lg"></i> امتیاز: 3</span>*@
-                            <span class="d-flex align-items-center">
-                                <i class="fas comment-icon"></i> دیدگاه‌ها:
-                                @Model.ProductComments.Count()
-                            </span>
-                        </div>
-                        <button class="btn add-comment-btn" id="add-comment-btn">افزودن دیدگاه</button>
-                    </div>
-                    @if (!Model.ProductComments.Any())
-                    {
-                        <p class="my-3 ms-3 text-start">اولین نفری باشید که نظر می‌دهید.</p>
-                    }
-                    else
-                    {
-                        foreach (var comment in Model.ProductComments)
-                        {
-                            <div class="customer-comment">
-                                <div class="d-flex justify-content-between mb-3">
-                                    <div>
-                                        <span class="customer-name">@comment.Name</span>
-                                    </div>
-                                    <div>
-                                        @comment.CreationDateStr
-                                    </div>
-                                </div>
-                                <p class="comment">@comment.Message</p>
-                            </div>
-                        }
-                    }
-                </div>
-                <div class="d-flex justify-content-center comment-product">
-                    <div class="card comment-card product-card position-relative">
-                        <div class="product-image-wrapper">
-                            @if (Model.TodayProduct.IsInPromotion && Model.TodayProduct.DiscountPercent != null)
-                            {
-                                <div class="discount-badge position-absolute bg-danger text-white p-1" style="top: 10px; right: 0px; font-size: 14px;">
-                                    %@Model.TodayProduct.DiscountPercent.Value.ToString("n0")
-                                </div>
-                            }
-
-                            <a href="/product/@Model.TodayProduct.UrlParam">
-                                <img src="https://zheenbeauty.com/@(string.IsNullOrEmpty(Model.TodayProduct.ImageUrl)
-                ? "/assets/Site/images/ZheenLogoProduct.png"
-                : Model.TodayProduct.ImageUrl)"
-                                     class="card-img-top" alt="@Model.TodayProduct.Title"
-                                     srcset="https://zheenbeauty.com/@(string.IsNullOrEmpty(Model.TodayProduct.MobileImageUrl) ? Model.TodayProduct.ImageUrl : Model.TodayProduct.MobileImageUrl) 480w, https://zheenbeauty.com/@(string.IsNullOrEmpty(Model.TodayProduct.TabletImageUrl) ? Model.TodayProduct.ImageUrl : Model.TodayProduct.TabletImageUrl) 900w, https://zheenbeauty.com/@Model.TodayProduct.ImageUrl 1200w"
-                                     sizes="(max-width: 576px) 480px, (max-width: 992px) 900px, 1200px">
-                            </a>
-
-                            @if (!(Model.TodayProduct.IsAvailable == false || Model.TodayProduct.Quantity == 0))
-                            {
-                                <div class="installment-overlay">
-                                    <div class="installment-price">
-                                        <span class="installment-price-number">۰</span>
-                                        <span class="installment-currency">تومانی</span>
-                                    </div>
-
-                                    <div class="installment-count">
-                                        <strong>۴</strong>
-                                        <span>قسط</span>
-                                    </div>
-                                </div>
-                            }
-                        </div>
-                        <div class="card-body text-center">
-                            <label class="card-title text-start style="padding-top: 6px; padding-bottom: 6px;">@Model.TodayProduct.Brand.Title</label>
-                            <p class="card-text text-start style="padding-top: 8px; padding-bottom: 8px;">@Model.TodayProduct.Title</p>
-
-                            @if (Model.TodayProduct.IsInPromotion)
-                            {
-                                <p class="price-discount1 text-danger text-end" style="text-decoration: line-through;">
-                                    @Model.TodayProduct.AmountStr تومان
-                                </p>
-                                <p class="price1 text-end">@Model.TodayProduct.DiscountAmountStr تومان</p>
-                            }
-                            else
-                            {
-                                <p class="price-discount1 text-danger text-end"></p>
-                                <p class="price1 text-end">@Model.TodayProduct.AmountStr تومان</p>
-                            }
-
-                            <div class="add-to-cart mt-3">
-                                <a class="add-to-cart-btn" href="/product/@Model.TodayProduct.UrlParam" style="text-decoration: none">
-                                    مشاهده محصول
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    </div>
-
-            </div>
-        </div>
-    </section>
-    <!-- add comment modal -->
-    <div id="add-comment-modal" class="modal">
-
-        <!-- Modal content -->
-        <div class="add-comment-modal-content">
-            <div class="d-flex justify-content-between align-items-center">
-                <h3>دیدگاه شمـا</h3>
-                <span class="modal-close-btn" id="comment-close-btn">&times;</span>
-            </div>
-            <div class="mt-3">
-                <p>نام شما*:</p>
-                <input type="text" class="comment-form-input" id="comment-fullname" />
-            </div>
-            <div class="mt-3">
-                <p>ایمیل شما:</p>
-                <input type="text" class="comment-form-input" id="comment-email" />
-            </div>
-            <div class="mt-3">
-                <p>شماره موبایل شما:</p>
-                <input type="text" class="comment-form-input" id="comment-phone" />
-            </div>
-            <div class="mt-3">
-                @*<p class="mb-3">به این محصول امتیاز دهید</p>
-                    <div class="d-flex justify-content-center gap-2 mb-2">
-                            <i class="fa fa-star comment-rating-star" aria-hidden="true" data-star="1"></i>
-                            <i class="fa fa-star comment-rating-star" aria-hidden="true" data-star="2"></i>
-                            <i class="fa fa-star comment-rating-star" aria-hidden="true" data-star="3"></i>
-                            <i class="fa fa-star comment-rating-star" aria-hidden="true" data-star="4"></i>
-                            <i class="fa fa-star comment-rating-star" aria-hidden="true" data-star="5"></i>
-                    </div>*@
-                <p>متن دیدگاه*:</p>
-                <textarea name="comment" id="comment-area"
-                          placeholder="دیدگاه خود را در مورد این محصول اینجا بنویسید."></textarea>
-                @*<p>تصاویر (حداکثر ۱ تا ۵ فایل)</p>
-                    <div class="upload-pic-btn pointer">+</div>*@
-            </div>
-            <div class="add-to-cart mt-3">
-                <button class="add-to-cart-btn" data-product-id="@Model.Product.Id" id="submitCommentBtn">افزودن دیدگاه</button>
-            </div>
-        </div>
-    </div>
+    @Html.Partial("_RelatedProductCards")
 </div>
-
-<div class="fixed-price-container">
-    <div id="unavailableInDetailMobile" class="unavailable-in-detail mt-3" @(Model.Product.IsAvailable == false || Model.Product.Quantity == 0 ? "style=display:block" : "style=display:none")>
-        <label>ناموجود</label>
-    </div>
-    <button class="add-to-cart-btn w-50 fixed-add-to-cart-btn" data-product-id="@Model.Product.Id" id="addToCartBtnMobile"
-            @(Model.Product.IsAvailable == false || Model.Product.Quantity == 0 ? "style=display:none" : "style=display:block")>
-        افزودن به سبد خرید
-    </button>
-
-    <div class="w-50 d-flex flex-column align-items-center">
-        <div class="d-flex align-items-center">
-            @if (Model.Product.IsInPromotion && Model.Product.DiscountPercent.HasValue && Model.Product.DiscountAmount.HasValue)
-            {
-
-                <div class="order-discount-badge bg-danger text-white">
-                    @Model.Product.DiscountPercent.Value.ToString("n0")%
-                </div>
-            }
-
-        </div>
-        @if (Model.Product.IsInPromotion && Model.Product.DiscountPercent.HasValue && Model.Product.DiscountAmount.HasValue)
-        {
-            <p class="original-price @(Model.Product.IsInPromotion == true ? "text-muted" : "")">@Model.Product.AmountStr تومان</p>
-
-            <div>
-                <p class="discounted-price">@Model.Product.DiscountAmountStr تومان</p>
-            </div>
-        }
-        else
-        {
-            <div>
-                <p class="discounted-price">@Model.Product.AmountStr تومان</p>
-            </div>
-        }
-    </div>
-</div>
-
-
-
-
-
-<!-- Modal -->
-<div class="modal fade" id="unavailableNotifyModal" tabindex="-1" aria-labelledby="unavailableNotifyModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content rounded-4">
-            <div class="modal-header">
-                <label class="modal-title" id="unavailableNotifyModalLabel">موجود شد خبرم کن</label>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
-            </div>
-            <div class="modal-body">
-                <label for="mobileInput" class="form-label">شماره موبایل</label>
-                <input type="text" class="comment-form-input" id="mobileInput" placeholder="09123456789">
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn" id="cancelNotifyBtn" style="background-color: #DC3545; color: white;">انصراف</button>
-                <button type="button" class="btn" id="submitNotifyBtn" style="background-color: #81998C; color: white;">ثبت</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-
-
-
-@section scripts{
-    <script src="@AssetVersion.Url("~/assets/Site/js/detail.js")"></script>
-
-
+@section Scripts {
+    <script src="@AssetVersion.Url("~/assets/Site/js/SwiperLibrary.js")" defer></script>
+    <script src="@AssetVersion.Url("~/assets/Site/js/detail.js")" defer></script>
 }

@@ -1,0 +1,145 @@
+.pk-about {
+    padding-block: 32px 64px;
+    color: #191c24;
+    line-height: 1.9;
+}
+
+    .pk-about nav {
+        margin-bottom: 12px;
+        color: #68738a;
+        font-size: 12px;
+    }
+
+    .pk-about a {
+        color: #a93519;
+    }
+
+    .pk-about h1 {
+        margin: 0 0 12px;
+        font-size: clamp(24px, 3vw, 32px);
+        font-weight: 600;
+    }
+
+.pk-about-card {
+    margin-top: 16px;
+    padding: clamp(16px, 3vw, 28px);
+    border: 1px solid #e4e8ee;
+    border-radius: 20px;
+    background: #fff;
+}
+
+    .pk-about-card h2 {
+        margin: 0 0 12px;
+        font-size: 19px;
+        font-weight: 600;
+    }
+
+    .pk-about-card :last-child {
+        margin-bottom: 0;
+    }
+
+.pk-about-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    padding: 0;
+    margin: 18px 0 0;
+    list-style: none;
+}
+
+    .pk-about-steps li {
+        padding: 12px;
+        border: 1px solid #e4e8ee;
+        border-radius: 12px;
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+        text-align: center;
+    }
+
+.pk-about-faq details {
+    border-top: 1px solid #e4e8ee;
+}
+
+.pk-about-faq summary {
+    padding-block: 12px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.pk-about-faq details p {
+    padding-bottom: 12px;
+    color: #485364;
+}
+
+@media (max-width: 760px) {
+    .pk-about-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 390px) {
+    .pk-about-steps {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.pk-about-steps svg {
+    width: 25px;
+    height: 25px;
+    fill: none;
+    stroke: #a93519;
+    stroke-width: 1.65;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.pk-about-faq summary {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+    .pk-about-faq summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .pk-about-faq summary::after {
+        content: "";
+        flex: 0 0 8px;
+        height: 8px;
+        margin-inline: 5px;
+        border: solid #a93519;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+    }
+
+.pk-about-faq details[open] summary::after {
+    transform: rotate(225deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .pk-about-faq summary::after {
+        transition: transform 220ms ease;
+    }
+
+    @supports selector(details::details-content) and (interpolate-size: allow-keywords) {
+        .pk-about-faq details {
+            interpolate-size: allow-keywords;
+        }
+
+            .pk-about-faq details::details-content {
+                block-size: 0;
+                overflow: clip;
+                opacity: 0;
+                transition: block-size 280ms ease, opacity 200ms ease, content-visibility 280ms allow-discrete;
+            }
+
+            .pk-about-faq details[open]::details-content {
+                block-size: auto;
+                opacity: 1;
+            }
+    }
+}

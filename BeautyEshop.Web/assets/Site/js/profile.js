@@ -1,4 +1,4 @@
-﻿let originalContent = ""; // Variable to store the original tab content
+let originalContent = ""; // Variable to store the original tab content
 
 function showOrderDetails(button) {
     // Save the current content of the container
@@ -35,32 +35,41 @@ function goBack() {
 }
 
 // Delete Favorite Card
-function deleteFavoriteCard(deleteButton) {
-    var productId = deleteButton.getAttribute("data-id");
-    productId = parseInt(productId);
-    $.ajax({
-        url: '/Accounts/DeleteFavouriteProduct',
-        type: 'GET',
-        data: { productId: productId },
-        success: function (response) {
-            if (response === "true") {
-                // Find the closest parent element with the class 'profile-favorite-cart'
-                const favoriteCard = deleteButton.closest(".card");
-
-                // Remove the favorite card from the DOM
-                if (favoriteCard) {
-                    favoriteCard.remove();
-                }
-            }
-            else {
-                ErrorToast('متاسفانه مشکلی در حذف محصول پیش آمده.');
-            }
-        },
-        error: function () {
-            ErrorToast('متاسفانه مشکلی در حذف محصول پیش آمده.');
+function deleteFavoriteCard(button) {
+    const section = button.closest(".pk-profile-favorites");
+    const card = button.closest(".pk-favorite-card");
+    const feedback = section.querySelector(".pk-favorite-status");
+    function removeCard() {
+        card.remove();
+        if (!section.querySelector(".pk-favorite-card")) {
+            section.querySelector("[data-favorites-empty]").hidden = false;
         }
+        feedback.textContent = "از علاقه‌مندی حذف شد.";
+    }
+    if (button.dataset.sample === "true") {
+        removeCard();
+        return;
+    }
+    button.disabled = true;
+    feedback.textContent = "";
+    $.ajax({
+        url: section.dataset.removeUrl,
+        type: "POST",
+        data: {
+            productId: button.dataset.id,
+            __RequestVerificationToken: section.querySelector('[name="__RequestVerificationToken"]').value
+        }
+    }).done(function (result) {
+        if (result !== "true") {
+            feedback.textContent = "حذف محصول انجام نشد.";
+            return;
+        }
+        removeCard();
+    }).fail(function () {
+        feedback.textContent = "حذف محصول انجام نشد. دوباره تلاش کنید.";
+    }).always(function () {
+        button.disabled = false;
     });
-
 }
 
 // profile-address-edit-menu
@@ -269,8 +278,12 @@ $(document).ready(function () {
         });
     }
 
-    var activeTab = window.location.search.split('tab=')[1] || 'userInfo';
-    loadTabContent(activeTab);
+    var activeTab = document.getElementById("profileTabContent").dataset.profileTab;
+    if (activeTab === "userInfo") {
+        if (window.jalaliDatepicker) jalaliDatepicker.startWatch();
+    } else if (activeTab !== "orders") {
+        loadTabContent(activeTab);
+    }
 
     $('.profile-link').on('click', function (e) {
         if ($(this).attr('href') == "#") {
@@ -553,3 +566,140 @@ function addToCartProfile(productId, quantity) {
 
 
 
+
+(function () {
+    const orders = document.querySelector(".pk-profile-orders");
+    if (!orders) return;
+    const filters = [...orders.querySelectorAll("[data-order-filter]")];
+    const cards = [...orders.querySelectorAll("[data-order-status]")];
+    const empty = orders.querySelector("[data-orders-empty]");
+    function filterOrders(key) {
+        let visible = 0;
+        cards.forEach(card => {
+            card.hidden = key !== "all" && card.dataset.orderStatus !== key;
+            if (!card.hidden) visible++;
+        });
+        filters.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.orderFilter === key)));
+        empty.hidden = visible !== 0;
+    }
+    if (empty) {
+        filters.forEach(button => button.addEventListener("click", () => filterOrders(button.dataset.orderFilter)));
+        filterOrders("all");
+    }
+    const add = orders.querySelector("[data-order-add]");
+    if (add) {
+        const feedback = orders.querySelector("[data-order-feedback]");
+        let timeout;
+        add.addEventListener("click", () => {
+            feedback.textContent = "به سبد خرید اضافه شد.";
+            feedback.classList.add("is-visible");
+            clearTimeout(timeout);
+            timeout = setTimeout(() => feedback.classList.remove("is-visible"), 3500);
+        });
+    }
+})();
+
+(function () {
+    const panel = document.getElementById("profileTabContent");
+    if (!panel) return;
+
+    async function get(url, params) {
+        const request = new URL(url, location.href);
+        Object.entries(params).forEach(([key, value]) => request.searchParams.set(key, value));
+        const response = await fetch(request);
+        if (!response.ok) throw new Error("Address request failed");
+        return response.json();
+    }
+
+    async function loadCities(section, form, selected) {
+        const province = form.elements.ProvinceId.value;
+        const city = form.elements.CityId;
+        city.replaceChildren(new Option("انتخاب شهر", ""));
+        city.disabled = true;
+        if (!province) return;
+        const cities = await get(section.dataset.citiesUrl, { provinceId: province });
+        if (form.elements.ProvinceId.value !== province) return;
+        cities.forEach(item => city.add(new Option(item.Title, item.Id)));
+        city.value = selected || "";
+        city.disabled = false;
+    }
+
+    panel.addEventListener("click", async event => {
+        const button = event.target.closest("[data-address-edit], [data-address-delete], [data-address-close]");
+        if (!button) return;
+        const section = button.closest(".pk-addresses");
+        const dialog = section.querySelector("dialog");
+        if (button.hasAttribute("data-address-close")) {
+            dialog.close();
+            return;
+        }
+        const form = section.querySelector(".pk-address-form");
+        const deleteForm = section.querySelector(".pk-address-delete-form");
+        const deleting = button.hasAttribute("data-address-delete");
+        const id = button.dataset.addressEdit;
+        form.reset();
+        form.elements.CityId.replaceChildren(new Option("انتخاب شهر", ""));
+        form.elements.CityId.disabled = true;
+        dialog.querySelectorAll(".pk-address-status").forEach(status => status.textContent = "");
+        form.hidden = deleting;
+        deleteForm.hidden = !deleting;
+        dialog.querySelector("h2").textContent = deleting ? "حذف آدرس" : id === "0" ? "افزودن آدرس" : "ویرایش آدرس";
+        dialog.showModal();
+        if (deleting) {
+            deleteForm.elements.addressId.value = button.dataset.addressDelete;
+            return;
+        }
+        form.elements.Id.value = id;
+        const submit = form.querySelector('[type="submit"]');
+        submit.disabled = id !== "0";
+        if (id === "0") return;
+        try {
+            const address = await get(section.dataset.loadUrl, { id });
+            if (!dialog.open || form.elements.Id.value !== id || form.hidden) return;
+            ["Title", "Address", "PhoneNumber", "PostalCode", "ProvinceId"].forEach(name => {
+                form.elements[name].value = address[name] ?? "";
+            });
+            await loadCities(section, form, address.CityId);
+            submit.disabled = false;
+        } catch {
+            form.querySelector(".pk-address-status").textContent = "بارگذاری آدرس انجام نشد.";
+        }
+    });
+
+    panel.addEventListener("change", async event => {
+        if (event.target.name !== "ProvinceId" || !event.target.closest(".pk-address-form")) return;
+        const form = event.target.form;
+        try {
+            await loadCities(form.closest(".pk-addresses"), form);
+        } catch {
+            form.querySelector(".pk-address-status").textContent = "بارگذاری شهرها انجام نشد.";
+        }
+    });
+
+    panel.addEventListener("submit", async event => {
+        const form = event.target;
+        const section = form.closest(".pk-addresses");
+        if (!section) return;
+        event.preventDefault();
+        const submit = form.querySelector('[type="submit"]');
+        if (submit.disabled) return;
+        const deleting = form.classList.contains("pk-address-delete-form");
+        if (!deleting && !form.elements.CityId.value) {
+            form.querySelector(".pk-address-status").textContent = "شهر را انتخاب کنید.";
+            return;
+        }
+        submit.disabled = true;
+        try {
+            const response = await fetch(deleting ? section.dataset.deleteUrl : section.dataset.saveUrl, {
+                method: "POST", body: new URLSearchParams(new FormData(form))
+            });
+            if (!response.ok) throw new Error("Address update failed");
+            const result = await response.json();
+            if (deleting ? result !== "true" : !result.success) throw new Error("Address update failed");
+            location.reload();
+        } catch {
+            form.querySelector(".pk-address-status").textContent = "تغییر آدرس انجام نشد. دوباره تلاش کنید.";
+            submit.disabled = false;
+        }
+    });
+})();
