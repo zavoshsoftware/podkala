@@ -175,3 +175,87 @@
 .pk-wholesale .pk-account-card button { justify-self: start; width: auto; min-width: 85px; padding-inline: 22px; }
 .pk-wholesale form label:not(:first-child) { margin-top: 5px; }
 .pk-wholesale-feedback { margin: 4px 0 0; font-size: 13px; }
+
+
+
+
+/* =========================================
+   Register Page
+   ========================================= */
+
+.pk-register-access .pk-register-code-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+    .pk-register-access .pk-register-code-info p {
+        margin: 0;
+    }
+
+    .pk-register-access .pk-register-code-info strong {
+        display: inline-block;
+        font-weight: 600;
+    }
+
+.pk-register-access #timerContainer {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 8px;
+    font-size: 13px;
+}
+
+.pk-register-access #timer {
+    direction: ltr;
+    font-variant-numeric: tabular-nums;
+}
+
+.pk-register-access .resend-code {
+    color: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: opacity 0.2s ease;
+}
+
+    .pk-register-access .resend-code:hover {
+        opacity: 0.7;
+    }
+
+.pk-register-access .pk-register-policy {
+    margin: 16px 0 0;
+    font-size: 12px;
+    line-height: 2;
+    text-align: center;
+    opacity: 0.75;
+}
+
+.pk-register-access #ActivationCode {
+    text-align: center;
+    letter-spacing: 3px;
+}
+
+    .pk-register-access #ActivationCode::placeholder {
+        letter-spacing: normal;
+        direction: rtl;
+    }
+
+.pk-register-access #FirstName,
+.pk-register-access #LastName {
+    direction: rtl;
+    text-align: right;
+}
+
+@media (max-width: 576px) {
+    .pk-register-access .pk-register-code-info {
+        gap: 8px;
+        font-size: 12px;
+    }
+}

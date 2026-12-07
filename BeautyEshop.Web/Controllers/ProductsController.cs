@@ -85,47 +85,52 @@ namespace BeautyEshop.Web.Controllers
             return RedirectToAction("List", new { path = GroupPath(group) });
         }
 
+
+        [HttpGet]
         [Route("brand/{urlParam}")]
         public ActionResult ListByBrand(string urlParam, string sort, int? pageId)
         {
-            Helpers.ProductHelper productHelper = new Helpers.ProductHelper();
-            var brand = _service._brand.GetActiveEntites(c => c.UrlParam == urlParam).FirstOrDefault();
+            var brand = _service._brand
+                .GetActiveEntites(c => c.UrlParam == urlParam)
+                .FirstOrDefault();
+
             if (brand == null)
                 return HttpNotFound();
 
-            // Brand/رنگ‌ها eager-load می‌شن (رفع N+1) و Skip/Take روی خودِ کوئری دیتابیس
-            // اجرا می‌شه (نه بعد از لود کل محصولات این برند توی حافظه)
-            var productsQuery = _service._product.GetActiveEntites(
-                c => c.BrandId == brand.Id && c.ParentId == null,
-                new List<string> { "Brand", "Products" });
+            var products = _service._product.GetActiveEntites(
+                p => p.ParentId == null && p.BrandId == brand.Id,
+                new List<string>
+                {
+            "Brand",
+            "Products",
+            "ProductGroup"
+                });
 
-            int totalProductCount = productsQuery.Count();
-            int lastPage = Math.Max(1, (int)Math.Ceiling(totalProductCount / (double)_productPagination));
-            int page = Math.Min(lastPage, Math.Max(1, pageId ?? 1));
-            ViewBag.PageId = page;
-            var result = new ProductListByBrandViewModel
-            {
-                Products = _service._productService.GetSortedProductsQueryable(productsQuery, sort)
-                    .Skip((page - 1) * _productPagination).Take(_productPagination).ToList(),
-                brand = brand,
-                SidebarBrands = _service._brand.GetActiveEntites(item => item.IsInSidebar && item.Id != brand.Id)
-                    .OrderBy(item => item.Title).Take(10).ToList(),
-                PageItems = productHelper.GetPagination(totalProductCount, page)
-            };
+            var result = BuildCatalog(products, sort, pageId);
 
-            if (string.IsNullOrEmpty(brand.TitleTag))
-                ViewBag.Title = brand.Title + " | پادکالا";
-            else
-                ViewBag.Title = brand.TitleTag;
+            var heading = string.IsNullOrWhiteSpace(brand.Title)
+                ? "محصولات برند"
+                : brand.Title;
 
-            if (string.IsNullOrEmpty(brand.MetaDescriptionTag))
-                ViewBag.Description = "خرید " + brand.Title + " از وب سایت پادکالا. قیمت انواع محصولات " + brand.Title;
-            else
-                ViewBag.Description = brand.MetaDescriptionTag;
+            ViewBag.Title = string.IsNullOrWhiteSpace(brand.TitleTag)
+                ? heading + " | پادکالا"
+                : brand.TitleTag;
 
-            ViewBag.InstallmentEnabled = IsInstallmentEnabled();
-            return View(result);
+            ViewBag.Description = string.IsNullOrWhiteSpace(brand.MetaDescriptionTag)
+                ? "خرید " + heading + " از وب سایت پادکالا. قیمت انواع محصولات " + heading
+                : brand.MetaDescriptionTag;
+
+            ViewBag.Canonical = "/brand/" + brand.UrlParam;
+
+            ViewBag.CatalogHeading = heading;
+
+            ViewBag.IsBrandPage = true;
+            ViewBag.CatalogBrandBody = brand.Body;
+            ViewBag.CatalogBrandImage = brand.ImageUrl;
+
+            return View("List", result);
         }
+
 
 
         [Route("tag/{id:long}")]

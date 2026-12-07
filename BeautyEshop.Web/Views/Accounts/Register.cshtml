@@ -1,50 +1,108 @@
-﻿@model BeautyEshop.Web.ViewModels.Account.RegisterViewModel
+﻿
+@model BeautyEshop.Web.ViewModels.Account.RegisterViewModel
 @{
-    ViewBag.Title = "ثبت نام";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "ثبت‌نام | پادکالا";
 }
 
-
-@section styles{
-    <link href="@AssetVersion.Url("~/assets/Site/css/register.css")" rel="stylesheet" />
+@section Styles {
+    <link rel="stylesheet" href="@AssetVersion.Url("~/assets/Site/css/account-access.css")" />
 }
-<div class="container sign-up-page">
-    <div class="border-container">
-        <form method="post" action="/register" class="p-3">
-            <img src="/assets/Site/images/stone-background.png" alt="Background Stone" class="background-stone">
-            <img src="/assets/Site/images/zheen-logo.png" alt="Zheen Logo" class="zheen-logo-sign-up">
-            <div class="d-flex justify-content-between code-info-section">
-                <p>کد به شماره <span>@Model.UserCellNumber</span> فرستاده شد.</p>
+
+<section class="pk-wrap pk-account-access pk-register-access"
+         aria-labelledby="account-access-title">
+
+    <div class="pk-account-card">
+
+        <p class="pk-account-eyebrow">حساب کاربری</p>
+
+        <h1 id="account-access-title">تکمیل ثبت‌نام</h1>
+
+        <p class="pk-account-description">
+            برای ایجاد حساب کاربری، کد تأیید و اطلاعات خود را وارد کنید.
+        </p>
+
+        <form method="post" action="/register">
+
+            <input type="hidden" id="Code" name="Code"
+                   value="@Model.Code" />
+
+            <input type="hidden" id="UserCellNumber" name="UserCellNumber"
+                   value="@Model.UserCellNumber" />
+
+            <input type="hidden" id="ReturnUrl" name="ReturnUrl"
+                   value="@Model.ReturnUrl" />
+
+            <div class="pk-register-code-info code-info-section">
+
+                <p>
+                    کد تأیید به شماره
+                    <strong dir="ltr">@Model.UserCellNumber</strong>
+                    ارسال شد.
+                </p>
+
                 <div id="timerContainer">
+
                     <span id="timer" style="display: none;"></span>
-                    <a href="#" class="resend-code" id="resendCode">ارسال مجدد</a>
+
+                    <a href="#" class="resend-code" id="resendCode">
+                        ارسال مجدد
+                    </a>
+
                 </div>
+
             </div>
-            <input type="hidden" id="Code" name="Code" value="@Model.Code">
 
-            <input type="hidden" id="UserCellNumber" name="UserCellNumber" value="@Model.UserCellNumber">
-            <input type="hidden" id="ReturnUrl" name="ReturnUrl" value="@Model.ReturnUrl">
+            <label for="ActivationCode">کد تأیید</label>
 
-            <input type="text" id="ActivationCode" name="ActivationCode" placeholder=":کد تایید را وارد کنید" required>
+            <input type="text"
+                   id="ActivationCode"
+                   name="ActivationCode"
+                   inputmode="numeric"
+                   autocomplete="one-time-code"
+                   dir="ltr"
+                   placeholder="کد تأیید را وارد کنید"
+                   required />
+
             @if (TempData["WrongSubmit"] != null)
             {
-                <div class="w-100 code-error">
-                    <p class="text-danger mb-2">
-                        @TempData["WrongSubmit"]
-                    </p>
-                </div>
+                <p class="pk-account-error code-error" role="alert">
+                    @TempData["WrongSubmit"]
+                </p>
             }
-            <input type="text" id="FirstName" name="FirstName" placeholder="نام:" required>
-            <input type="text" id="LastName" name="LastName" placeholder="نام‌خانوادگی:" required>
 
-            <button type="submit" class="sign-up-btn">ورود</button>
-            <p id="policy-quote">ورود شما به معنای پذیرش ژین و قوانین حریم خصوصی است.</p>
+            <label for="FirstName">نام</label>
+
+            <input type="text"
+                   id="FirstName"
+                   name="FirstName"
+                   autocomplete="given-name"
+                   placeholder="نام خود را وارد کنید"
+                   required />
+
+            <label for="LastName">نام خانوادگی</label>
+
+            <input type="text"
+                   id="LastName"
+                   name="LastName"
+                   autocomplete="family-name"
+                   placeholder="نام خانوادگی خود را وارد کنید"
+                   required />
+
+            <button type="submit">
+                ثبت‌نام
+            </button>
+
+            <p id="policy-quote" class="pk-register-policy">
+                ثبت‌نام شما به معنای پذیرش قوانین و مقررات و سیاست حریم خصوصی پادکالا است.
+            </p>
+
         </form>
+
     </div>
-</div>
 
+</section>
 
-
-@section scripts{
+@section Scripts {
     <script src="@AssetVersion.Url("~/assets/Site/js/codeActivate.js")"></script>
 }
