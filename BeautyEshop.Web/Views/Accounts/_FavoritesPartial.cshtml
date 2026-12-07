@@ -2,21 +2,7 @@
 
 @{
     var products = Model.Products.Where(item => item != null).ToList();
-    var samples = products.Count == 0;
-    if (samples)
-    {
-        var brand = new BeautyEshop.Models.Entities.Product.Brand { Title = "VAPORESSO" };
-        products.Add(new BeautyEshop.Models.Entities.Product.Product
-        {
-            Title = "پاد ویپرسو XROS 6 Mini", ImageUrl = "~/assets/Site/images/products/watermelon-ice.jpg",
-            Brand = brand, Amount = 3100000, IsInPromotion = true, DiscountAmount = 2750000, DiscountPercent = 11
-        });
-        products.Add(new BeautyEshop.Models.Entities.Product.Product
-        {
-            Title = "پاد ویپرسو XROS 5 Nano", ImageUrl = "~/assets/Site/images/products/Full-Colors-1.jpg",
-            Brand = brand, Amount = 1890000
-        });
-    }
+
 }
 <section class="pk-profile-favorites" aria-labelledby="favorites-title" data-remove-url="@Url.Action("DeleteFavouriteProduct", "Accounts")">
     <h1 id="favorites-title">علاقه‌مندی‌ها</h1>
@@ -24,7 +10,7 @@
     <div class="pk-favorite-grid">
         @foreach (var product in products)
         {
-            var url = samples ? Url.RouteUrl("ProductDetails") : Url.Action("Details", "Products", new { urlParam = product.UrlParam });
+            var url = Url.Action("Details", "Products", new { urlParam = product.UrlParam });
             var discounted = product.IsInPromotion && product.DiscountAmount.HasValue;
             <article class="pk-list-card pk-favorite-card">
                 <div class="pk-list-photo">
@@ -32,7 +18,7 @@
                     {
                         <img src="@Url.Content(product.ImageUrl.Replace((char)92, '/'))" alt="" width="300" height="300" loading="lazy" />
                     }
-                    <button class="pk-list-action pk-list-favorite" type="button" aria-pressed="true" aria-label="حذف @product.Title از علاقه‌مندی‌ها" data-id="@product.Id" data-sample="@(samples ? "true" : "false")" onclick="deleteFavoriteCard(this)">
+                    <button class="pk-list-action pk-list-favorite" type="button" aria-pressed="true" aria-label="حذف @product.Title از علاقه‌مندی‌ها" data-id="@product.Id" onclick="deleteFavoriteCard(this)">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 1 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg>
                     </button>
                     @if (discounted && product.DiscountPercent.HasValue)
@@ -54,5 +40,5 @@
         }
     </div>
     <p class="pk-favorite-status" role="status"></p>
-    <p class="pk-order-card pk-order-empty" data-favorites-empty hidden>هنوز هیچ محصولی به علاقه‌مندی‌های شما اضافه نشده است.</p>
+    <p class="pk-order-card pk-order-empty" data-favorites-empty hidden="@(products.Count > 0)">هنوز هیچ محصولی به علاقه‌مندی‌های شما اضافه نشده است.</p>
 </section>

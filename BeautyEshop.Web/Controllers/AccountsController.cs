@@ -604,8 +604,8 @@ namespace BeautyEshop.Web.Controllers
             user.Email = email;
             user.BirthDate = birthday;
             user.IsMale = gender == "male" ? (bool?)true : gender == "female" ? (bool?)false : null;
-            _service._user.Update(user);
-            TempData["ProfileStatus"] = "اطلاعات کاربری ذخیره شد.";
+            var result = _service._user.Update(user);
+            TempData["ProfileStatus"] = result.Success ? "اطلاعات کاربری ذخیره شد." : "ذخیره اطلاعات کاربری انجام نشد.";
             return RedirectToAction("Profile");
         }
 
@@ -667,10 +667,32 @@ namespace BeautyEshop.Web.Controllers
             userInfoViewModel.User = user;
             return PartialView("_UserInfoPartial", userInfoViewModel);
         }
+        [HttpGet]
         [Authorize(Roles = "Customer")]
-        public PartialViewResult Orders()
+        public ActionResult Orders(long? order)
         {
-            return PartialView("_OrdersPartial");
+            if (!long.TryParse(User.Identity.Name, out long userId))
+                return new HttpUnauthorizedResult();
+
+            var userOrders = _service._order.GetActiveEntites(item => item.UserId == userId, new List<string>());
+            var model = new AccountOrdersViewModel();
+            if (order.HasValue)
+            {
+                model.SelectedOrder = userOrders.FirstOrDefault(item => item.Id == order.Value);
+                if (model.SelectedOrder != null)
+                    model.OrderDetails = GetActiveOrderDetails(order.Value);
+            }
+            if (model.SelectedOrder == null)
+                model.Orders = userOrders.OrderByDescending(item => item.CreationDate).ThenByDescending(item => item.Id).ToList();
+
+            return PartialView("_OrdersPartial", model);
+        }
+
+        private List<OrderDetail> GetActiveOrderDetails(long orderId)
+        {
+            return _service._orderDetail.GetActiveEntites(detail => detail.OrderId == orderId,
+                    new List<string> { "Product.ProductGroup", "Product.Parent.ProductGroup" })
+                .OrderBy(detail => detail.Id).ToList();
         }
         [Authorize(Roles = "Customer")]
         public PartialViewResult Favorites()
@@ -680,13 +702,10 @@ namespace BeautyEshop.Web.Controllers
             string idString = identity.FindFirst(System.Security.Claims.ClaimTypes.Name).Value;
             long userId = Convert.ToInt64(idString);
             var userProductLikes = _service._userProductLike.GetActiveEntites(up => up.UserId == userId).ToList();
-            HashSet<Product> products = new HashSet<Product>();
-            foreach (var productLike in userProductLikes)
-            {
-                var product = _service._product.GetById(productLike.ProductId);
-                products.Add(product);
-            }
-            favouritesViewModel.Products = products.ToList();
+            var productIds = userProductLikes.Select(like => like.ProductId).Distinct().ToList();
+            favouritesViewModel.Products = _service._product.GetActiveEntites(product => productIds.Contains(product.Id),
+                    new List<string> { "Brand" })
+                .OrderByDescending(product => product.Id).ToList();
             return PartialView("_FavoritesPartial", favouritesViewModel);
         }
         [Authorize(Roles = "Customer")]
@@ -709,9 +728,11 @@ namespace BeautyEshop.Web.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Customer")]
+        [ValidateAntiForgeryToken]
         public ActionResult SaveUserInfo(UserInfoFormViewModel viewModel)
         {
-            var user = _service._user.FirstOrDefault(u => u.PhoneNumber == viewModel.PhoneNumber && u.SecurityRole == SecurityRole.Customer);
+            var user = GetAuthorizedUser();
             if (user != null)
             {
                 var bithDateString = $"{viewModel.BirthYear}/{viewModel.BirthMonth}/{viewModel.BirthDay}";
@@ -731,6 +752,8 @@ namespace BeautyEshop.Web.Controllers
                 return Json("userNotFound");
         }
 
+        [HttpGet]
+        [Authorize(Roles = "Customer")]
         public ActionResult GetOrdersByStatus(string status)
         {
             AccountOrdersViewModel accountOrdersViewModel = new AccountOrdersViewModel();
@@ -757,6 +780,8 @@ namespace BeautyEshop.Web.Controllers
 
             return PartialView("_OrderListPartial", accountOrdersViewModel);
         }
+        [HttpGet]
+        [Authorize(Roles = "Customer")]
         public ActionResult GetOrderDetails(long orderId)
         {
             AccountOrderDetailsViewModel accountOrderDetailsViewModel = new AccountOrderDetailsViewModel();
@@ -764,9 +789,9 @@ namespace BeautyEshop.Web.Controllers
             string idString = identity.FindFirst(System.Security.Claims.ClaimTypes.Name).Value;
             long userId = Convert.ToInt64(idString);
             var order = _service._order.GetById(orderId);
-            if (order.UserId != userId)
-                return Json(new {success = false , message = "سفارش مورد نظر به شما تعلق ندارد"} , JsonRequestBehavior.AllowGet);
-            var orderDetails = _service._orderDetail.GetActiveEntites(o => o.OrderId == orderId).ToList();
+            if (order == null || !order.IsActive || order.IsDeleted || order.UserId != userId)
+                return HttpNotFound();
+            var orderDetails = GetActiveOrderDetails(orderId);
             accountOrderDetailsViewModel.Order = order;
             accountOrderDetailsViewModel.OrderDetails = orderDetails;
 
@@ -783,9 +808,7 @@ namespace BeautyEshop.Web.Controllers
             string idString = identity.FindFirst(System.Security.Claims.ClaimTypes.Name).Value;
             long userId = Convert.ToInt64(idString);
             var userProductLike = _service._userProductLike.FirstOrDefault(p => p.IsActive && p.UserId == userId && p.ProductId == productId);
-            if (userProductLike != null)
-                _service._userProductLike.Delete(userProductLike);
-            return Json("true");
+            return Json(userProductLike == null || _service._userProductLike.Delete(userProductLike).Success ? "true" : "false");
         }
         [HttpPost]
         [Authorize(Roles = "Customer")]
@@ -793,19 +816,18 @@ namespace BeautyEshop.Web.Controllers
         public ActionResult DeleteAddress(long addressId)
         {
             var address = _service._userAddress.GetById(addressId);
-            if (address == null || address.UserId.ToString() != User.Identity.Name)
+            if (address == null || address.IsDeleted || address.UserId.ToString() != User.Identity.Name)
                 return HttpNotFound();
-            _service._userAddress.Delete(address);
-            return Json("true");
+            return Json(_service._userAddress.Delete(address).Success ? "true" : "false");
         }
 
 
         [HttpGet]
         [Authorize(Roles = "Customer")]
-        public ActionResult GetAddress(int id)
+        public ActionResult GetAddress(long id)
         {
             var address = _service._userAddress.GetById(id);
-            if (address == null || address.UserId.ToString() != User.Identity.Name)
+            if (address == null || !address.IsActive || address.IsDeleted || address.UserId.ToString() != User.Identity.Name)
                 return HttpNotFound();
             AddressesViewModel addressesViewModel = new AddressesViewModel();
             addressesViewModel.Title = address.Title;
@@ -835,10 +857,11 @@ namespace BeautyEshop.Web.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult SaveAddress(AddressesViewModel model)
         {
-            if (ModelState.IsValid)
+            if (ModelState.IsValid && !string.IsNullOrWhiteSpace(model.Title) && !string.IsNullOrWhiteSpace(model.Address)
+                && _service._city.GetActiveEntites(city => city.Id == model.CityId && city.ProvinceId == model.ProvinceId).Any())
             {
                 var address = model.Id == 0 ? new UserAddress() : _service._userAddress.GetById(model.Id);
-                if (address == null || (model.Id != 0 && address.UserId.ToString() != User.Identity.Name))
+                if (address == null || (model.Id != 0 && (address.IsDeleted || address.UserId.ToString() != User.Identity.Name)))
                     return HttpNotFound();
                 address.Title = model.Title;
                 address.PostalCode = model.PostalCode;
@@ -850,12 +873,9 @@ namespace BeautyEshop.Web.Controllers
                 string idString = identity.FindFirst(System.Security.Claims.ClaimTypes.Name).Value;
                 long userId = Convert.ToInt64(idString);
                 address.UserId = userId;
-                if (model.Id == 0)
-                    _service._userAddress.Add(address);
-                else
-                {
-                    _service._userAddress.Update(address);
-                }
+                var result = model.Id == 0 ? _service._userAddress.Add(address) : _service._userAddress.Update(address);
+                if (!result.Success)
+                    return Json(new { success = false });
                 var user = _service._user.GetById(userId);
                 AddressesViewModel addressesViewModel = new AddressesViewModel();
                 addressesViewModel.Title = address.Title;

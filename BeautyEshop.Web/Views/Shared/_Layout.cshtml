@@ -1,4 +1,18 @@
-﻿<!DOCTYPE html>
+﻿@using BeautyEshop.Models.Entities.Content
+@{
+    var menuBanners = ViewBag.MenuBanners as IEnumerable<TextItem> ?? Enumerable.Empty<TextItem>();
+    var productsBanner = menuBanners.FirstOrDefault(item => string.Equals(item.Name, "products-menu-banner", StringComparison.OrdinalIgnoreCase));
+    var brandsBanner = menuBanners.FirstOrDefault(item => string.Equals(item.Name, "brands-menu-banner", StringComparison.OrdinalIgnoreCase));
+}
+@functions {
+    private string MenuBannerImage(TextItem banner, string fallback)
+    {
+        return banner == null || string.IsNullOrWhiteSpace(banner.ImageUrl) || banner.IsImageHtml
+            ? AssetVersion.Url(fallback)
+            : Url.Content(banner.ImageUrl.Trim().Replace('\\', '/'));
+    }
+}
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="utf-8" />
@@ -11,6 +25,13 @@
     @RenderSection("Styles", required: false)
 </head>
 <body>
+    <div hidden id="pk-store-actions"
+         data-add="@Url.Action("AddToBasket", "Orders")"
+         data-like="@Url.Action("LikeProduct", "Products")"
+         data-favorites="@Url.Action("FavoriteIds", "Products")"
+         data-search="@Url.Action("LiveSearch", "Home")">
+        @if (User.Identity.IsAuthenticated) { @Html.AntiForgeryToken() }
+    </div>
     <dialog class="pk-age-dialog" id="pk-age-dialog" aria-labelledby="pk-age-title" aria-describedby="pk-age-description">
         <h2 id="pk-age-title">آیا بالای ۱۸ سال سن دارید؟</h2>
         <p id="pk-age-description">برای مشاهده محصولات باید ۱۸ سال یا بیشتر داشته باشید. لطفاً برای ورود، سن خود را تأیید کنید.</p>
@@ -25,41 +46,80 @@
         <div class="pk-wrap pk-main">
             <button class="pk-mobile-toggle" type="button" aria-label="باز کردن منو" aria-controls="pk-mobile-menu" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg></button>
             <a class="pk-brand" href="@Url.Content("~/")" aria-label="پادکالا، صفحه اصلی"><span class="pk-logo-slot" aria-hidden="true"><img src="@Url.Content("~/assets/Site/images/home/podkalaLogo.png")" alt="" width="54" height="54" decoding="async" /></span><span><strong>پادکالا</strong><small>انتخاب خاص، خرید مطمئن</small></span></a>
-            <form class="pk-search" action="/Products/ListBySearch" method="get" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg><input type="search" name="searchParam" aria-label="جستجوی محصولات" placeholder="جست‌وجوی پاد، ویپ، سالت و برند..." /><button type="submit">جست‌وجو</button></form>
+            <form class="pk-search" action="@Url.Content("~/Products/ListBySearch")" method="get" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg><input type="search" name="searchParam" aria-label="جستجوی محصولات" placeholder="جست‌وجوی پاد، ویپ، سالت و برند..." /><button type="submit">جست‌وجو</button></form>
             <div class="pk-actions">
                 <a class="pk-action" href="@(User.IsInRole("Customer") ? Url.Content("~/profile") : Url.Content("~/login"))" aria-label="حساب کاربری"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4" /><path d="M4 22v-3a8 8 0 0 1 16 0v3" /></svg><span>حساب من</span></a>
                 <button class="pk-action pk-search-toggle" type="button" aria-label="جستجو" aria-controls="pk-mobile-search" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg></button>
                 <a class="pk-action pk-favorite" href="@(User.IsInRole("Customer") ? Url.Action("Profile", "Accounts", new { tab = "favorites" }) : Url.Action("Login", "Accounts", new { returnUrl = Url.Action("Profile", "Accounts", new { tab = "favorites" }) }))" aria-label="علاقه‌مندی‌ها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg><span>علاقه‌مندی</span></a>
-                <a class="pk-action" href="@Url.Content("~/basket")" aria-label="سبد خرید"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 13h11l3-9H6M9 7V3" /><circle cx="9" cy="21" r="1" /><circle cx="19" cy="21" r="1" /></svg><span class="pk-count" data-basket-count>۰</span><span>سبد خرید</span></a>
+                <a class="pk-action" href="@Url.Content("~/basket")" aria-label="سبد خرید"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 13h11l3-9H6M9 7V3" /><circle cx="9" cy="21" r="1" /><circle cx="19" cy="21" r="1" /></svg><span class="pk-count" data-basket-count>@(new BeautyEshop.Web.Helpers.BaseViewModelHelper().GetBasketCount(null))</span><span>سبد خرید</span></a>
             </div>
         </div>
         <nav class="pk-nav" aria-label="منوی اصلی">
             <div class="pk-wrap pk-nav-inner">
-                <a class="pk-nav-link pk-home" href="#" aria-current="page">صفحه اصلی</a>
+                <a class="pk-nav-link pk-home" href="@Url.Content("~/")" aria-current="page">صفحه اصلی</a>
                 <button class="pk-trigger" id="pk-products-trigger" type="button" aria-controls="pk-products" aria-expanded="false">محصولات <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg></button>
                 <button class="pk-trigger" id="pk-brands-trigger" type="button" aria-controls="pk-brands" aria-expanded="false">برندها <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg></button>
                 <span class="pk-nav-spacer"></span>
-                <a class="pk-nav-link pk-installment" href="#">خرید اقساطی <span lang="en">snapp pay</span></a>
+                <a class="pk-nav-link pk-installment" href="@Url.Action("List", "Products", new { installment = "true" })">خرید اقساطی <span lang="en">snapp pay</span></a>
                 <a class="pk-nav-link" href="@Url.Action("Wholesale", "Home")">خرید عمده</a>
             </div>
         </nav>
         <div class="pk-wrap pk-mega" id="pk-products" aria-labelledby="pk-products-trigger" hidden>
-            <a class="pk-promo" href="@Url.Action("List", "Products")" aria-label="مشاهده همه محصولات"><img src="@AssetVersion.Url("~/assets/Site/images/home/mega-menu-banner.png")" alt="همه محصولات، مرتب و در دسترس؛ مشاهده همه محصولات پادکالا" width="318" height="363" decoding="async" /></a>
-            <section class="pk-column"><h2>دستگاه‌ها</h2><p>انتخاب براساس نوع استفاده</p><div class="pk-items"><a class="pk-item" href="@Url.Action("List", "Products")"><span class="pk-icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="3" /><path d="M10 6h4M10 18h4" /></svg></span><span><strong>پاد سیستم</strong><small>دستگاه‌های جمع‌وجور</small></span></a><a class="pk-item" href="@Url.Action("List", "Products")"><span class="pk-icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-13h-8z" /></svg></span><span><strong>پاد یکبار مصرف</strong><small>ساده و آماده استفاده</small></span></a><a class="pk-item" href="@Url.Action("List", "Products")"><span class="pk-icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2c2 7-4 7-1 12 2-1 3-3 3-5 7 7 3 13-3 13S3 16 7 11c0 3 1 4 2 4-2-6 4-7 4-13Z" /></svg></span><span><strong>ویپ</strong><small>قدرت و کنترل بیشتر</small></span></a><a class="pk-item" href="@Url.Action("List", "Products")"><span class="pk-icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="3" /><path d="M10 6h4M10 18h4" /></svg></span><span><strong>دستگاه آیکاس</strong><small>تنباکوی گرمایشی</small></span></a></div></section><section class="pk-column"><h2>مایعات و مصرفی</h2><p>طعم، نیکوتین و قطعات</p><div class="pk-items"><a class="pk-item" href="@Url.Action("List", "Products")"><span class="pk-icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2S5 11 5 16a7 7 0 0 0 14 0c0-5-7-14-7-14Z" /></svg></span><span><strong>سالت نیکوتین</strong><small>طعم‌های متنوع</small></span></a><a class="pk-item" href="@Url.Action("List", "Products")"><span class="pk-icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2S5 11 5 16a7 7 0 0 0 14 0c0-5-7-14-7-14Z" /></svg></span><span><strong>جویس</strong><small>مایع مخصوص ویپ</small></span></a><a class="pk-item" href="@Url.Action("List", "Products")"><span class="pk-icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v11l-9 5-9-5V7zM3 7l9 5 9-5M12 12v11M7 5l9 5" /></svg></span><span><strong>سیگار آیکاس</strong><small>فیلترهای حرارتی</small></span></a><a class="pk-item" href="@Url.Action("List", "Products")"><span class="pk-icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v11l-9 5-9-5V7zM3 7l9 5 9-5M12 12v11M7 5l9 5" /></svg></span><span><strong>کویل و کارتریج</strong><small>لوازم مصرفی</small></span></a></div></section><section class="pk-column"><h2>سبک زندگی</h2><p>انتخاب‌های خاص پادکالا</p><div class="pk-items"><a class="pk-item" href="@Url.Action("List", "Products")"><span class="pk-icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 2 2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 15l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" /></svg></span><span><strong>لوازم جانبی</strong><small>تجهیزات و قطعات</small></span></a><a class="pk-item" href="@Url.Action("List", "Products")"><span class="pk-icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2c2 7-4 7-1 12 2-1 3-3 3-5 7 7 3 13-3 13S3 16 7 11c0 3 1 4 2 4-2-6 4-7 4-13Z" /></svg></span><span><strong>فندک</strong><small>مدل‌های خاص</small></span></a><a class="pk-item" href="@Url.Action("List", "Products")"><span class="pk-icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v11l-9 5-9-5V7zM3 7l9 5 9-5M12 12v11M7 5l9 5" /></svg></span><span><strong>زیرسیگاری</strong><small>انتخاب‌های خاص</small></span></a><a class="pk-item" href="@Url.Action("List", "Products")"><span class="pk-icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v9a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 9h2a3 3 0 0 1 0 6h-2M6 2v2M10 2v2M14 2v2" /></svg></span><span><strong>قهوه</strong><small>انتخاب انرژی‌بخش</small></span></a><a class="pk-item" href="@Url.Action("List", "Products")"><span class="pk-icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 2 2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 15l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" /></svg></span><span><strong>عود و جاعودی</strong><small>رایحه و آرامش</small></span></a></div></section>
+            <a class="pk-promo" href="@Url.Action("List", "Products")" aria-label="مشاهده همه محصولات"><img src="@MenuBannerImage(productsBanner, "~/assets/Site/images/home/mega-menu-banner.png")" alt="@(productsBanner?.Title ?? "همه محصولات، مرتب و در دسترس؛ مشاهده همه محصولات پادکالا")" width="318" height="363" decoding="async" /></a>
+            @{
+                var menuGroups = new BeautyEshop.Web.Helpers.BaseViewModelHelper().GetMenuProductGroup();
+                var icons = new[]
+                {
+                    @"<rect x=""7"" y=""2"" width=""10"" height=""20"" rx=""3"" /><path d=""M10 6h4M10 18h4"" />",
+                    @"<path d=""m13 2-9 12h7l-1 8 10-13h-8z"" />",
+                    @"<path d=""M13 2c2 7-4 7-1 12 2-1 3-3 3-5 7 7 3 13-3 13S3 16 7 11c0 3 1 4 2 4-2-6 4-7 4-13Z"" />",
+                    @"<path d=""M12 2S5 11 5 16a7 7 0 0 0 14 0c0-5-7-14-7-14Z"" />",
+                    @"<path d=""m12 2 9 5v11l-9 5-9-5V7zM3 7l9 5 9-5M12 12v11M7 5l9 5"" />",
+                    @"<path d=""m10 2 2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 15l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"" />",
+                    @"<path d=""M4 8h13v9a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 9h2a3 3 0 0 1 0 6h-2M6 2v2M10 2v2M14 2v2"" />"
+                };
+                var iconOrder = new[] { 0, 1, 2, 0, 3, 3, 4, 4, 5, 2, 4, 6, 5 };
+                var defaultIcon = icons[4];
+                var menuItemIndex = 0;
+            }
+            @foreach (var menuGroup in menuGroups)
+            {
+                var parent = menuGroup.ParentProductGroup;
+                var groups = menuGroup.ChildProductGroups;
+                <section class="pk-column">
+                    <h2>@parent.Title</h2>
+                    <p>@parent.MetaDescriptionTag</p>
+                    <div class="pk-items">
+                        @foreach (var group in groups.Any() ? groups : new List<BeautyEshop.Models.Entities.Product.ProductGroup> { parent })
+                        {
+                            var icon = menuItemIndex < iconOrder.Length ? icons[iconOrder[menuItemIndex]] : defaultIcon;
+                            menuItemIndex++;
+                            var categoryUrl = BeautyEshop.Web.Helpers.BaseViewModelHelper.GetProductCategoryUrl(group);
+                            <a class="pk-item" href="@Url.Content("~" + categoryUrl)">
+                                <span class="pk-icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">@Html.Raw(icon)</svg></span>
+                                <span><strong>@group.Title</strong><small>@group.MetaDescriptionTag</small></span>
+                            </a>
+                        }
+                    </div>
+                </section>
+            }
         </div>
 
         <div class="pk-wrap pk-mega pk-brands-mega" id="pk-brands" aria-labelledby="pk-brands-trigger" hidden>
-            <a class="pk-promo pk-brands-promo" href="#" aria-label="مشاهده همه برندها"><img src="@AssetVersion.Url("~/assets/Site/images/home/brands-menu-banner.svg")" alt="برندهای منتخب؛ اصل‌ها را از اصل بخواه" width="342" height="347" decoding="async" /></a>
+            <a class="pk-promo pk-brands-promo" href="@Url.Action("List", "Brand")" aria-label="مشاهده همه برندها"><img src="@MenuBannerImage(brandsBanner, "~/assets/Site/images/home/brands-menu-banner.svg")" alt="@(brandsBanner?.Title ?? "برندهای منتخب؛ اصل‌ها را از اصل بخواه")" width="342" height="347" decoding="async" /></a>
             <div class="pk-brand-grid" aria-label="برندهای فروشگاه">
-                <a class="pk-brand-card pk-brand-popular" href="#"><strong lang="en" dir="ltr">VAPORESSO</strong><small>محبوب</small></a>
-                <a class="pk-brand-card pk-brand-popular" href="#"><strong lang="en" dir="ltr">VOOPOO</strong><small>محبوب</small></a>
-                <a class="pk-brand-card pk-brand-popular" href="#"><strong lang="en" dir="ltr">GEEKVAPE</strong><small>محبوب</small></a>
-
-                <a class="pk-brand-card" href="#"><strong lang="en" dir="ltr">LOST VAPE</strong><small>مشاهده محصولات</small></a>
-                <a class="pk-brand-card" href="#"><strong lang="en" dir="ltr">NASTY</strong><small>مشاهده محصولات</small></a>
-                <a class="pk-brand-card" href="#"><strong lang="en" dir="ltr">ELFBAR</strong><small>مشاهده محصولات</small></a>
-                <a class="pk-brand-card" href="#"><strong lang="en" dir="ltr">VOZOL</strong><small>مشاهده محصولات</small></a>
-                <a class="pk-brand-card" href="#"><strong lang="en" dir="ltr">MESBAH</strong><small>مشاهده محصولات</small></a>
+                @{
+                    var menuBrands = ViewBag.HomeBrands as IEnumerable<BeautyEshop.Models.Entities.Product.Brand>;
+                    var brandIndex = 0;
+                }
+                @if (menuBrands != null)
+                {
+                    foreach (var brand in menuBrands.Take(8))
+                    {
+                        var featured = brandIndex++ < 3;
+                        <a class="pk-brand-card @(featured ? "pk-brand-popular" : "")" href="@Url.Action("ListByBrand", "Products", new { urlParam = brand.UrlParam })"><strong lang="en" dir="ltr">@(brand.TitleEn ?? brand.Title)</strong><small>@(featured ? "محبوب" : "مشاهده محصولات")</small></a>
+                    }
+                }
             </div>
         </div>
     </header>
@@ -72,10 +132,10 @@
         </div>
         <nav class="pk-mobile-content" aria-label="منوی موبایل">
             <ul class="pk-mobile-list" data-mobile-page="root">
-                <li><a href="#">صفحه اصلی</a></li>
+                <li><a href="@Url.Content("~/")">صفحه اصلی</a></li>
                 <li><button type="button" data-mobile-target="products"><span>محصولات</span><svg class="pk-mobile-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button></li>
                 <li><button type="button" data-mobile-target="brands"><span>برندها</span><svg class="pk-mobile-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button></li>
-                <li><a href="#">خرید اقساطی</a></li>
+                <li><a href="@Url.Action("List", "Products", new { installment = "true" })">خرید اقساطی</a></li>
                 <li><a href="@Url.Action("Wholesale", "Home")">خرید عمده</a></li>
             </ul>
         </nav>
@@ -86,7 +146,7 @@
             <h2 id="pk-search-title">جستجو</h2>
             <button class="pk-search-close" type="button" aria-label="بستن جستجو"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg></button>
         </div>
-        <form class="pk-overlay-search-form" action="/Products/ListBySearch" method="get" role="search">
+        <form class="pk-overlay-search-form" action="@Url.Content("~/Products/ListBySearch")" method="get" role="search">
             <button class="pk-overlay-submit" type="submit" aria-label="جستجوی محصولات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg></button>
             <input id="pk-overlay-search-input" name="searchParam" type="search" placeholder="جستجو در محصولات و برندها..." aria-label="عبارت جستجو" autocomplete="off" enterkeyhint="search" />
             <button class="pk-search-clear" type="button" aria-label="پاک کردن جستجو" hidden>×</button>
@@ -109,22 +169,23 @@
         <div class="pk-wrap">
             <div class="pk-footer-grid">
                 <div class="pk-footer-about">
-                    <a class="pk-footer-brand" href="#" aria-label="پادکالا"><img src="~/assets/Site/images/home/podkalaLogo.png" alt="" width="54" height="54" loading="lazy" decoding="async" /><span><strong>پادکالا</strong><small>انتخاب خاص، خرید مطمئن</small></span></a>
+                    <a class="pk-footer-brand" href="@Url.Content("~/")" aria-label="پادکالا"><img src="~/assets/Site/images/home/podkalaLogo.png" alt="" width="54" height="54" loading="lazy" decoding="async" /><span><strong>پادکالا</strong><small>انتخاب خاص، خرید مطمئن</small></span></a>
                     <p>انتخاب آسان، خرید مطمئن و همراهی در تمام مراحل خرید.</p>
                     <address class="pk-footer-contact">
                         <span><strong>نشانی</strong> تهران، میدان ولیعصر، کوچه ولدی، پلاک ۴۸، درب اداری شمالی مجتمع ولی عصر، طبقه ۶، واحد ۳۶</span>
                         <span><strong>پشتیبانی</strong> <a href="tel:02143000244" dir="ltr">02143000244</a></span>
                     </address>
                 </div>
-                <nav class="pk-footer-links" aria-labelledby="pk-footer-quick-title"><h2 id="pk-footer-quick-title">دسترسی سریع</h2><ul><li><a href="#">فروشگاه</a></li><li><a href="#">خرید اقساطی</a></li><li><a href="@Url.Action("Wholesale", "Home")">خرید عمده</a></li><li><a href="@Url.Content("~/blog")">مجله پادکالا</a></li></ul></nav>
-                <nav class="pk-footer-links" aria-labelledby="pk-footer-help-title"><h2 id="pk-footer-help-title">خدمات مشتریان</h2><ul><li><a href="#">راهنمای خرید</a></li><li><a href="@Url.Action("AboutUs", "Home")">درباره ما</a></li><li><a href="@Url.Action("AboutUs", "Home")">ارسال و بازگشت</a></li><li><a href="#">ضمانت اصالت</a></li><li><a href="@Url.Action("ContactUs", "Home")">تماس با ما</a></li></ul></nav>
+                <nav class="pk-footer-links" aria-labelledby="pk-footer-quick-title"><h2 id="pk-footer-quick-title">دسترسی سریع</h2><ul><li><a href="@Url.Action("List", "Products")">فروشگاه</a></li><li><a href="@Url.Action("List", "Products", new { installment = "true" })">خرید اقساطی</a></li><li><a href="@Url.Action("Wholesale", "Home")">خرید عمده</a></li><li><a href="@Url.Content("~/blog")">مجله پادکالا</a></li></ul></nav>
+                <nav class="pk-footer-links" aria-labelledby="pk-footer-help-title"><h2 id="pk-footer-help-title">خدمات مشتریان</h2><ul><li><a href="@Url.Action("Faq", "Home")">راهنمای خرید</a></li><li><a href="@Url.Action("AboutUs", "Home")">درباره ما</a></li><li><a href="@Url.Action("AboutUs", "Home")">ارسال و بازگشت</a></li><li><a href="@Url.Action("Faq", "Home")">ضمانت اصالت</a></li><li><a href="@Url.Action("ContactUs", "Home")">تماس با ما</a></li></ul></nav>
                 <div class="pk-footer-newsletter">
                     <h2>از پیشنهادهای خاص جا نمونی</h2>
                     <p>شماره موبایلت را وارد کن تا تخفیف‌ها را زودتر ببینی.</p>
-                    <form class="pk-newsletter-form">
+                    <form class="pk-newsletter-form" action="@Url.Action("SubscribeNewsletter", "Home")" method="post">
                         <label class="pk-sr-only" for="pk-newsletter-phone">شماره موبایل</label>
-                        <input id="pk-newsletter-phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="۰۹۱۲ ۱۲۳ ۴۵۶۷" pattern="(09[0-9]{9}|۰۹[۰-۹]{9})" required aria-describedby="pk-newsletter-status" />
+                        <input id="pk-newsletter-phone" name="phoneNumber" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="۰۹۱۲ ۱۲۳ ۴۵۶۷" required aria-describedby="pk-newsletter-status" />
                         <button type="submit">عضویت</button>
+                        @Html.AntiForgeryToken()
                     </form>
                     <p class="pk-newsletter-status" id="pk-newsletter-status" role="status"></p>
                 </div>

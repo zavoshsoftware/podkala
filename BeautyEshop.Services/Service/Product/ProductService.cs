@@ -68,7 +68,8 @@ namespace Services.Service
         public IQueryable<Product> GetProductListLvl1(long productGroupId)
         {
             return _product.GetActiveEntites(
-                p => (p.ProductGroupId == productGroupId || p.ProductGroup.Parent.Parent.Id == productGroupId)
+                p => (p.ProductGroupId == productGroupId || p.ProductGroup.ParentId == productGroupId
+                     || p.ProductGroup.Parent.ParentId == productGroupId)
                      && p.ParentId == null,
                 ProductListIncludes);
         }

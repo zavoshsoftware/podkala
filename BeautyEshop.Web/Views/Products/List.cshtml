@@ -1,7 +1,16 @@
 ﻿@model BeautyEshop.Web.ViewModels.Product.ProductListViewModel
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewBag.Title = "فروشگاه پادکالا";
+    ViewBag.Title = ViewBag.Title ?? "فروشگاه پادکالا";
+    var heading = (string)ViewBag.CatalogHeading ?? (Model.ProductGroup == null ? "همه محصولات" : Model.ProductGroup.Title);
+    var products = Model.Products ?? new List<BeautyEshop.Models.Entities.Product.Product>();
+    var groups = Model.SidebarProductGroups ?? new List<BeautyEshop.Models.Entities.Product.ProductGroup>();
+    var maxPrice = (decimal)ViewBag.MaxCatalogPrice;
+    var currentPrice = Request.QueryString["price"] ?? maxPrice.ToString("0");
+    var currentCategory = Request.QueryString["category"] ?? "all";
+    var currentSort = Request.QueryString["sort"] ?? "";
+    var total = (int)ViewBag.CatalogTotal;
+    var installment = ViewBag.InstallmentEnabled == true;
 }
 
 @section styles {
@@ -16,149 +25,74 @@
     </nav>
     <p class="eyebrow">فروشگاه پادکالا</p>
     <section class="pk-list-heading" aria-labelledby="pk-list-title">
-        <h2 id="pk-list-title">همه محصولات</h2>
-        <p>۶ محصول منتخب و اورجینال</p>
+        <h2 id="pk-list-title">@heading</h2>
+        <p>@total.ToString("N0") محصول</p>
     </section>
 
     <div class="pk-catalog">
         <form class="pk-filters" id="pk-list-filters">
             <div class="pk-filter-title"><h2>فیلتر محصولات</h2><button type="reset">پاک کردن</button></div>
-            <fieldset><legend>جست‌وجو</legend><input class="pk-filter-search" type="search" name="query" aria-label="جست‌وجوی نام محصول یا برند" placeholder="نام محصول یا برند" /></fieldset>
+            <fieldset><legend>جست‌وجو</legend><input class="pk-filter-search" type="search" name="query" value="@Request.QueryString["query"]" aria-label="جست‌وجوی نام محصول یا برند" placeholder="نام محصول یا برند" /></fieldset>
             <fieldset class="pk-filter-collapse"><legend><span class="pk-filter-desktop-title">دسته‌بندی</span><button class="pk-filter-toggle" type="button" aria-expanded="false" aria-controls="pk-filter-category">دسته‌بندی<svg class="pk-filter-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></button></legend><div class="pk-filter-options" id="pk-filter-category">
-                <label><input type="radio" name="category" value="all" checked />همه</label>
-                <label><input type="radio" name="category" value="PodSystem" />پاد سیستم</label>
-                <label><input type="radio" name="category" value="DisposablePod" />پاد یک‌بار مصرف</label>
-                <label><input type="radio" name="category" value="vape" />ویپ</label>
+                <label><input type="radio" name="category" value="all" checked="@(currentCategory == "all")" />همه</label>
+                @foreach (var group in groups)
+                {
+                    <label><input type="radio" name="category" value="@group.Id" checked="@(currentCategory == group.Id.ToString())" />@group.Title</label>
+                }
             </div></fieldset>
-            <fieldset class="pk-filter-collapse"><legend><span class="pk-filter-desktop-title">نوع خرید</span><button class="pk-filter-toggle" type="button" aria-expanded="false" aria-controls="pk-filter-purchase">نوع خرید<svg class="pk-filter-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></button></legend><div class="pk-filter-options" id="pk-filter-purchase"><label><input type="checkbox" name="installment" />فقط خرید اقساطی</label><label><input type="checkbox" name="available" />فقط کالاهای موجود</label></div></fieldset>
-            <fieldset><legend>بازه قیمت</legend><input type="range" name="price" min="0" max="9000000" step="100000" value="9000000" aria-label="حداکثر قیمت به تومان" /><output class="pk-filter-price" id="pk-price-label">تا ۹٬۰۰۰٬۰۰۰ تومان</output></fieldset>
+            <fieldset class="pk-filter-collapse"><legend><span class="pk-filter-desktop-title">نوع خرید</span><button class="pk-filter-toggle" type="button" aria-expanded="false" aria-controls="pk-filter-purchase">نوع خرید<svg class="pk-filter-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></button></legend><div class="pk-filter-options" id="pk-filter-purchase"><label><input type="checkbox" name="installment" checked="@(Request.QueryString["installment"] == "true")" />فقط خرید اقساطی</label><label><input type="checkbox" name="available" checked="@(Request.QueryString["available"] == "true")" />فقط کالاهای موجود</label></div></fieldset>
+            <fieldset><legend>بازه قیمت</legend><input type="range" name="price" min="0" max="@maxPrice.ToString("0")" step="100000" value="@currentPrice" aria-label="حداکثر قیمت به تومان" /><output class="pk-filter-price" id="pk-price-label">تا ۹٬۰۰۰٬۰۰۰ تومان</output></fieldset>
         </form>
         <div class="pk-catalog-results">
-            <div class="pk-catalog-toolbar"><span id="pk-list-count">نمایش همه ۶ محصول</span><select id="pk-list-sort" aria-label="مرتب‌سازی محصولات"><option value="popular">محبوب‌ترین</option><option value="cheap">ارزان‌ترین</option><option value="expensive">گران‌ترین</option></select></div>
+            <div class="pk-catalog-toolbar"><span id="pk-list-count">نمایش @total.ToString("N0") محصول</span><select id="pk-list-sort" aria-label="مرتب‌سازی محصولات"><option value="">محبوب‌ترین</option><option value="cheapest" selected="@(currentSort == "cheapest")">ارزان‌ترین</option><option value="most-expensive" selected="@(currentSort == "most-expensive")">گران‌ترین</option></select></div>
             <div class="pk-catalog-grid" id="pk-list-grid">
-                <article class="pk-list-card" data-price="2750000" data-category="PodSystem" data-installment="true" data-rank="0">
+                @foreach (var product in products)
+                {
+                    var discount = product.IsInPromotion && product.DiscountAmount.HasValue;
+                    var price = (discount ? product.DiscountAmount : product.Amount) ?? 0m;
+                <article class="pk-list-card" data-product-id="@product.Id" data-price="@price.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-category="@product.ProductGroupId" data-installment="@(installment ? "true" : "false")" data-available="@(product.IsAvailable && product.Quantity > 0 ? "true" : "false")">
                     <div class="pk-list-photo">
-                        <img src="@Url.Content("~/assets/Site/images/products/watermelon-ice.jpg")" alt="تصویر نمونه محصول" loading="lazy" width="300" height="300" />
-                        <button class="pk-list-action pk-list-favorite" type="button" aria-label="علاقه‌مندی: پاد ویپرسو XROS 6 Mini" aria-pressed="false">
+                        <img src="@(string.IsNullOrWhiteSpace(product.ImageUrl) ? null : Url.Content(product.ImageUrl))" alt="@product.Title" loading="lazy" width="300" height="300" />
+                        <button class="pk-list-action pk-list-favorite" type="button" aria-label="علاقه‌مندی: @product.Title" aria-pressed="false">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg>
                         </button>
                         <div class="pk-list-badges">
-                            <span>۱۱٪ تخفیف</span>
-                            <span class="pk-installment">۴ قسط</span>
+                            @if (discount && product.DiscountPercent > 0) { <span>@product.DiscountPercent.Value.ToString("0")٪ تخفیف</span> }
+                            @if (installment) { <span class="pk-installment">۴ قسط</span> }
                         </div>
                     </div>
-                    <div class="pk-list-meta"><span>VAPORESSO</span></div>
-                    <h3><a href="@Url.RouteUrl("ProductDetails")">پاد ویپرسو XROS 6 Mini</a></h3>
+                    <div class="pk-list-meta"><span>@(product.Brand == null ? "" : product.Brand.Title)</span></div>
+                    <h3><a href="@Url.Action("Details", "Products", new { urlParam = product.UrlParam })">@product.Title</a></h3>
                     <div class="pk-list-price-row">
                         <div class="pk-list-price">
-                            <del>۳٬۱۰۰٬۰۰۰ تومان</del>
-                            <strong>۲٬۷۵۰٬۰۰۰</strong><small>تومان</small>
+                            @if (discount) { <del>@product.AmountStr تومان</del> }
+                            <strong>@price.ToString("N0")</strong><small>تومان</small>
                         </div>
-                        <button class="pk-list-action pk-list-add" type="button" aria-label="افزودن پاد ویپرسو XROS 6 Mini به سبد نمایشی" aria-pressed="false">
+                        <button class="pk-list-action pk-list-add" type="button" aria-label="افزودن @product.Title به سبد خرید" aria-pressed="false">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
                         </button>
                     </div>
-                    <div class="pk-list-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>۶۸۷٬۵۰۰ تومان</strong></div>
+                    @if (installment) { <div class="pk-list-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>@((price / 4).ToString("N0")) تومان</strong></div> }
                 </article>
-                <article class="pk-list-card" data-price="1890000" data-category="DisposablePod" data-installment="true" data-rank="1">
-                    <div class="pk-list-photo">
-                        <img src="@Url.Content("~/assets/Site/images/products/Full-Colors-1.jpg")" alt="تصویر نمونه محصول" loading="lazy" width="300" height="300" />
-                        <button class="pk-list-action pk-list-favorite" type="button" aria-label="علاقه‌مندی: پاد ویپرسو XROS 5 Nano" aria-pressed="false">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg>
-                        </button>
-                        <div class="pk-list-badges">
-                            <span class="pk-installment">۴ قسط</span>
-                        </div>
-                    </div>
-                    <div class="pk-list-meta"><span>VAPORESSO</span></div>
-                    <h3><a href="/search/%D9%BE%D8%A7%D8%AF%20%D9%88%DB%8C%D9%BE%D8%B1%D8%B3%D9%88%20XROS%205%20Nano">پاد ویپرسو XROS 5 Nano</a></h3>
-                    <div class="pk-list-price-row">
-                        <div class="pk-list-price"><del></del><strong>۱٬۸۹۰٬۰۰۰</strong><small>تومان</small></div>
-                        <button class="pk-list-action pk-list-add" type="button" aria-label="افزودن پاد ویپرسو XROS 5 Nano به سبد نمایشی" aria-pressed="false">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-                        </button>
-                    </div>
-                    <div class="pk-list-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>۴۷۲٬۵۰۰ تومان</strong></div>
-                </article>
-                <article class="pk-list-card" data-price="2450000" data-category="vape" data-installment="true" data-rank="2">
-                    <div class="pk-list-photo">
-                        <img src="@Url.Content("~/assets/Site/images/products/1.png")" alt="تصویر نمونه محصول" loading="lazy" width="300" height="300" />
-                        <button class="pk-list-action pk-list-favorite" type="button" aria-label="علاقه‌مندی: پاد ویپرسو XROS 5 Nano" aria-pressed="false">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg>
-                        </button><div class="pk-list-badges">
-                            <span>۱۲٪ تخفیف</span><span class="pk-installment">۴ قسط</span>
-                        </div>
-                    </div>
-                    <div class="pk-list-meta"><span>GEEKVAPE</span></div>
-                    <h3><a href="/search/%D9%BE%D8%A7%D8%AF%20%DA%AF%DB%8C%DA%A9%20%D9%88%DB%8C%D9%BE%20Sonder%20Q2">پاد گیک ویپ Sonder Q2</a></h3>
-                    <div class="pk-list-price-row">
-                        <div class="pk-list-price">
-                            <del>۲٬۸۰۰٬۰۰۰ تومان</del><strong>۲٬۴۵۰٬۰۰۰</strong><small>تومان</small>
-                        </div>
-                        <button class="pk-list-action pk-list-add" type="button" aria-label="افزودن پاد گیک ویپ Sonder Q2 به سبد نمایشی" aria-pressed="false">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-                        </button>
-                    </div>
-                    <div class="pk-list-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>۶۱۲٬۵۰۰ تومان</strong></div>
-                </article>
-                <article class="pk-list-card" data-price="3290000" data-category="PodSystem" data-installment="false" data-rank="3">
-                    <div class="pk-list-photo">
-                        <img src="@Url.Content("~/assets/Site/images/products/Ursa-Nano-Pro-2-Cover.webp")" alt="تصویر نمونه محصول" loading="lazy" width="300" height="300" />
-                        <button class="pk-list-action pk-list-favorite" type="button" aria-label="علاقه‌مندی: پاد لاست ویپ Ursa Nano Pro 2" aria-pressed="false">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg>
-                        </button>
-                        <div class="pk-list-badges">
-                        </div>
-                    </div>
-                    <div class="pk-list-meta"><span>LOST VAPE</span></div>
-                    <h3><a href="/search/%D9%BE%D8%A7%D8%AF%20%D9%84%D8%A7%D8%B3%D8%AA%20%D9%88%DB%8C%D9%BE%20Ursa%20Nano%20Pro%202">پاد لاست ویپ Ursa Nano Pro 2</a></h3>
-                    <div class="pk-list-price-row">
-                        <div class="pk-list-price">
-                            <del></del><strong>۳٬۲۹۰٬۰۰۰</strong><small>تومان</small>
-                        </div>
-                        <button class="pk-list-action pk-list-add" type="button" aria-label="افزودن پاد لاست ویپ Ursa Nano Pro 2 به سبد نمایشی" aria-pressed="false">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-                        </button>
-                    </div>
-                    <div class="pk-list-payment"><span>پرداخت نقدی</span></div>
-                </article>
-                <article class="pk-list-card" data-price="1590000" data-category="DisposablePod" data-installment="true" data-rank="4">
-                    <div class="pk-list-photo">
-                        <img src="@Url.Content("~/assets/Site/images/products/01-1.jpg")" alt="تصویر نمونه محصول" loading="lazy" width="300" height="300" />
-                        <button class="pk-list-action pk-list-favorite" type="button" aria-label="علاقه‌مندی: پاد یک‌بار مصرف ۴۰۰۰۰ پاف وزول" aria-pressed="false">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg>
-                        </button>
-                        <div class="pk-list-badges">
-                            <span>۱۲٪ تخفیف</span><span class="pk-installment">۴ قسط</span>
-                        </div>
-                    </div>
-                    <div class="pk-list-meta"><span>VOZOL</span></div>
-                    <h3><a href="/search/%D9%BE%D8%A7%D8%AF%20%DB%8C%DA%A9%E2%80%8C%D8%A8%D8%A7%D8%B1%20%D9%85%D8%B5%D8%B1%D9%81%20%DB%B4%DB%B0%DB%B0%DB%B0%DB%B0%20%D9%BE%D8%A7%D9%81%20%D9%88%D8%B2%D9%88%D9%84">پاد یک‌بار مصرف ۴۰۰۰۰ پاف وزول</a></h3>
-                    <div class="pk-list-price-row">
-                        <div class="pk-list-price"><del>۱٬۸۰۰٬۰۰۰ تومان</del><strong>۱٬۵۹۰٬۰۰۰</strong><small>تومان</small></div>
-                        <button class="pk-list-action pk-list-add" type="button" aria-label="افزودن پاد یک‌بار مصرف ۴۰۰۰۰ پاف وزول به سبد نمایشی" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
-                    </div>
-                    <div class="pk-list-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>۳۹۷٬۵۰۰ تومان</strong></div>
-                </article>
-                <article class="pk-list-card" data-price="3650000" data-category="vape" data-installment="true" data-rank="5">
-                    <div class="pk-list-photo">
-                        <img src="@Url.Content("~/assets/Site/images/products/Shiny-Silver.webp")" alt="تصویر نمونه محصول" loading="lazy" width="300" height="300" />
-                        <button class="pk-list-action pk-list-favorite" type="button" aria-label="علاقه‌مندی: پاد یک‌بار مصرف ۱۱۰۰۰ پاف BRO" aria-pressed="false">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg>
-                        </button>
-                        <div class="pk-list-badges">
-                            <span class="pk-installment">۴ قسط</span>
-                        </div>
-                    </div>
-                    <div class="pk-list-meta"><span>BRO</span></div>
-                    <h3><a href="/search/%D9%BE%D8%A7%D8%AF%20%DB%8C%DA%A9%E2%80%8C%D8%A8%D8%A7%D8%B1%20%D9%85%D8%B5%D8%B1%D9%81%20%DB%B1%DB%B1%DB%B0%DB%B0%DB%B0%20%D9%BE%D8%A7%D9%81%20BRO">پاد یک‌بار مصرف ۱۱۰۰۰ پاف BRO</a></h3>
-                    <div class="pk-list-price-row">
-                        <div class="pk-list-price"><del></del><strong>۳٬۶۵۰٬۰۰۰</strong><small>تومان</small></div>
-                        <button class="pk-list-action pk-list-add" type="button" aria-label="افزودن پاد یک‌بار مصرف ۱۱۰۰۰ پاف BRO به سبد نمایشی" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
-                    </div>
-                    <div class="pk-list-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>۹۱۲٬۵۰۰ تومان</strong></div>
-                </article>
-            </div><p class="pk-catalog-status" id="pk-catalog-status" role="status" aria-live="polite"></p>
+                }
+            </div>
+            @if (Model.PageItems != null && Model.PageItems.Count > 1)
+            {
+                <nav aria-label="صفحات محصولات" data-catalog-pages>
+                    @foreach (var page in Model.PageItems)
+                    {
+                        if (page.PageId < 1) { <span>…</span> }
+                        else if (page.IsCurrentPage) { <span aria-current="page">@page.PageId</span> }
+                        else
+                        {
+                            var query = HttpUtility.ParseQueryString(Request.Url.Query);
+                            query["pageId"] = page.PageId.ToString();
+                            <a href="@(Request.Path + "?" + query.ToString())">@page.PageId</a>
+                        }
+                    }
+                </nav>
+            }
+            <p class="pk-catalog-status" id="pk-catalog-status" role="status" aria-live="polite">@(total == 0 ? "محصولی با این فیلترها پیدا نشد." : "")</p>
         </div>
     </div>
 </div>

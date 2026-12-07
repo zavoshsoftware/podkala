@@ -1,39 +1,23 @@
-﻿        <aside class="pk-magazine-sidebar" aria-label="جست‌وجو و نوشته‌های اخیر">
+﻿@model IEnumerable<BeautyEshop.Models.Entities.Blog.Blog>
+        <aside class="pk-magazine-sidebar" aria-label="جست‌وجو و نوشته‌های اخیر">
             <form action="@Url.Content("~/blog")" method="get" role="search">
                 <label for="magazine-search">جست‌وجو در مجله</label>
                 <input id="magazine-search" name="q" type="search" placeholder="جست‌وجوی مقاله" />
             </form>
             <h2>نوشته‌های اخیر</h2>
             <ul>
+                @foreach (var article in Model)
+                {
                 <li>
-                    <a href="/blog/detail/magazine-1" aria-label="مشاهده نوشته">
-                        <img src="/assets/Site/images/products/پادیا-300x200.jpg" alt="" width="64" height="48" loading="lazy" />
+                    <a href="@Url.Action("Details", "Blogs", new { urlParam = article.UrlParam })" aria-label="مشاهده نوشته">
+                        <img src="@(string.IsNullOrWhiteSpace(article.ImageUrl) ? null : Url.Content(article.ImageUrl))" alt="" width="64" height="48" loading="lazy" />
                         <div>
-                            <h3>چرا پادم طعم سوختگی میده؟ (۳ اشتباهی که کویل و کارتریج را زیر ۳ روز می‌سوزاند)</h3>
-                            <p class="pk-magazine-excerpt"> تصور کنید به‌تازگی کارتریج پاد خود را عوض کرده‌اید، اما هنوز چند روز نگذشته که طعم ناخوشایند سوختگی احساس می‌ک...</p>
-                            <time>۱ آذر ۱۴۰۵</time>
+                            <h3>@article.Title</h3>
+                            <p class="pk-magazine-excerpt">@article.Summary</p>
+                            <time>@article.CreationDate.ToString("yyyy/MM/dd", System.Globalization.CultureInfo.GetCultureInfo("fa-IR"))</time>
                         </div>
                     </a>
                 </li>
-                <li>
-                    <a href="/blog/detail/magazine-2" aria-label="مشاهده نوشته">
-                        <img src="/assets/Site/images/products/پادکا1ا-300x200.jpg" alt="" width="64" height="48" loading="lazy" />
-                        <div>
-                            <h3>چرا پادم طعم سوختگی میده؟ (۳ اشتباهی که کویل و کارتریج را زیر ۳ روز می‌سوزاند)</h3>
-                            <p class="pk-magazine-excerpt"> تصور کنید به‌تازگی کارتریج پاد خود را عوض کرده‌اید، اما هنوز چند روز نگذشته که طعم ناخوشایند سوختگی احساس می‌ک...</p>
-                            <time>۲۸ آبان ۱۴۰۵</time>
-                        </div>
-                    </a>
-                </li>
-                <li>
-                    <a href="/blog/detail/magazine-3" aria-label="مشاهده نوشته">
-                        <img src="/assets/Site/images/products/پاد-ظعم-سوختگی-میده-300x200.jpg" alt="" width="64" height="48" loading="lazy" />
-                        <div>
-                            <h3>چرا پادم طعم سوختگی میده؟ (۳ اشتباهی که کویل و کارتریج را زیر ۳ روز می‌سوزاند)</h3>
-                            <p class="pk-magazine-excerpt"> تصور کنید به‌تازگی کارتریج پاد خود را عوض کرده‌اید، اما هنوز چند روز نگذشته که طعم ناخوشایند سوختگی احساس می‌ک...</p>
-                            <time>۱۶ آبان ۱۴۰۵</time>
-                        </div>
-                    </a>
-                </li>
+                }
             </ul>
         </aside>

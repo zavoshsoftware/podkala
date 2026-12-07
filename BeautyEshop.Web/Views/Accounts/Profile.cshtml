@@ -42,7 +42,15 @@
         }
         else if (activeTab == "orders")
         {
-            @Html.Partial("_OrdersPartial", (object)null)
+            @Html.Action("Orders", "Accounts", new { order = Request.QueryString["order"] })
+        }
+        else if (activeTab == "favorites")
+        {
+            @Html.Action("Favorites", "Accounts")
+        }
+        else if (activeTab == "addresses")
+        {
+            @Html.Action("Addresses", "Accounts")
         }
     </div>
 </section>

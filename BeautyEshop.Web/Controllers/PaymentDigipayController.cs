@@ -66,7 +66,7 @@ namespace BeautyEshop.Web.Controllers
                     cellNumber = order.User.PhoneNumber,
                     amount = order.TotalAmount * 10,
                     providerId = order.Id.ToString(),
-                    callbackUrl = $"https://zheenbeauty.com/PaymentDigipay/CallBack/{order.Id}",
+                    callbackUrl = Url.Action("CallBack", "PaymentDigipay", new { orderCode = order.Id }, Request.Url.Scheme),
                     basketDetailsDto = basketDetailsDto
                 };
                 var json = JsonConvert.SerializeObject(payload);

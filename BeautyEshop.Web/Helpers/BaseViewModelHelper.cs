@@ -22,47 +22,46 @@ namespace BeautyEshop.Web.Helpers
         [OutputCache(Duration = 3600, VaryByParam = "none")]
         public List<MenuProductGroup> GetMenuProductGroup()
         {
-            List<MenuProductGroup> menuItems = new List<MenuProductGroup>();
-
             List<ProductGroup> productGroups = db.ProductGroups
-                .Where(c => c.ParentId == null && c.IsDeleted == false && c.IsActive).OrderBy(c => c.Order).ToList();
+                .Where(group => !group.IsDeleted && group.IsActive && group.UrlParam != null && group.UrlParam.Trim() != "")
+                .OrderBy(group => group.Order).ThenBy(group => group.Id).ToList();
+            var groupsByParent = productGroups.ToLookup(group => group.ParentId);
 
-            foreach (ProductGroup productGroup in productGroups)
+            return groupsByParent[null].Select(group => new MenuProductGroup
             {
-                List<ProductGroup> simpleGroups = new List<ProductGroup>();
-
-                //if (!db.ProductGroups.Any(c =>
-                //    c.Parent.ParentId == productGroup.Id && c.IsDeleted == false && c.IsActive))
-                    
-                    menuItems.Add(new MenuProductGroup()
-                    {
-                        ParentProductGroup = productGroup,
-                        ChildProductGroups = GetChildren(productGroup.Id),
-
-                    });
-            }
-            return menuItems;
+                ParentProductGroup = group,
+                ChildProductGroups = groupsByParent[group.Id]
+                    .SelectMany(child => new[] { child }.Concat(groupsByParent[child.Id])).ToList()
+            }).ToList();
         }
         [OutputCache(Duration = 3600, VaryByParam = "none")]
         public List<PopularProductGroup> GetPopularProductGroup()
         {
             List<ProductGroup> productGroups = db.ProductGroups
-                .Where(c => c.IsPopularCategory&& c.IsDeleted == false && c.IsActive).OrderBy(c => c.Order).ToList();
+                .Include(group => group.Parent.Parent)
+                .Where(group => group.IsPopularCategory && !group.IsDeleted && group.IsActive)
+                .OrderBy(group => group.Order).ThenBy(group => group.Id).ToList();
 
-            List<PopularProductGroup> result = new List<PopularProductGroup>();
-            foreach (ProductGroup productGroup in productGroups)
+            return productGroups.Where(HasCategoryUrl).Select(group => new PopularProductGroup
             {
-                 
-                    result.Add(new PopularProductGroup()
-                    {
-                     Title = productGroup.Title,
-                     Url = GetProductCategoryUrl(productGroup)
-                    });
-            }
-            return result;
+                Title = group.Title,
+                Description = group.MetaDescriptionTag,
+                Url = GetProductCategoryUrl(group)
+            }).ToList();
         }
 
-        public string GetProductCategoryUrl(ProductGroup productGroup)
+        public static bool HasCategoryUrl(ProductGroup group)
+        {
+            var depth = 0;
+            for (var current = group; current != null; current = current.Parent)
+            {
+                if (++depth > 3 || !current.IsActive || current.IsDeleted || string.IsNullOrWhiteSpace(current.UrlParam))
+                    return false;
+            }
+            return true;
+        }
+
+        public static string GetProductCategoryUrl(ProductGroup productGroup)
         {
             if (productGroup.ParentId == null)
                 return "/category/" + productGroup.UrlParam;
@@ -160,15 +159,8 @@ namespace BeautyEshop.Web.Helpers
             {
                 string[] productItem = basketItems[i].Split('^');
 
-                if (productItem[1] != "undefined" && productItem[1] != "0" && productItem[1] != "")
-                {
-                    int qty = Convert.ToInt32(productItem[1]);
-
-                    if (qty > 0)
-                    {
-                        productCount++;
-                    }
-                }
+                if (productItem.Length == 2 && int.TryParse(productItem[1], out int quantity) && quantity > 0)
+                    productCount++;
             }
 
             return productCount;

@@ -28,177 +28,70 @@ namespace BeautyEshop.Web.Controllers
         [Route("category/{*path}")]
         public ActionResult List(string path, string sort, int? pageId)
         {
-            Helpers.ProductHelper productHelper = new Helpers.ProductHelper();
-            if (pageId == null)
-                pageId = 1;
-            ViewBag.PageId = pageId;
-            ProductListViewModel result = new ProductListViewModel();
-            List<_BreadcrumpViewModel> Breadcrump = new List<_BreadcrumpViewModel>();
-            // جدا کردن سطح‌های مختلف از مسیر URL
-            var levels = path?.Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries) ?? Array.Empty<string>();
-            IQueryable<Product> products = null;
-            ProductGroup productGroup = new ProductGroup();
-            // تعداد سطوح قابل قبول بین 1 تا 3 است
-            if (levels.Length < 1 || levels.Length > 3)
-                return View(result);
+            var levels = (path ?? "").Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries);
+            if (levels.Length == 0)
+                return View(BuildCatalog(_service._product.GetActiveEntites(p => p.ParentId == null,
+                    new List<string> { "Brand", "Products", "ProductGroup" }), sort, pageId));
+            if (levels.Length > 3)
+                return HttpNotFound();
 
-            // دریافت گروه‌های محصول برای هر سطح - قبلاً با GetActiveEntites() کل جدول
-            // ProductGroups لود می‌شد به حافظه و بعد توش فیلتر می‌شد؛ الان مستقیم یه WHERE
-            // توی دیتابیس اجرا می‌شه
-            var productGroups = levels
-                .Select(urlParam => _service._productGroup
-                    .FirstOrDefault(c => c.UrlParam == urlParam && c.IsActive))
-                .ToList();
-
-
-
-
-
-            int breadcrumpIndex = 1;
-            foreach (var productGroupItem in productGroups)
+            ProductGroup group = null;
+            foreach (var level in levels)
             {
-
-                if (productGroupItem == null)
-                    return HttpNotFound();
-                //return HttpNotFound();
-                bool isLast = false;
-                string url = "";
-                switch (breadcrumpIndex)
-                {
-                    case 1:
-                        //if (productGroupItem.ParentId != null)
-                        //{
-                        //    return RedirectPermanent(
-                        //        $"/category/{productGroupItem.Parent.UrlParam}/{productGroupItem.UrlParam}");
-                        //}
-                        url = $"/category/{productGroupItem.UrlParam}";
-                        break;
-                    case 2:
-                        //if (productGroupItem.Parent.ParentId != null)
-                        //{
-                        //    return RedirectPermanent(
-                        //        $"/category/{productGroupItem.Parent.Parent.UrlParam}/{productGroupItem.Parent.UrlParam}/{productGroupItem.UrlParam}");
-                        //}
-                        url = $"/category/{productGroupItem.Parent.UrlParam}/{productGroupItem.UrlParam}";
-                        break;
-                    case 3:
-                        url = $"/category/{productGroupItem.Parent.Parent.UrlParam}/{productGroupItem.Parent.UrlParam}/{productGroupItem.UrlParam}";
-                        break;
-                }
-
-                if (breadcrumpIndex == productGroups.Count)
-                    isLast = true;
-
-                Breadcrump.Add(new _BreadcrumpViewModel()
-                {
-                    Id = productGroupItem.Id,
-                    Title = productGroupItem.Title,
-                    Url = url,
-                    IsLast = isLast,
-                    Priority = breadcrumpIndex
-                });
-                breadcrumpIndex++;
+                var parentId = group?.Id;
+                group = _service._productGroup.GetActiveEntites(g => g.UrlParam == level && g.ParentId == parentId)
+                    .FirstOrDefault();
+                if (group == null)
+                    return levels.Length == 1 ? RedirectToCategory(level) : (ActionResult)HttpNotFound();
             }
 
-            // بررسی معتبر بودن گروه‌های محصول
-            if (productGroups.Any(g => g == null))
-                return View(result);
-
-            // بررسی رابطه پدر و فرزندی بین سطوح
-            for (int i = 1; i < productGroups.Count; i++)
-            {
-                if (productGroups[i].ParentId != productGroups[i - 1].Id)
-                    return HttpNotFound();
-
-
-            }
-
-
-
-            //string url = "/category/";
-
-            // دریافت محصولات بر اساس سطح
-            switch (levels.Length)
-            {
-                case 3:
-                    products = _service._productService.GetProductListLvl3(productGroups[2].Id);
-                    productGroup = productGroups[2];
-                    break;
-                case 2:
-                    products = _service._productService.GetProductListLvl2(productGroups[1].Id);
-                    productGroup = productGroups[1];
-                    break;
-                case 1:
-                    products = _service._productService.GetProductListLvl1(productGroups[0].Id);
-                    productGroup = productGroups[0];
-                    break;
-            }
-
-            if (productGroup.ParentId != null)
-            {
-                if (levels.Length == 1)
-                {
-                    if (productGroup.Parent.ParentId != null)
-                        return RedirectPermanent(
-                            $"/category/{productGroup.Parent.Parent.UrlParam}/{productGroup.Parent.UrlParam}/{productGroup.UrlParam}");
-                    else
-                        return RedirectPermanent(
-                            $"/category/{productGroup.Parent.UrlParam}/{productGroup.UrlParam}");
-                }
-            }
-
-
-            // تعداد کل قبل از Sort/Skip/Take گرفته می‌شه (یه SELECT COUNT(*) ساده روی
-            // دیتابیس)، چون بعد از Take دیگه تعداد واقعی محصولات دسته رو نشون نمی‌ده
-            int totalProductCount = products.Count();
-
-            products = _service._productService.GetSortedProductsQueryable(products, sort);
-            int productInListCount = (int)(_productPagination);
-            int skipProductCount = (int)(_productPagination * (pageId - 1));
-            // Skip/Take روی خودِ IQueryable اجرا می‌شه، یعنی فقط همین صفحه از دیتابیس لود
-            // می‌شه (نه کل محصولات دسته) و Brand/رنگ‌ها هم به لطف Include توی
-            // GetProductListLvlX دیگه لازی‌لود جداگونه نمی‌خوان
-            result.Products = products.Skip(skipProductCount).Take(productInListCount).ToList();
-            result.ProductGroup = productGroup;
-            result.Breadcrump = Breadcrump;
-            result.SidebarBrands = _service._brand.GetActiveEntites(c => c.IsInSidebar).Take(10).ToList();
-            result.SidebarProductGroups = _service._productGroup.GetActiveEntites(c => c.IsInSidebar).Take(10).ToList();
-
-            result.PageItems = productHelper.GetPagination(totalProductCount, pageId);
-            if (string.IsNullOrEmpty(productGroup.TitleTag))
-                ViewBag.Title = productGroup.Title + " | ژین بیوتی";
-            else
-                ViewBag.Title = productGroup.TitleTag;
-
-            if (string.IsNullOrEmpty(productGroup.MetaDescriptionTag))
-                ViewBag.Description = "خرید " + productGroup.Title + " از وب سایت ژین بیوتی. قیمت انواع محصولات " + productGroup.Title;
-            else
-                ViewBag.Description = productGroup.MetaDescriptionTag;
-            ViewBag.Canonical = $"https://zheenbeauty.com/category/{path}";
-            if (result.Products.Any())
-                ViewBag.ogImage = $"https://zheenbeauty.com{result.Products.FirstOrDefault().ImageUrl}";
+            var products = levels.Length == 3 ? _service._productService.GetProductListLvl3(group.Id)
+                : levels.Length == 2 ? _service._productService.GetProductListLvl2(group.Id)
+                : _service._productService.GetProductListLvl1(group.Id);
+            var result = BuildCatalog(products, sort, pageId);
+            result.ProductGroup = group;
+            ViewBag.Title = string.IsNullOrEmpty(group.TitleTag) ? group.Title + " | پادکالا" : group.TitleTag;
+            ViewBag.Description = group.MetaDescriptionTag;
             return View(result);
+        }
+
+        private ActionResult RedirectToCategory(string slug)
+        {
+            var group = _service._productGroup.GetActiveEntites(g => g.UrlParam == slug && g.ParentId.HasValue,
+                new List<string> { "Parent", "Parent.Parent" }).FirstOrDefault();
+            return group?.Parent == null ? (ActionResult)HttpNotFound() : RedirectToAction("List", new { path = GroupPath(group) });
+        }
+
+        private static string GroupPath(ProductGroup group)
+        {
+            var parent = group.Parent;
+            if (parent == null)
+                return group.UrlParam;
+            var path = parent.UrlParam + "/" + group.UrlParam;
+            return parent.Parent == null ? path : parent.Parent.UrlParam + "/" + path;
+        }
+
+        [HttpGet]
+        public ActionResult ListByGroup(string title)
+        {
+            if (string.IsNullOrWhiteSpace(title))
+                return RedirectToAction("List");
+
+            var group = _service._productGroup.GetActiveEntites(g => g.Title == title
+                || g.Title.Replace("‌", "") == title.Replace("‌", ""),
+                new List<string> { "Parent", "Parent.Parent" }).FirstOrDefault();
+            if (group == null)
+                return RedirectToAction("ListBySearch", new { searchParam = title });
+            return RedirectToAction("List", new { path = GroupPath(group) });
         }
 
         [Route("brand/{urlParam}")]
         public ActionResult ListByBrand(string urlParam, string sort, int? pageId)
         {
             Helpers.ProductHelper productHelper = new Helpers.ProductHelper();
-            if (pageId == null)
-                pageId = 1;
-            ViewBag.PageId = pageId;
-            ProductListByBrandViewModel result = new ProductListByBrandViewModel();
-            List<_BreadcrumpViewModel> Breadcrump = new List<_BreadcrumpViewModel>();
-            Brand oBrand = new Brand();
-
-
-
             var brand = _service._brand.GetActiveEntites(c => c.UrlParam == urlParam).FirstOrDefault();
             if (brand == null)
                 return HttpNotFound();
-
-            int breadcrumpIndex = 1;
-
 
             // Brand/رنگ‌ها eager-load می‌شن (رفع N+1) و Skip/Take روی خودِ کوئری دیتابیس
             // اجرا می‌شه (نه بعد از لود کل محصولات این برند توی حافظه)
@@ -207,27 +100,30 @@ namespace BeautyEshop.Web.Controllers
                 new List<string> { "Brand", "Products" });
 
             int totalProductCount = productsQuery.Count();
-            productsQuery = _service._productService.GetSortedProductsQueryable(productsQuery, sort);
-
-            int productInListCount = (int)(_productPagination);
-            int skipProductCount = (int)(_productPagination * (pageId - 1));
-            result.Products = productsQuery.Skip(skipProductCount).Take(productInListCount).ToList();
-            result.brand = brand;
-            result.SidebarBrands = _service._brand.GetActiveEntites(c => c.IsInSidebar).Take(10).ToList();
-            result.SidebarProductGroups = _service._productGroup.GetActiveEntites(c => c.IsInSidebar).Take(10).ToList();
-
-            result.PageItems = productHelper.GetPagination(totalProductCount, pageId);
+            int lastPage = Math.Max(1, (int)Math.Ceiling(totalProductCount / (double)_productPagination));
+            int page = Math.Min(lastPage, Math.Max(1, pageId ?? 1));
+            ViewBag.PageId = page;
+            var result = new ProductListByBrandViewModel
+            {
+                Products = _service._productService.GetSortedProductsQueryable(productsQuery, sort)
+                    .Skip((page - 1) * _productPagination).Take(_productPagination).ToList(),
+                brand = brand,
+                SidebarBrands = _service._brand.GetActiveEntites(item => item.IsInSidebar && item.Id != brand.Id)
+                    .OrderBy(item => item.Title).Take(10).ToList(),
+                PageItems = productHelper.GetPagination(totalProductCount, page)
+            };
 
             if (string.IsNullOrEmpty(brand.TitleTag))
-                ViewBag.Title = brand.Title + " | ژین بیوتی";
+                ViewBag.Title = brand.Title + " | پادکالا";
             else
                 ViewBag.Title = brand.TitleTag;
 
             if (string.IsNullOrEmpty(brand.MetaDescriptionTag))
-                ViewBag.Description = "خرید " + brand.Title + " از وب سایت ژین بیوتی. قیمت انواع محصولات " + brand.Title;
+                ViewBag.Description = "خرید " + brand.Title + " از وب سایت پادکالا. قیمت انواع محصولات " + brand.Title;
             else
                 ViewBag.Description = brand.MetaDescriptionTag;
 
+            ViewBag.InstallmentEnabled = IsInstallmentEnabled();
             return View(result);
         }
 
@@ -236,8 +132,7 @@ namespace BeautyEshop.Web.Controllers
         public ActionResult ListByTag(long id, string sort, int? pageId)
         {
             Helpers.ProductHelper productHelper = new Helpers.ProductHelper();
-            if (pageId == null)
-                pageId = 1;
+            pageId = Math.Max(1, Math.Min(int.MaxValue / _productPagination, pageId ?? 1));
             ViewBag.PageId = pageId;
             ProductListByBrandViewModel result = new ProductListByBrandViewModel();
             List<_BreadcrumpViewModel> Breadcrump = new List<_BreadcrumpViewModel>();
@@ -246,7 +141,7 @@ namespace BeautyEshop.Web.Controllers
 
 
             var tag = _service._tag.GetById(id);
-            if (tag == null)
+            if (tag == null || !tag.IsActive || tag.IsDeleted)
                 return HttpNotFound();
 
             int breadcrumpIndex = 1;
@@ -256,7 +151,7 @@ namespace BeautyEshop.Web.Controllers
             // (ترتیب OrderInSale قبلی بی‌اثر بود چون GetSortedProdutcs بی‌قید‌وشرط بعدش
             // صدا زده می‌شد و کل ترتیب رو عوض می‌کرد، پس همون‌جا حذف شده)
             var productTagsQuery = _service._productTag.GetActiveEntites(
-                c => c.TagId == tag.Id,
+                c => c.TagId == tag.Id && c.Product.IsActive && !c.Product.IsDeleted && c.Product.ParentId == null,
                 new List<string> { "Product", "Product.Brand", "Product.Products" });
 
             int totalProductCount = productTagsQuery.Count();
@@ -274,51 +169,114 @@ namespace BeautyEshop.Web.Controllers
             result.PageItems = productHelper.GetPagination(totalProductCount, pageId);
 
             //if (string.IsNullOrEmpty(brand.TitleTag))
-            //    ViewBag.Title = brand.Title + " | ژین بیوتی";
+            //    ViewBag.Title = brand.Title + " | پادکالا";
             //else
             //    ViewBag.Title = brand.TitleTag;
 
             //if (string.IsNullOrEmpty(brand.MetaDescriptionTag))
-            //    ViewBag.Description = "خرید " + brand.Title + " از وب سایت ژین بیوتی. قیمت انواع محصولات " + brand.Title;
+            //    ViewBag.Description = "خرید " + brand.Title + " از وب سایت پادکالا. قیمت انواع محصولات " + brand.Title;
             //else
             //    ViewBag.Description = brand.MetaDescriptionTag;
 
+            ViewBag.InstallmentEnabled = IsInstallmentEnabled();
             return View(result);
         }
 
 
         [HttpGet]
-        [Route("product/detail", Name = "ProductDetails", Order = -1)]
         [Route("product/{urlParam}")]
-        public ActionResult Details(string urlParam = null)
+        public ActionResult Details(string urlParam)
         {
-            return View();
+            if (string.IsNullOrWhiteSpace(urlParam))
+                return HttpNotFound();
+
+            var product = _service._product.GetActiveEntites(
+                p => p.UrlParam == urlParam && p.ParentId == null,
+                new List<string> { "Brand", "ProductGroup" }).FirstOrDefault();
+            if (product == null)
+                return HttpNotFound();
+
+            var children = _service._product.GetActiveEntites(p => p.ParentId == product.Id,
+                new List<string> { "Color" })
+                .OrderByDescending(variant => variant.IsAvailable && variant.Quantity > 0)
+                .ThenByDescending(variant => variant.Quantity).ThenBy(variant => variant.Id).ToList();
+            var userId = CurrentCustomerId();
+            var result = new ProductDetailViewModel
+            {
+                Product = product,
+                ChildProducts = children,
+                ProductImages = GetProductImages(product, children),
+                ProductSpecs = _service._productSpec.GetActiveEntites(p => p.ProductId == product.Id).ToList(),
+                ProductComments = _service._productComment.GetActiveEntites(c => c.ProductId == product.Id)
+                    .OrderByDescending(c => c.CreationDate).ToList(),
+                RelatedProducts = _service._product.GetActiveEntites(
+                    p => p.ParentId == null && p.ProductGroupId == product.ProductGroupId && p.Id != product.Id,
+                    new List<string> { "Brand", "Products" })
+                    .OrderByDescending(p => p.IsAvailable).ThenByDescending(p => p.Order).Take(10).ToList(),
+                IsUserLikedProduct = userId.HasValue && _service._userProductLike.GetActiveEntites(
+                    p => p.UserId == userId.Value && p.ProductId == product.Id).Any()
+            };
+            ViewBag.Description = product.SeoMetaDesc;
+            ViewBag.InstallmentEnabled = IsInstallmentEnabled();
+            return View(result);
         }
 
+        [HttpGet]
         [Route("search/{searchParam}")]
+        [Route("Products/ListBySearch")]
         public ActionResult ListBySearch(string searchParam, string sort, int? pageId)
         {
-            ViewBag.Canonical = $"/search/{searchParam}";
-            Helpers.ProductHelper productHelper = new Helpers.ProductHelper();
-            if (pageId == null)
-                pageId = 1;
-            ViewBag.PageId = pageId;
-            ProductListViewModel result = new ProductListViewModel();
-            var products = _service._productService.GetProductListBySearch(searchParam);
-            int productInListCount = (int)(_productPagination * pageId);
-            int skipProductCount = (int)(_productPagination * (pageId - 1));
-            products = _service._productService.GetSortedProdutcs(products, sort);
-            result.Products = products.Skip(skipProductCount).Take(productInListCount).ToList();
-            result.SidebarBrands = _service._brand.GetActiveEntites(c => c.IsInSidebar).Take(10).ToList();
-            result.SidebarProductGroups = _service._productGroup.GetActiveEntites(c => c.IsInSidebar).Take(10).ToList();
+            searchParam = searchParam?.Trim();
+            if (string.IsNullOrEmpty(searchParam))
+                return RedirectToAction("List");
 
-            result.PageItems = productHelper.GetPagination(products.Count, pageId);
-            ViewBag.SearchMode = $"{searchParam}";
-            ViewBag.Title = "جستجو در ژین";
-            ViewBag.Canonical = $"https://zheenbeauty.com/search";
-            TempData["search"] = "search";
-            return View("List", result);
+            var products = _service._product.GetActiveEntites(
+                p => p.ParentId == null && (p.Title.Contains(searchParam) || p.TitleEn.Contains(searchParam)
+                    || p.Brand.Title.Contains(searchParam) || p.Brand.TitleEn.Contains(searchParam)),
+                new List<string> { "Brand", "Products", "ProductGroup" });
+            ViewBag.Title = "جستجو در پادکالا";
+            ViewBag.CatalogHeading = searchParam;
+            return View("List", BuildCatalog(products, sort, pageId));
+        }
 
+        private ProductListViewModel BuildCatalog(IQueryable<Product> products, string sort, int? pageId)
+        {
+            bool installment = IsInstallmentEnabled();
+            ViewBag.InstallmentEnabled = installment;
+            var query = Request.QueryString["query"]?.Trim();
+            if (!string.IsNullOrEmpty(query))
+                products = products.Where(p => p.Title.Contains(query) || p.TitleEn.Contains(query)
+                    || p.Brand.Title.Contains(query) || p.Brand.TitleEn.Contains(query));
+            if (long.TryParse(Request.QueryString["category"], out long groupId))
+                products = products.Where(p => p.ProductGroupId == groupId || p.ProductGroup.ParentId == groupId
+                    || p.ProductGroup.Parent.ParentId == groupId);
+            if (Request.QueryString["available"] == "true")
+                products = products.Where(p => p.IsAvailable && p.Quantity > 0);
+            if (Request.QueryString["installment"] == "true" && !installment)
+                products = products.Where(p => false);
+            var price = products.Select(p => p.IsInPromotion ? p.DiscountAmount ?? p.Amount : p.Amount).Max() ?? 0;
+            ViewBag.MaxCatalogPrice = Math.Max(9000000m, Math.Ceiling(price / 100000m) * 100000m);
+            if (decimal.TryParse(Request.QueryString["price"], System.Globalization.NumberStyles.Number,
+                    System.Globalization.CultureInfo.InvariantCulture, out decimal maxPrice) && maxPrice >= 0)
+                products = products.Where(p => (p.IsInPromotion ? p.DiscountAmount ?? p.Amount : p.Amount) <= maxPrice);
+
+            int total = products.Count();
+            ViewBag.CatalogTotal = total;
+            int lastPage = Math.Max(1, (int)Math.Ceiling(total / (double)_productPagination));
+            int page = Math.Min(lastPage, Math.Max(1, pageId ?? 1));
+            return new ProductListViewModel
+            {
+                Products = _service._productService.GetSortedProductsQueryable(products, sort)
+                    .Skip((page - 1) * _productPagination).Take(_productPagination).ToList(),
+                PageItems = new ProductHelper().GetPagination(total, page),
+                SidebarProductGroups = _service._productGroup.GetActiveEntites(c => c.IsInSidebar).ToList()
+            };
+        }
+
+        private long? CurrentCustomerId()
+        {
+            return User.Identity.IsAuthenticated && long.TryParse(User.Identity.Name, out long userId)
+                ? (long?)userId : null;
         }
 
         public List<ProductImage> GetProductImages(Product product, List<Product> childProducts)
@@ -337,73 +295,77 @@ namespace BeautyEshop.Web.Controllers
 
             return activeImages.Concat(childImages).ToList();
         }
-        public ActionResult SubmitComment(string comment, string fullname, long productId, string email, string phoneNumber)
-        {
-            ProductComment productComment = new ProductComment();
-            productComment.Name = fullname;
-            productComment.Message = comment;
-            productComment.ProductId = productId;
-            productComment.PhoneNumber = phoneNumber;
-            productComment.Email = email;
-            _service._productComment.Add(productComment);
-            return Json("true", JsonRequestBehavior.AllowGet);
-
-        }
         [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult SubmitComment(string comment, string fullname, long productId, string phoneNumber)
+        {
+            fullname = fullname?.Trim();
+            comment = comment?.Trim();
+            phoneNumber = System.Text.RegularExpressions.Regex.Replace(phoneNumber ?? "", @"\s+", "");
+            for (int digit = 0; digit < 10; digit++)
+                phoneNumber = phoneNumber.Replace((char)('۰' + digit), (char)('0' + digit))
+                    .Replace((char)('٠' + digit), (char)('0' + digit));
+
+            if (string.IsNullOrWhiteSpace(fullname) || fullname.Length > 200 || comment == null
+                || comment.Length < 10 || comment.Length > 4000
+                || !System.Text.RegularExpressions.Regex.IsMatch(phoneNumber, @"^09[0-9]{9}$")
+                || !_service._product.GetActiveEntites(p => p.Id == productId && p.ParentId == null).Any())
+                return Json(new { success = false, message = "نام، شماره موبایل و متن دیدگاه را بررسی کنید." });
+
+            var operation = _service._productComment.Add(new ProductComment
+            {
+                Name = fullname,
+                Message = comment,
+                ProductId = productId,
+                PhoneNumber = phoneNumber,
+                IsActive = false
+            });
+            return Json(new { success = operation.Success, message = operation.Success
+                ? "دیدگاه ثبت شد و پس از تأیید نمایش داده می‌شود." : "ثبت دیدگاه انجام نشد." });
+        }
+
+        [HttpGet]
+        public JsonResult FavoriteIds()
+        {
+            var userId = CurrentCustomerId();
+            var ids = userId.HasValue
+                ? _service._userProductLike.GetActiveEntites(p => p.UserId == userId.Value)
+                    .Select(p => p.ProductId.ToString()).ToArray()
+                : Array.Empty<string>();
+            return Json(ids, JsonRequestBehavior.AllowGet);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public JsonResult LikeProduct(long productId, bool isLike)
         {
-            if (User.Identity.IsAuthenticated)
-            {
-                var product = _service._product.GetById(productId);
-                var identity = (System.Security.Claims.ClaimsIdentity)User.Identity;
-                string role = identity.FindFirst(System.Security.Claims.ClaimTypes.Role).Value;
-                string id = identity.FindFirst(System.Security.Claims.ClaimTypes.Name).Value;
-                long userId = Int64.Parse(id);
-                if (isLike == true)
-                {
-
-                    var userProductLike = _service._userProductLike.FirstOrDefault(up => up.ProductId == productId && up.UserId == userId);
-                    if (userProductLike != null)
-                    {
-                        _service._userProductLike.Delete(userProductLike);
-
-                    }
-                    if (product.Like == null)
-                        product.Like = 0;
-                    else
-                        product.Like--;
-                    _service._product.Update(product);
-
-                }
-                else
-                {
-                    UserProductLike userProductLike = new UserProductLike();
-                    userProductLike.IsActive = true;
-                    userProductLike.UserId = userId;
-                    userProductLike.ProductId = productId;
-                    _service._userProductLike.Add(userProductLike);
-                    if (product.Like == null)
-                        product.Like = 1;
-                    else
-                        product.Like++;
-                    _service._product.Update(product);
-                }
-                return Json("true");
-            }
-            else
-            {
+            var userId = CurrentCustomerId();
+            if (!userId.HasValue)
                 return Json("unAuthorized");
-            }
-        }
 
+            if (!_service._product.GetActiveEntites(p => p.Id == productId && p.ParentId == null).Any())
+                return Json("invalid");
+
+            var existing = _service._userProductLike.GetActiveEntites(
+                p => p.ProductId == productId && p.UserId == userId.Value).FirstOrDefault();
+            if (isLike && existing == null)
+                return Json(_service._userProductLike.Add(new UserProductLike
+                {
+                    IsActive = true, ProductId = productId, UserId = userId.Value
+                }).Success ? "true" : "invalid");
+
+            if (!isLike && existing != null)
+                return Json(_service._userProductLike.Delete(existing).Success ? "true" : "invalid");
+
+            return Json("true");
+        }
 
 
         [Route("sale")]
         public ActionResult SaleList(int? pageId, string sort)
         {
             Helpers.ProductHelper productHelper = new Helpers.ProductHelper();
-            if (pageId == null)
-                pageId = 1;
+            pageId = Math.Max(1, Math.Min(int.MaxValue / _productPagination, pageId ?? 1));
             ViewBag.PageId = pageId;
             ProductListByBrandViewModel result = new ProductListByBrandViewModel();
             List<_BreadcrumpViewModel> Breadcrump = new List<_BreadcrumpViewModel>();
@@ -430,6 +392,7 @@ namespace BeautyEshop.Web.Controllers
 
             result.PageItems = productHelper.GetPagination(totalProductCount, pageId);
 
+            ViewBag.InstallmentEnabled = IsInstallmentEnabled();
             return View(result);
         }
 

@@ -97,6 +97,25 @@ public class BaseController : Controller
         base.OnActionExecuting(filterContext);
     }
 
+    protected override void OnResultExecuting(ResultExecutingContext filterContext)
+    {
+        if (filterContext.Result is ViewResult && filterContext.RouteData.DataTokens["area"] == null)
+        {
+            if (ViewBag.HomeBrands == null)
+                ViewBag.HomeBrands = _service._brand.GetActiveEntites(b => b.IsInHome).OrderBy(b => b.Id).Take(8).ToList();
+
+            ViewBag.MenuBanners = _service._textItem.GetActiveEntites(item =>
+                    item.Name == "products-menu-banner" || item.Name == "brands-menu-banner")
+                .OrderBy(item => item.Priority).ThenBy(item => item.Id).ToList();
+        }
+        base.OnResultExecuting(filterContext);
+    }
+
+    protected bool IsInstallmentEnabled()
+    {
+        return _service._paymentGateway.GetActiveEntites(g => g.Summary == "snapp").Any();
+    }
+
     protected void MarkAsDigipayReferral()
     {
         Session["IsDigipayReferral"] = true;

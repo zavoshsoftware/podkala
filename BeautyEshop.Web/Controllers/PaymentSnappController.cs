@@ -147,7 +147,7 @@ namespace BeautyEshop.Web.Controllers
                     mobile = cellNum,
                     discountAmount = (long)(order.DiscountAmount ?? 0) * 10,
                     externalSourceAmount = 0,
-                    returnURL = $"https://zheenbeauty.com/callback/snapp?orderId={order.Id}",
+                    returnURL = Url.Action("CallBack", "PaymentSnapp", new { orderId = order.Id }, Request.Url.Scheme),
                     transactionId = (int)paymentUniqeCode.Id,
                     paymentMethodTypeDto = "INSTALLMENT",
                     cartList = cartList,

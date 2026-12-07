@@ -1,37 +1,37 @@
-﻿@{
+﻿@model BeautyEshop.Web.ViewModels.Product.ProductDetailViewModel
+@{
     Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewBag.Title = "پاد ویپرسو XROS 6 Mini | پادکالا";
-    var photos = new[]
-    {
-        new { File = "watermelon-ice.jpg", Name = "هندوانه یخ" },
-        new { File = "blueberry-ice.jpg", Name = "بلوبری یخ" },
-        new { File = "melon-gum.jpg", Name = "آدامس ملون" },
-        new { File = "srrawmelon-peach.jpg", Name = "هلو و هندوانه" },
-        new { File = "strawberry-kiwi.jpg", Name = "توت‌فرنگی و کیوی" }
-    };
-    var images = Url.Content("~/assets/Site/images/products/");
+    var product = Model.Product;
+    ViewBag.Title = string.IsNullOrWhiteSpace(product.SeoTitleTag) ? product.Title + " | پادکالا" : product.SeoTitleTag;
+    var photos = new[] { product.ImageUrl, product.SecondImageUrl }
+        .Concat(Model.ProductImages.Select(p => p.ImageUrl))
+        .Concat(Model.ChildProducts.Select(p => p.ImageUrl))
+        .Where(p => !string.IsNullOrWhiteSpace(p)).Distinct().ToArray();
+    var selected = Model.ChildProducts.FirstOrDefault();
+    var pricedProduct = selected ?? product;
+    var discount = pricedProduct.IsInPromotion && pricedProduct.DiscountAmount.HasValue;
+    var price = (discount ? pricedProduct.DiscountAmount : pricedProduct.Amount) ?? 0m;
 }
 @section Styles {
-    <meta name="robots" content="noindex" />
     <link rel="stylesheet" href="@AssetVersion.Url("~/assets/Site/css/SwiperLibrary.css")" />
     <link rel="stylesheet" href="@AssetVersion.Url("~/assets/Site/css/product-list.css")" />
     <link rel="stylesheet" href="@AssetVersion.Url("~/assets/Site/css/detail.css")" />
 }
-<div class="pk-wrap preview-product">
+<div class="pk-wrap preview-product" data-product-id="@product.Id" data-stock="@(selected == null || !selected.IsAvailable ? 0 : selected.Quantity)">
     <nav class="preview-crumb" aria-label="مسیر صفحه">
         <a href="@Url.Content("~/")">خانه</a> /
         <a href="@Url.Action("List", "Products")">محصولات</a> /
-        <span aria-current="page">پاد ویپرسو XROS 6 Mini</span>
+        <span aria-current="page">@product.Title</span>
     </nav>
     <div class="preview-grid">
         <section class="preview-gallery" aria-label="تصاویر محصول">
             <div class="preview-stage" data-gallery>
-                <div class="preview-badges"><span>جدید</span><span>خرید اقساطی</span></div>
+                <div class="preview-badges">@if ((DateTime.Now - product.CreationDate).TotalDays <= 30) { <span>جدید</span> }</div>
                 <div class="preview-track">
                     @foreach (var photo in photos)
                     {
                         <div class="preview-slide">
-                            <img src="@(images + photo.File)" alt="@photo.Name" width="480" height="480" />
+                            <img src="@Url.Content(photo)" alt="@product.Title" width="480" height="480" />
                         </div>
                     }
                 </div>
@@ -41,39 +41,49 @@
             <div class="preview-tiles preview-thumbs">
                 @for (var i = 0; i < photos.Length; i++)
                 {
-                    <button type="button" data-thumb="@i" class="@(i >= 3 ? "preview-extra" : "")" aria-pressed="@(i == 0 ? "true" : "false")" aria-label="نمایش @photos[i].Name">
-                        <img src="@(images + photos[i].File)" alt="" />
+                    <button type="button" data-thumb="@i" class="@(i >= 3 ? "preview-extra" : "")" aria-pressed="@(i == 0 ? "true" : "false")" aria-label="نمایش @product.Title">
+                        <img src="@Url.Content(photos[i])" alt="" />
                     </button>
                 }
+                @if (photos.Length > 3)
+                {
                 <button type="button" class="preview-more" aria-expanded="false" aria-label="نمایش همه عکس‌ها">
-                    <img src="@(images + photos[3].File)" alt="" /><span aria-hidden="true">…</span>
+                    <img src="@Url.Content(photos[3])" alt="" /><span aria-hidden="true">…</span>
                 </button>
+                }
             </div>
         </section>
         <section class="preview-info" aria-labelledby="preview-title">
-            <p class="preview-brand">VAPORESSO • ضمانت اصالت</p>
-            <h1 id="preview-title">پاد ویپرسو XROS 6 Mini</h1>
-            <div class="preview-price"><del>۳٬۱۰۰٬۰۰۰ تومان</del><strong>۲٬۷۵۰٬۰۰۰ تومان</strong></div>
-            <div class="preview-installment"><strong>خرید در ۴ قسط با اسنپ‌پی</strong><span>هر قسط ۶۸۷٬۵۰۰ تومان</span></div>
+            <p class="preview-brand">@(product.Brand == null ? "" : product.Brand.Title) • ضمانت اصالت</p>
+            <h1 id="preview-title">@product.Title</h1>
+            <div class="preview-price"><del hidden="@(!discount)">@(discount ? pricedProduct.AmountStr + " تومان" : "")</del><strong>@price.ToString("N0") تومان</strong></div>
+            @if (ViewBag.InstallmentEnabled == true)
+            {
+                <div class="preview-installment"><strong>خرید در ۴ قسط با اسنپ‌پی</strong><span>هر قسط @((price / 4).ToString("N0")) تومان</span></div>
+            }
+            @if (Model.ChildProducts.Any(p => p.ColorId.HasValue) || Model.ChildProducts.Count > 1)
+            {
             <div class="preview-colors">
-                <p>انتخاب رنگ <span class="preview-color-name">@photos[0].Name</span></p>
+                <p>انتخاب رنگ <span class="preview-color-name">@(selected.Color == null ? "بدون رنگ" : selected.Color.Title)</span></p>
                 <div class="preview-tiles">
-                    @for (var i = 0; i < photos.Length; i++)
+                    @foreach (var variant in Model.ChildProducts)
                     {
-                        <button type="button" data-color="@i" aria-pressed="@(i == 0 ? "true" : "false")" aria-label="@photos[i].Name">
-                            <img src="@(images + photos[i].File)" alt="" />
+                        var variantPrice = (variant.IsInPromotion ? variant.DiscountAmount ?? variant.Amount : variant.Amount) ?? 0m;
+                        <button type="button" data-color="@(variant.ColorId ?? 0)" data-photo="@Array.IndexOf(photos, variant.ImageUrl)" data-stock="@(variant.IsAvailable ? variant.Quantity : 0)" data-price="@variantPrice.ToString("N0")" data-old-price="@(variant.IsInPromotion && variant.DiscountAmount.HasValue ? variant.AmountStr : "")" aria-pressed="@(variant.Id == selected.Id ? "true" : "false")" aria-label="@(variant.Color == null ? "بدون رنگ" : variant.Color.Title)">
+                            <img src="@(string.IsNullOrWhiteSpace(variant.ImageUrl ?? product.ImageUrl) ? null : Url.Content(variant.ImageUrl ?? product.ImageUrl))" alt="" />
                         </button>
                     }
                 </div>
             </div>
+            }
             <div class="preview-actions">
                 <div class="preview-quantity" role="group" aria-label="تعداد">
                     <button type="button" data-step="-1" aria-label="کاهش تعداد">−</button>
                     <output>۱</output>
                     <button type="button" data-step="1" aria-label="افزایش تعداد">+</button>
                 </div>
-                <button type="button" class="preview-add">افزودن به سبد خرید</button>
-                <button type="button" class="preview-heart" aria-pressed="false" aria-label="علاقه‌مندی">
+                <button type="button" class="preview-add" disabled="@(selected == null || !selected.IsAvailable || selected.Quantity < 1)">@(selected != null && selected.IsAvailable && selected.Quantity >= 1 ? "افزودن به سبد خرید" : "ناموجود")</button>
+                <button type="button" class="preview-heart" aria-pressed="@(Model.IsUserLikedProduct ? "true" : "false")" aria-label="علاقه‌مندی">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 1 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg>
                 </button>
             </div>
@@ -84,7 +94,11 @@
 
     <section class="preview-description" aria-labelledby="preview-description-title">
         <h3 id="preview-description-title">چرا این محصول انتخاب خوبی است؟</h3>
-        <p>طراحی جمع‌وجور، کیفیت ساخت بالا و عملکرد دقیق، این مدل را به انتخابی مطمئن برای استفاده روزمره تبدیل کرده است. تمام محصولات پادکالا با ضمانت اصالت عرضه می‌شوند.</p>
+        @Html.Raw(product.Body)
+        @foreach (var spec in Model.ProductSpecs)
+        {
+            <p>@spec.Key @spec.Value</p>
+        }
     </section>
     <hr class="preview-review-divider" />
     <section class="preview-reviews" aria-labelledby="preview-reviews-title">
@@ -92,30 +106,33 @@
         <h2 id="preview-reviews-title">نظرات کاربران</h2>
         <div class="preview-review-grid">
             <div class="preview-review-list">
-                <article class="preview-review-card">
-                    <header><span aria-hidden="true">ک</span><div><h3>کاربر پادکالا</h3><small>۱۲ آبان ۱۴۰۵</small></div></header>
-                    <p>کیفیت ساخت و بسته‌بندی خیلی خوب بود و محصول کاملاً سالم به دستم رسید.</p>
-                </article>
-                <article class="preview-review-card">
-                    <header><span aria-hidden="true">خ</span><div><h3>خریدار محصول</h3><small>۲۸ مهر ۱۴۰۵</small></div></header>
-                    <p>ارسال سریع بود و قبل از خرید هم پاسخ سؤال‌هام رو کامل گرفتم.</p>
-                </article>
+                @foreach (var review in Model.ProductComments)
+                {
+                    var name = string.IsNullOrWhiteSpace(review.Name) ? "کاربر پادکالا" : review.Name;
+                    <article class="preview-review-card">
+                        <header><span aria-hidden="true">@name.Substring(0, 1)</span><div><h3>@name</h3><small>@review.CreationDate.ToString("yyyy/MM/dd", System.Globalization.CultureInfo.GetCultureInfo("fa-IR"))</small></div></header>
+                        <p>@review.Message</p>
+                        @if (!string.IsNullOrWhiteSpace(review.Response)) { <p>@review.Response</p> }
+                    </article>
+                }
             </div>
-            <form class="preview-review-form" aria-labelledby="preview-review-form-title">
+            <form action="@Url.Action("SubmitComment", "Products")" method="post" class="preview-review-form" aria-labelledby="preview-review-form-title">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="productId" value="@product.Id" />
                 <h3 id="preview-review-form-title">نظر خود را ثبت کنید</h3>
                 <p>تجربه شما به انتخاب بهتر دیگران کمک می‌کند.</p>
                 <label for="preview-review-name">نام شما</label>
-                <input id="preview-review-name" autocomplete="name" placeholder="نام و نام خانوادگی" required />
+                <input id="preview-review-name" name="fullname" maxlength="200" autocomplete="name" placeholder="نام و نام خانوادگی" required />
                 <label for="preview-review-phone">شماره موبایل</label>
-                <input id="preview-review-phone" type="tel" autocomplete="tel-national" dir="ltr" placeholder="۰۹۱۲۳۴۵۶۷۸۹" required />
+                <input id="preview-review-phone" name="phoneNumber" type="tel" autocomplete="tel-national" dir="ltr" placeholder="۰۹۱۲۳۴۵۶۷۸۹" required />
                 <label for="preview-review-text">متن دیدگاه</label>
-                <textarea id="preview-review-text" rows="4" minlength="10" aria-describedby="preview-review-hint" placeholder="تجربه خود از این محصول را بنویسید…" required></textarea>
+                <textarea id="preview-review-text" name="comment" maxlength="4000" rows="4" minlength="10" aria-describedby="preview-review-hint" placeholder="تجربه خود از این محصول را بنویسید…" required></textarea>
                 <small id="preview-review-hint">حداقل ۱۰ نویسه</small>
                 <button type="submit">ثبت دیدگاه</button>
             </form>
         </div>
     </section>
-    @Html.Partial("_RelatedProductCards")
+    @Html.Partial("_RelatedProductCards", Model.RelatedProducts)
 </div>
 @section Scripts {
     <script src="@AssetVersion.Url("~/assets/Site/js/SwiperLibrary.js")" defer></script>

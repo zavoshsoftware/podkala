@@ -67,12 +67,11 @@ namespace Helpers
         //        return "zarrin";
         //    }
         //}
-        public PaymentResponse ZarinPalRedirect(Order order, decimal amount,string phoneNumber)
+        public PaymentResponse ZarinPalRedirect(decimal amount, string phoneNumber, string callbackUrl)
         {
             ZarinPal.ZarinPal zarinpal = ZarinPal.ZarinPal.Get();
 
-            //String CallbackURL = "http://localhost:21745/callback/zp";
-            String CallbackURL = WebConfigurationManager.AppSettings["callBackUrlZaringPal"];
+            string CallbackURL = callbackUrl;
 
             long Amount = Convert.ToInt64(amount);
 
@@ -91,7 +90,6 @@ namespace Helpers
                 Description = description,
                 Amount = Amount,
                 CallbackURL = CallbackURL,
-                Email = "babaei.aho@gmail.com",
                 MerchantID = MerchantId,
                 Mobile = phoneNumber
             };

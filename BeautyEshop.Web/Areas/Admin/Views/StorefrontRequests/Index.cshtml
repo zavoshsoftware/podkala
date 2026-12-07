@@ -1,0 +1,52 @@
+@model IList<BeautyEshop.Models.Entities.Content.StorefrontRequest>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "خبرنامه و درخواست همکاری";
+    var page = (int)ViewBag.Page;
+    var lastPage = (int)ViewBag.LastPage;
+    var wholesale = (bool?)ViewBag.Wholesale;
+}
+
+<div class="page-header">
+    <h1 class="page-title">@ViewBag.Title</h1>
+</div>
+<div class="card">
+    <div class="card-body">
+        <div class="mb-4">
+            @Html.ActionLink("همه", "Index", new { }, new { @class = "btn btn-outline-primary" })
+            @Html.ActionLink("خبرنامه", "Index", new { wholesale = false }, new { @class = "btn btn-outline-primary" })
+            @Html.ActionLink("خرید عمده", "Index", new { wholesale = true }, new { @class = "btn btn-outline-primary" })
+        </div>
+        @if (Model.Count == 0)
+        {
+            <p>رکوردی ثبت نشده است.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-modern text-nowrap">
+                    <thead><tr><th>نوع</th><th>نام</th><th>شماره موبایل</th><th>تاریخ ثبت</th></tr></thead>
+                    <tbody>
+                    @foreach (var request in Model)
+                    {
+                        <tr>
+                            <td>@(request.IsWholesale ? "خرید عمده" : "خبرنامه")</td>
+                            <td>@request.FullName</td>
+                            <td dir="ltr">@request.PhoneNumber</td>
+                            <td>@request.CreationDateStr</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        @if (page > 1)
+        {
+            @Html.ActionLink("قبلی", "Index", new { wholesale, page = page - 1 }, new { @class = "btn btn-outline-primary" })
+        }
+        @if (page < lastPage)
+        {
+            @Html.ActionLink("بعدی", "Index", new { wholesale, page = page + 1 }, new { @class = "btn btn-outline-primary" })
+        }
+    </div>
+</div>

@@ -1,8 +1,8 @@
 ﻿@model BeautyEshop.Web.Controllers.BrandListViewModel
 @{
-	ViewBag.Title = "برندهای فروشگاه اینترنتی ژین بیوتی";
+	ViewBag.Title = "برندهای فروشگاه اینترنتی پادکالا";
 	Layout = "~/Views/Shared/_Layout.cshtml";
-	ViewBag.Canonical = "https://zheenbeauty.com/brand";
+	ViewBag.Canonical = Url.Action("List", "Brand");
 }
 @section styles{
 	<link href="@AssetVersion.Url("~/assets/Site/css/brand-list.css")" rel="stylesheet" />
@@ -29,7 +29,7 @@
 										 class="brandlist-brand-logo img-fluid" />
 							</a>
 						</div>
-						<h6 class="brandlist-item-title"><a href="#"><span>@brand.TitleEn</span> | <span>@brand.Title</span></a></h6>
+						<h6 class="brandlist-item-title"><a href="@Url.Action("ListByBrand", "Products", new { urlParam = brand.UrlParam })"><span>@brand.TitleEn</span> | <span>@brand.Title</span></a></h6>
 					</div>
 				}
 

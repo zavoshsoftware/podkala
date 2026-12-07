@@ -32,6 +32,7 @@ namespace BeautyEshop.Models
 
         public DbSet<TextItem> TextItems { get; set; }
         public DbSet<TextType> TextTypes { get; set; }
+        public DbSet<StorefrontRequest> StorefrontRequests { get; set; }
         public DbSet<SliderItem> SliderItems { get; set; }
 
         public DbSet<Inventory> Inventories { get; set; }

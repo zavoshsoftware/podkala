@@ -19,9 +19,11 @@
     mobileFilters.addEventListener('change', syncFilterPanels);
     syncFilterPanels();
     var grid = document.getElementById('pk-list-grid');
-    var cards = Array.from(grid.children);
     var sort = document.getElementById('pk-list-sort');
+    var priceLabel = document.getElementById('pk-price-label');
     var status = document.getElementById('pk-catalog-status');
+    var filterTimer;
+    var pending;
     var toast = document.createElement('div');
     toast.className = 'pk-list-toast';
     toast.setAttribute('role', 'status');
@@ -37,34 +39,65 @@
         }, 3500);
     }
 
-    function render() {
-        var fields = form.elements;
-        var query = fields.query.value.trim().toLocaleLowerCase('fa');
-        var max = Number(fields.price.value);
-        var count = 0;
-        cards.forEach(function(card) {
-            var visible = card.querySelector('h3').textContent.toLocaleLowerCase('fa').includes(query) && (fields.category.value === 'all' || card.dataset.category === fields.category.value) && (!fields.installment.checked || card.dataset.installment === 'true') && Number(card.dataset.price) <= max;
-            card.hidden = !visible;
-            if (visible) count++;
-        });
-        cards.slice().sort(function(a,b) {
-            if (sort.value === 'cheap') return Number(a.dataset.price) - Number(b.dataset.price);
-            if (sort.value === 'expensive') return Number(b.dataset.price) - Number(a.dataset.price);
-            return Number(a.dataset.rank) - Number(b.dataset.rank);
-        }).forEach(function(card) { grid.appendChild(card); });
-        document.getElementById('pk-list-count').textContent = 'نمایش ' + count.toLocaleString('fa-IR') + ' محصول';
-        document.getElementById('pk-price-label').textContent = 'تا ' + max.toLocaleString('fa-IR') + ' تومان';
-        status.textContent = count ? '' : 'محصولی با این فیلترها پیدا نشد.';
+    function setPriceLabel() {
+        priceLabel.textContent = 'تا ' + Number(form.elements.price.value).toLocaleString('fa-IR') + ' تومان';
     }
-    form.addEventListener('input', render);
-    form.addEventListener('reset', function() { setTimeout(render, 0); });
-    sort.addEventListener('change', render);
+
+    async function applyFilters() {
+        pending?.abort();
+        const controller = new AbortController();
+        pending = controller;
+        const url = new URL(location.href);
+        ['pageId', 'query', 'category', 'price', 'available', 'installment', 'sort'].forEach(key => url.searchParams.delete(key));
+        const fields = form.elements;
+        if (fields.query.value.trim()) url.searchParams.set('query', fields.query.value.trim());
+        if (fields.category.value !== 'all') url.searchParams.set('category', fields.category.value);
+        if (fields.price.value !== fields.price.max) url.searchParams.set('price', fields.price.value);
+        if (fields.available.checked) url.searchParams.set('available', 'true');
+        if (fields.installment.checked) url.searchParams.set('installment', 'true');
+        if (sort.value) url.searchParams.set('sort', sort.value);
+        grid.setAttribute('aria-busy', 'true');
+        try {
+            const response = await fetch(url, { signal: controller.signal });
+            if (!response.ok) throw new Error('Catalog request failed');
+            const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+            if (controller.signal.aborted) return;
+            grid.replaceChildren(...html.getElementById('pk-list-grid').children);
+            document.querySelector('[data-catalog-pages]')?.remove();
+            const pages = html.querySelector('[data-catalog-pages]');
+            if (pages) grid.after(pages);
+            document.getElementById('pk-list-count').textContent = html.getElementById('pk-list-count').textContent;
+            status.textContent = html.getElementById('pk-catalog-status').textContent;
+            history.replaceState(null, '', url);
+            window.pkStore.syncFavorites();
+        } catch (error) {
+            if (error.name !== 'AbortError') status.textContent = 'دریافت محصولات انجام نشد.';
+        } finally {
+            if (pending === controller) grid.removeAttribute('aria-busy');
+        }
+    }
+
+    function queueFilters() {
+        setPriceLabel();
+        clearTimeout(filterTimer);
+        filterTimer = setTimeout(applyFilters, 250);
+    }
+    form.addEventListener('input', queueFilters);
+    form.addEventListener('submit', event => { event.preventDefault(); queueFilters(); });
+    form.addEventListener('reset', event => {
+        event.preventDefault();
+        form.elements.query.value = '';
+        form.elements.category.value = 'all';
+        form.elements.price.value = form.elements.price.max;
+        form.elements.installment.checked = false;
+        form.elements.available.checked = false;
+        queueFilters();
+    });
+    sort.addEventListener('change', queueFilters);
     grid.addEventListener('click', function(event) {
         var button = event.target.closest('button');
         if (!button) return;
-        var selected = button.getAttribute('aria-pressed') !== 'true';
-        button.setAttribute('aria-pressed', String(selected));
-        showToast(button.classList.contains('pk-list-add') ? (selected ? 'به سبد خرید اضافه شد.' : 'از سبد خرید حذف شد.') : (selected ? 'به علاقه‌مندی‌ها اضافه شد.' : 'از علاقه‌مندی‌ها حذف شد.'));
+        window.pkStore.act(button, showToast);
     });
-    render();
+    setPriceLabel();
 }());

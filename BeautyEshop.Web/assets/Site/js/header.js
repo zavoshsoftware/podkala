@@ -129,14 +129,16 @@
     function normalize(value) {
         return value.toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/\u200c/g, ' ').replace(/\s+/g, ' ').trim();
     }
-    function searchUrl(value) { return '#'; }
+    function searchUrl(value) {
+        return desktopForm.action + (value ? '?searchParam=' + encodeURIComponent(value) : '');
+    }
     function fillResults(container, sources, query, limit, kind) {
         container.textContent = '';
         sources.filter(function (source) { return normalize(source.textContent).includes(query); }).slice(0, limit).forEach(function (source) {
             var li = document.createElement('li');
             var link = document.createElement('a');
             var text = kind === 'category' ? source.textContent : source.querySelector('strong').textContent;
-            link.href = searchUrl(text);
+            link.href = source.href || searchUrl(text);
             if (kind === 'product') {
                 link.appendChild(source.querySelector('.pk-icon-tile').cloneNode(true));
             } else if (kind === 'category') {
@@ -156,6 +158,56 @@
         container.closest('section').hidden = !container.children.length;
         return container.children.length;
     }
+    var runningSearch;
+    function fetchResults(value, root) {
+        runningSearch?.abort();
+        if (!value) return;
+        var controller = new AbortController();
+        runningSearch = controller;
+        var endpoint = document.getElementById('pk-store-actions').dataset.search;
+        var url = new URL(endpoint, location.href);
+        url.searchParams.set('searchParam', value);
+        url.searchParams.set('totalCount', '6');
+        fetch(url, { signal: controller.signal }).then(function (response) {
+            if (!response.ok) throw new Error('Search failed');
+            return response.json();
+        }).then(function (groups) {
+            if (controller.signal.aborted) return;
+            var count = 0;
+            ['category', 'brand', 'product'].forEach(function (kind, index) {
+                var container = root.querySelector('.pk-search-' + kind + '-grid');
+                var group = groups.find(function (result) { return result.SearchType === index + 1; });
+                container.replaceChildren();
+                (group?.SearchItems || []).forEach(function (item) {
+                    var li = document.createElement('li');
+                    var link = document.createElement('a');
+                    var label = document.createElement('span');
+                    link.href = item.Url;
+                    label.textContent = item.Title;
+                    if (kind === 'product' && item.ImageUrl) {
+                        var image = document.createElement('img');
+                        image.className = 'pk-icon-tile';
+                        image.src = item.ImageUrl;
+                        image.alt = '';
+                        link.appendChild(image);
+                    }
+                    if (kind === 'category') {
+                        var arrow = document.createElement('span');
+                        arrow.className = 'pk-search-category-arrow';
+                        arrow.setAttribute('aria-hidden', 'true');
+                        arrow.textContent = '‹';
+                        link.appendChild(arrow);
+                    }
+                    link.appendChild(label);
+                    li.appendChild(link);
+                    container.appendChild(li);
+                });
+                container.closest('section').hidden = !container.children.length;
+                count += container.children.length;
+            });
+            root.querySelector('.pk-search-empty').hidden = count > 0;
+        }).catch(function () {});
+    }
     function updateSearch() {
         var value = searchInput.value.trim();
         var query = normalize(value);
@@ -164,7 +216,8 @@
         count += fillResults(brandResults, brandSources, query, 4, 'brand');
         count += fillResults(productResults, productSources, query, 6, 'product');
         emptySearch.hidden = count > 0;
-        searchDialog.querySelectorAll('.pk-search-view').forEach(function (link) { link.href = '#'; });
+        searchDialog.querySelectorAll('.pk-search-view').forEach(function (link) { link.href = searchUrl(value); });
+        fetchResults(value, searchDialog);
     }
     var desktopForm = document.querySelector('.pk-header .pk-search');
     var desktopInput = desktopForm.querySelector('input[type="search"]');
@@ -183,8 +236,10 @@
         count += fillResults(desktopResults.querySelector('.pk-search-brand-grid'), brandSources, query, 4, 'brand');
         count += fillResults(desktopResults.querySelector('.pk-search-product-grid'), productSources, query, 6, 'product');
         desktopResults.querySelector('.pk-search-empty').hidden = count > 0;
+        desktopResults.querySelectorAll('.pk-search-view').forEach(function (link) { link.href = searchUrl(desktopInput.value.trim()); });
         desktopResults.hidden = false;
         desktopResults.scrollTop = 0;
+        fetchResults(desktopInput.value.trim(), desktopResults);
     }
     function closeDesktopSearch() { desktopResults.hidden = true; }
     desktopInput.addEventListener('focus', openDesktopSearch);
@@ -233,8 +288,21 @@
     'use strict';
     var form = document.querySelector('.pk-newsletter-form');
     if (!form) return;
-    form.addEventListener('submit', function (event) {
+    var status = document.getElementById('pk-newsletter-status');
+    var submit = form.querySelector('button[type="submit"]');
+    form.addEventListener('submit', async function (event) {
         event.preventDefault();
+        if (submit.disabled) return;
+        submit.disabled = true;
+        try {
+            var result = await window.pkStore.post(form.action, new FormData(form));
+            status.textContent = result.message;
+            if (result.success) form.reset();
+        } catch (_) {
+            status.textContent = 'ثبت انجام نشد. دوباره تلاش کنید.';
+        } finally {
+            submit.disabled = false;
+        }
     });
 }());
 
@@ -273,3 +341,83 @@
     document.documentElement.classList.add('pk-age-locked');
     if (decision === 'deny') denyAccess();
 }());
+
+(() => {
+    const endpoints = document.getElementById("pk-store-actions");
+    if (!endpoints) return;
+    const token = endpoints.querySelector("input");
+    const favoriteSelector = ".pk-list-favorite, .pk-product-favorite, .preview-heart";
+
+    async function post(url, fields) {
+        const response = await fetch(url, { method: "POST", body: new URLSearchParams(fields) });
+        if (!response.ok) throw new Error("Store request failed");
+        return response.json();
+    }
+
+    function syncFavorite(id, selected) {
+        document.querySelectorAll(favoriteSelector).forEach(button => {
+            if (button.closest("[data-product-id]")?.dataset.productId === id)
+                button.setAttribute("aria-pressed", String(selected));
+        });
+    }
+
+    function syncFavorites() {
+        if (!token || !document.querySelector(favoriteSelector)) return;
+        fetch(endpoints.dataset.favorites).then(response => response.json()).then(ids => {
+            if (Array.isArray(ids)) ids.forEach(id => syncFavorite(id, true));
+        }).catch(() => {});
+    }
+
+    syncFavorites();
+    window.pkStore = {
+        post,
+        syncFavorites,
+        async act(button, showMessage, options = {}) {
+            const item = button.closest("[data-product-id]");
+            if (!item || button.disabled) return;
+            const productId = item.dataset.productId;
+            const favorite = button.matches(favoriteSelector);
+            const selected = button.getAttribute("aria-pressed") !== "true";
+            if (favorite && !token) {
+                showMessage("برای ثبت علاقه‌مندی وارد حساب کاربری شوید.");
+                return;
+            }
+            button.setAttribute("aria-busy", "true");
+            button.disabled = true;
+            try {
+                if (favorite) {
+                    const result = await post(endpoints.dataset.like, {
+                        productId, isLike: selected, __RequestVerificationToken: token.value
+                    });
+                    if (result !== "true") throw new Error("Favorite request failed");
+                    syncFavorite(productId, selected);
+                    showMessage(selected ? "به علاقه‌مندی‌ها اضافه شد." : "از علاقه‌مندی‌ها حذف شد.");
+                } else {
+                    const result = await post(endpoints.dataset.add, {
+                        productId, quantity: options.quantity || 1, colorId: options.colorId || 0
+                    });
+                    if (result === "noColor") {
+                        const link = item.querySelector("h3 a");
+                        if (link) location.assign(link.href);
+                        else showMessage("رنگ محصول را انتخاب کنید.");
+                        return;
+                    }
+                    const basket = result.basketProducts?.[0];
+                    if (!basket) {
+                        showMessage("تعداد درخواستی در انبار موجود نیست.");
+                        return;
+                    }
+                    document.querySelectorAll("[data-basket-count]").forEach(badge => {
+                        badge.textContent = Number(basket.BasketCount).toLocaleString("fa-IR");
+                    });
+                    showMessage("به سبد خرید اضافه شد.");
+                }
+            } catch (_) {
+                showMessage("عملیات انجام نشد. دوباره تلاش کنید.");
+            } finally {
+                button.removeAttribute("aria-busy");
+                button.disabled = false;
+            }
+        }
+    };
+})();

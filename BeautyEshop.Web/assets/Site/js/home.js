@@ -74,12 +74,6 @@
     if (!wrapper) return;
     var currentSize = 0;
     function visibleCount() { return window.innerWidth >= 1100 ? 4 : window.innerWidth >= 768 ? 3 : window.innerWidth >= 360 ? 2 : 1; }
-    var favorites;
-    try { favorites = JSON.parse(localStorage.getItem('pk-bag-favorites') || '[]'); } catch (_) { favorites = []; }
-    if (!Array.isArray(favorites)) favorites = [];
-    cards.forEach(function (card) {
-        card.querySelector('.pk-product-favorite').setAttribute('aria-pressed', String(favorites.includes(card.dataset.productId)));
-    });
     function render() {
         if (productSlider) { productSlider.destroy(true, true); productSlider = null; }
         var matches = cards.filter(function (card) {
@@ -117,24 +111,16 @@
         });
     });
     section.addEventListener('click', function (event) {
-        var favorite = event.target.closest('.pk-product-favorite');
-        if (favorite) {
-            var card = favorite.closest('.pk-product-card');
-            var selected = favorite.getAttribute('aria-pressed') !== 'true';
-            favorite.setAttribute('aria-pressed', String(selected));
-            var name = card.querySelector('h3').textContent;
-            favorite.setAttribute('aria-label', (selected ? 'حذف ' : 'افزودن ') + name + (selected ? ' از علاقه‌مندی‌ها' : ' به علاقه‌مندی‌ها'));
-            favorites = favorites.filter(function (id) { return id !== card.dataset.productId; });
-            if (selected) favorites.push(card.dataset.productId);
-            try { localStorage.setItem('pk-bag-favorites', JSON.stringify(favorites)); } catch (_) {}
-            status.textContent = selected ? ' به علاقه‌مندی‌ها اضافه شد.' : ' از علاقه‌مندی‌ها حذف شد.';
-        }
-        var add = event.target.closest('.pk-product-add');
-        if (add) {
-            var added = add.getAttribute('aria-pressed') !== 'true';
-            add.setAttribute('aria-pressed', String(added));
-            status.textContent = added ? ' به سبد خرید اضافه شد.' : ' از سبد خرید حذف شد.';
-        }
+        var button = event.target.closest('.pk-product-favorite, .pk-product-add');
+        if (button) window.pkStore.act(button, function (message) {
+            status.textContent = message;
+            status.classList.remove('visually-hidden');
+            status.classList.add('alert', 'alert-secondary');
+            clearTimeout(status.dismissTimer);
+            status.dismissTimer = setTimeout(function () {
+                status.classList.add('visually-hidden');
+            }, 3500);
+        });
     });
     render();
     });

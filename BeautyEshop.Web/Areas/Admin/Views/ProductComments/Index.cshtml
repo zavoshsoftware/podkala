@@ -131,8 +131,11 @@ ViewBag.Title = "فهرست " + entityName ;
                         <td>
             @Html.ActionLink("ویرایش", "Edit", new { id = item.Id }, new { @class = "btn btn-warning" })
             @Html.ActionLink("حذف", "Delete", new { id = item.Id }, new { @class = "btn btn-danger" })
-            @Html.ActionLink("فعال", "Activate", new { id = item.Id }, new { @class = "btn btn-success" })
-            @Html.ActionLink("غیر فعال", "DeActive", new { id = item.Id }, new { @class = "btn btn-danger" })
+            @using (Html.BeginForm(item.IsActive ? "DeActive" : "Activate", "ProductComments", new { id = item.Id }, FormMethod.Post, new { @class = "d-inline" }))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn @(item.IsActive ? "btn-danger" : "btn-success")">@(item.IsActive ? "غیر فعال" : "فعال")</button>
+            }
         </td>
     </tr>
 }

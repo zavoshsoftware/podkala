@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded",setSelectedOptionFromURL())
+document.addEventListener("DOMContentLoaded", setSelectedOptionFromURL);
 
 // filter accordian
 function toggleAccordion(element) {
@@ -35,7 +35,9 @@ function setLeftValue() {
   thumbLeft.style.left = percent + "%";
   range.style.left = percent + "%";
 }
+if (inputLeft && inputRight && thumbLeft && thumbRight && range) {
 setLeftValue();
+}
 
 function setRightValue() {
   var _this = inputRight,
@@ -49,6 +51,7 @@ function setRightValue() {
   thumbRight.style.right = 100 - percent + "%";
   range.style.right = 100 - percent + "%";
 }
+if (inputLeft && inputRight && thumbLeft && thumbRight && range) {
 setRightValue();
 
 inputLeft.addEventListener("input", setLeftValue);
@@ -79,6 +82,8 @@ inputRight.addEventListener("mousedown", function () {
 inputRight.addEventListener("mouseup", function () {
   thumbRight.classList.remove("active");
 });
+
+}
 
 // sortToggleDropdown
 function sortToggleDropdown() {

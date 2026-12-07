@@ -118,6 +118,7 @@
     <Compile Include="Entities\Province.cs" />
     <Compile Include="Entities\Content\SliderItem.cs" />
     <Compile Include="Entities\Content\TextItem.cs" />
+    <Compile Include="Entities\Content\StorefrontRequest.cs" />
     <Compile Include="Entities\Content\TextType.cs" />
     <Compile Include="Entities\SettingValue.cs" />
     <Compile Include="Entities\Sms\SmsLog.cs" />

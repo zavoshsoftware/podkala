@@ -27,7 +27,8 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
         public ActionResult Index()
         {
  
-           var productComments = _service._productComment.GetAll();
+           var productComments = _service._productComment.GetAll(c => !c.IsDeleted)
+                .OrderBy(c => c.IsActive).ThenByDescending(c => c.CreationDate);
             return View(productComments.ToList());
         }
 
@@ -99,6 +100,8 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             return View(productComment);
         }
    // GET: Admin/ProductComments/Edit/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Activate(long? id)
         {
             if (id == null)
@@ -118,6 +121,8 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             return RedirectToAction("Index");
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult DeActive(long? id)
         {
             if (id == null)

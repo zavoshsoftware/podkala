@@ -1,10 +1,6 @@
-﻿@{
-    var orders = new[]
-    {
-        new { Code = "1405012", Date = "۱۴۰۵/۰۹/۰۱", Status = "pending", Label = "در انتظار پرداخت", Amount = "۵٬۴۰۰٬۰۰۰", Discount = "۱۰۰٬۰۰۰", Product = "پاد ویپرسو XROS 6 Mini", Group = "پاد سیستم", Quantity = "۲", Image = "watermelon-ice.jpg" },
-        new { Code = "1405011", Date = "۱۴۰۵/۰۸/۲۸", Status = "processing", Label = "در حال پردازش", Amount = "۱٬۸۹۰٬۰۰۰", Discount = "۰", Product = "پاد ویپرسو XROS 5 Nano", Group = "پاد سیستم", Quantity = "۱", Image = "Full-Colors-1.jpg" },
-        new { Code = "1405010", Date = "۱۴۰۵/۰۸/۲۵", Status = "sent", Label = "ارسال‌شده", Amount = "۲٬۴۵۰٬۰۰۰", Discount = "۰", Product = "پاد گیک ویپ Sonder Q2", Group = "پاد سیستم", Quantity = "۱", Image = "1.png" }
-    };
+﻿@model BeautyEshop.Web.ViewModels.Account.AccountOrdersViewModel
+@using Core.Enums
+@{
     var filters = new[]
     {
         new { Key = "all", Label = "همه" },
@@ -13,7 +9,14 @@
         new { Key = "ready", Label = "آماده ارسال" },
         new { Key = "sent", Label = "ارسال‌شده" }
     };
-    var selected = orders.FirstOrDefault(order => order.Code == Request.QueryString["order"]);
+    var statusKeys = new Dictionary<OrderStatus, string>
+    {
+        { OrderStatus.WaitForPayment, "pending" },
+        { OrderStatus.InProgress, "processing" },
+        { OrderStatus.ReadyToSend, "ready" },
+        { OrderStatus.Sent, "sent" }
+    };
+    var selected = Model.SelectedOrder;
 }
 
 <div class="pk-profile-orders">
@@ -29,22 +32,24 @@
         </div>
     </div>
     <div class="pk-orders-list">
-        @foreach (var order in orders)
+        @foreach (var order in Model.Orders)
         {
-            <article class="pk-order-card" data-order-status="@order.Status">
+            string status;
+            statusKeys.TryGetValue(order.OrderStatus, out status);
+            <article class="pk-order-card" data-order-status="@(status ?? order.OrderStatus.ToString())">
                 <dl class="pk-order-meta">
-                    <div><dt>کد سفارش</dt><dd><bdi>@order.Code</bdi></dd></div>
-                    <div><dt>تاریخ</dt><dd><bdi>@order.Date</bdi></dd></div>
-                    <div><dt>وضعیت</dt><dd><span class="pk-order-badge">@order.Label</span></dd></div>
-                    <div><dt>مبلغ</dt><dd>@order.Amount تومان</dd></div>
+                    <div><dt>کد سفارش</dt><dd><bdi>@order.Id</bdi></dd></div>
+                    <div><dt>تاریخ</dt><dd><bdi>@order.CreationDateStr</bdi></dd></div>
+                    <div><dt>وضعیت</dt><dd><span class="pk-order-badge">@order.OrderStatus.GetDisplayName()</span></dd></div>
+                    <div><dt>مبلغ</dt><dd>@order.TotalAmount.ToString("N0") تومان</dd></div>
                 </dl>
-                <a class="pk-order-view" href="@Url.Action("Profile", "Accounts", new { tab = "orders", order = order.Code })">
+                <a class="pk-order-view" href="@Url.Action("Profile", "Accounts", new { tab = "orders", order = order.Id })">
                     مشاهده
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6" /></svg>
                 </a>
             </article>
         }
-        <p class="pk-order-card pk-order-empty" data-orders-empty role="status" hidden>هیچ سفارشی هنوز ثبت نشده است.</p>
+        <p class="pk-order-card pk-order-empty" data-orders-empty role="status" hidden="@(Model.Orders.Count > 0)">هیچ سفارشی هنوز ثبت نشده است.</p>
     </div>
 }
 else
@@ -56,32 +61,43 @@ else
     <section class="pk-order-card">
         <h2>اطلاعات سفارش</h2>
         <dl class="pk-order-meta">
-            <div><dt>کد سفارش</dt><dd><bdi>@selected.Code</bdi></dd></div>
-            <div><dt>تاریخ</dt><dd><bdi>@selected.Date</bdi></dd></div>
-            <div><dt>وضعیت</dt><dd><span class="pk-order-badge">@selected.Label</span></dd></div>
+            <div><dt>کد سفارش</dt><dd><bdi>@selected.Id</bdi></dd></div>
+            <div><dt>تاریخ</dt><dd><bdi>@selected.CreationDateStr</bdi></dd></div>
+            <div><dt>وضعیت</dt><dd><span class="pk-order-badge">@selected.OrderStatus.GetDisplayName()</span></dd></div>
         </dl>
     </section>
     <section class="pk-order-card">
         <h2>اطلاعات تحویل</h2>
         <dl class="pk-order-meta pk-order-recipient">
-            <div><dt>نام تحویل‌گیرنده</dt><dd>علی رضایی</dd></div>
-            <div><dt>نشانی</dt><dd>تهران، خیابان بهار، پلاک ۱۲</dd></div>
+            <div><dt>نام تحویل‌گیرنده</dt><dd>@selected.FirstName @selected.LastName</dd></div>
+            <div><dt>نشانی</dt><dd>@selected.Address</dd></div>
         </dl>
     </section>
     <section class="pk-order-card">
         <h2>مبالغ سفارش</h2>
         <dl class="pk-order-meta">
-            <div><dt>مبلغ پرداختی</dt><dd>@selected.Amount تومان</dd></div>
-            <div><dt>تخفیف</dt><dd>@selected.Discount تومان</dd></div>
+            <div><dt>مبلغ پرداختی</dt><dd>@((selected.PaymentAmount ?? (selected.IsPaid ? selected.TotalAmount : 0)).ToString("N0")) تومان</dd></div>
+            <div><dt>تخفیف</dt><dd>@((selected.DiscountAmount ?? 0).ToString("N0")) تومان</dd></div>
         </dl>
     </section>
     <section class="pk-order-card">
         <h2>محصولات سفارش</h2>
-        <div class="pk-order-product">
-            <img src="@Url.Content("~/assets/Site/images/products/" + selected.Image)" alt="" width="68" height="68" />
-            <div><small>@selected.Group</small><h3>@selected.Product</h3><span>تعداد: @selected.Quantity</span></div>
-            <button type="button" data-order-add>افزودن به سبد خرید</button>
-        </div>
+        @foreach (var line in Model.OrderDetails)
+        {
+            var product = line.Product;
+            var parent = product?.Parent;
+            var image = string.IsNullOrWhiteSpace(product?.ImageUrl) ? parent?.ImageUrl : product.ImageUrl;
+            var group = product?.ProductGroup ?? parent?.ProductGroup;
+            <div class="pk-order-product">
+                <img src="@(string.IsNullOrWhiteSpace(image) ? null : Url.Content(image.Replace((char)92, '/')))" alt="" width="68" height="68" />
+                <div><small>@(group?.Title)</small><h3>@(product?.Title ?? "محصول #" + line.ProductId)</h3><span>تعداد: @line.Quantity</span></div>
+                @if (product != null && parent != null && product.IsActive && !product.IsDeleted
+                    && parent.IsActive && !parent.IsDeleted && product.IsAvailable && product.Quantity >= line.Quantity)
+                {
+                    <button type="button" data-order-add data-product-id="@product.ParentId" data-color-id="@product.ColorId" data-quantity="@line.Quantity">افزودن به سبد خرید</button>
+                }
+            </div>
+        }
         <p class="pk-list-toast m-0" data-order-feedback role="status"></p>
     </section>
 }

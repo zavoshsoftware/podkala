@@ -281,8 +281,6 @@ $(document).ready(function () {
     var activeTab = document.getElementById("profileTabContent").dataset.profileTab;
     if (activeTab === "userInfo") {
         if (window.jalaliDatepicker) jalaliDatepicker.startWatch();
-    } else if (activeTab !== "orders") {
-        loadTabContent(activeTab);
     }
 
     $('.profile-link').on('click', function (e) {
@@ -586,17 +584,37 @@ function addToCartProfile(productId, quantity) {
         filters.forEach(button => button.addEventListener("click", () => filterOrders(button.dataset.orderFilter)));
         filterOrders("all");
     }
-    const add = orders.querySelector("[data-order-add]");
-    if (add) {
-        const feedback = orders.querySelector("[data-order-feedback]");
-        let timeout;
-        add.addEventListener("click", () => {
-            feedback.textContent = "به سبد خرید اضافه شد.";
-            feedback.classList.add("is-visible");
-            clearTimeout(timeout);
-            timeout = setTimeout(() => feedback.classList.remove("is-visible"), 3500);
+    const feedback = orders.querySelector("[data-order-feedback]");
+    const storeActions = document.getElementById("pk-store-actions");
+    let timeout;
+    orders.querySelectorAll("[data-order-add]").forEach(button => {
+        button.addEventListener("click", async () => {
+            button.disabled = true;
+            try {
+                const response = await fetch(storeActions.dataset.add, {
+                    method: "POST",
+                    body: new URLSearchParams({
+                        productId: button.dataset.productId,
+                        colorId: button.dataset.colorId || "0",
+                        quantity: button.dataset.quantity
+                    })
+                });
+                if (!response.ok) throw new Error("Basket request failed");
+                const result = await response.json();
+                const item = result.basketProducts && result.basketProducts[0];
+                if (!item) throw new Error("Product could not be added");
+                document.querySelectorAll("[data-basket-count]").forEach(count => count.textContent = item.BasketCount);
+                feedback.textContent = "به سبد خرید اضافه شد.";
+            } catch {
+                feedback.textContent = "افزودن به سبد خرید انجام نشد.";
+            } finally {
+                button.disabled = false;
+                feedback.classList.add("is-visible");
+                clearTimeout(timeout);
+                timeout = setTimeout(() => feedback.classList.remove("is-visible"), 3500);
+            }
         });
-    }
+    });
 })();
 
 (function () {

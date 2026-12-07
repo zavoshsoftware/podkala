@@ -43,6 +43,7 @@ public class ServiceCollections
     public readonly IBaseService<Province> _province;
     public readonly IBaseService<City> _city;
     public readonly IBaseService<TextType> _textType;
+    public readonly IBaseService<StorefrontRequest> _storefrontRequest;
     public readonly IBaseService<TextItem> _textItem;
     public readonly IBaseService<SliderItem> _sliderItem;
     public readonly IBaseService<Blog> _blog;
@@ -96,6 +97,7 @@ public class ServiceCollections
             IBaseService<Province> province,
             IBaseService<City> city,
             IBaseService<TextType> textType,
+            IBaseService<StorefrontRequest> storefrontRequest,
             IBaseService<TextItem> textItem,
             IBaseService<SliderItem> sliderItem,
             IBaseService<Blog> blog,
@@ -153,6 +155,7 @@ public class ServiceCollections
         _province = province;
         _city = city;
         _textType = textType;
+        _storefrontRequest = storefrontRequest;
         _textItem = textItem;
         _sliderItem = sliderItem;
         _blog = blog;

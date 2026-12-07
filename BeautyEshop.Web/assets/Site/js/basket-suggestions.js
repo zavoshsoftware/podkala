@@ -1,6 +1,8 @@
 (() => {
     const section = document.querySelector("[data-basket-suggestions]");
+    if (!section) return;
     const slider = section.querySelector(".preview-related-slider");
+    if (!slider) return;
     const status = section.querySelector("[data-basket-suggestion-status]");
     const mobile = matchMedia("(max-width: 767.98px)");
     const count = slider.querySelectorAll(".swiper-slide").length;
@@ -8,7 +10,7 @@
     let timeout;
 
     function syncSlider() {
-        const shouldSlide = mobile.matches || count > 4;
+        const shouldSlide = count > 0 && (mobile.matches || count > 4);
         if (!shouldSlide) {
             swiper?.destroy(true, true);
             swiper = null;
@@ -29,15 +31,13 @@
     slider.addEventListener("click", event => {
         const button = event.target.closest(".pk-list-action");
         if (!button) return;
-        if (button.classList.contains("pk-list-add")) {
-            status.textContent = "به سبد خرید اضافه شد.";
-        } else {
-            const active = button.getAttribute("aria-pressed") !== "true";
-            button.setAttribute("aria-pressed", String(active));
-            status.textContent = active ? "به علاقه‌مندی اضافه شد." : "از علاقه‌مندی حذف شد.";
-        }
-        status.classList.add("is-visible");
-        clearTimeout(timeout);
-        timeout = setTimeout(() => status.classList.remove("is-visible"), 3500);
+        window.pkStore.act(button, message => {
+            status.textContent = message;
+            status.classList.add("is-visible");
+            clearTimeout(timeout);
+            timeout = setTimeout(() => status.classList.remove("is-visible"), 3500);
+            if (button.classList.contains("pk-list-add") && message === "به سبد خرید اضافه شد.")
+                setTimeout(() => location.reload(), 700);
+        });
     });
 })();

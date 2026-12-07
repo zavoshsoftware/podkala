@@ -3,7 +3,7 @@
 @{
 
 		Layout = "~/Views/Shared/_Layout.cshtml";
-	ViewBag.Canonical = "https://zheenbeauty.com/brand/" + @Model.brand.UrlParam;
+	ViewBag.Canonical = "/brand/" + @Model.brand.UrlParam;
 }
 @section styles{
 
@@ -20,7 +20,7 @@
 
 	<meta property="og:title" content="@ViewBag.Title"/>
 	<meta property="og:description" content="@ViewBag.Title"/>
-	<meta property="og:image" content="https://zheenbeauty.com/@Model.brand.ImageUrl"/>
+	<meta property="og:image" content="@(string.IsNullOrWhiteSpace(Model.brand.ImageUrl) ? null : Url.Content(Model.brand.ImageUrl))"/>
 	<meta property="og:url" content="@ViewBag.Canonical"/>
 	<meta property="og:type" content="website"/>
 }
@@ -31,7 +31,7 @@
 <!-- Product -->
 <nav aria-label="breadcrumb">
     <div class="container mt-3 mb-3 page-breadcrumb">
-        <a href="/">ژین</a>
+        <a href="/">خانه</a>
         <span><i class="expand-icon"></i></span>
         <a href="/brand">برندها</a>
         <span><i class="expand-icon"></i></span>
@@ -82,8 +82,8 @@
                                   <div class="card product-card position-relative @(product.IsAvailable == false || product.Quantity == 0 ? "product-unavailable" : "")">
                                       <div class="product-image-wrapper">
                                           <a href="/product/@product.UrlParam" class="product-image-wrapper">
-                                              <img src="https://zheenbeauty.com/@product.ImageUrl" class="card-img-top" alt="@product.Title"
-                                                   srcset="https://zheenbeauty.com/@(string.IsNullOrEmpty(product.MobileImageUrl) ? product.ImageUrl : product.MobileImageUrl) 480w, https://zheenbeauty.com/@(string.IsNullOrEmpty(product.TabletImageUrl) ? product.ImageUrl : product.TabletImageUrl) 900w, https://zheenbeauty.com/@product.ImageUrl 1200w"
+                                              <img src="@(string.IsNullOrWhiteSpace(product.ImageUrl) ? null : Url.Content(product.ImageUrl))" class="card-img-top" alt="@product.Title"
+                                                   srcset="@(product.MobileImageUrl ?? product.ImageUrl) 480w, @(product.TabletImageUrl ?? product.ImageUrl) 900w, @(string.IsNullOrWhiteSpace(product.ImageUrl) ? null : Url.Content(product.ImageUrl)) 1200w"
                                                    sizes="(max-width: 768px) 48vw, (max-width: 1200px) 32vw, 300px"
                                                    @(productImgIndex == 1 ? "fetchpriority=high" : "")
                                                    @(productImgIndex > 4 ? "loading=lazy" : "")>
@@ -96,11 +96,11 @@
                                               }
                                           </a>
 
-                                          @if (!(product.IsAvailable == false || product.Quantity == 0))
+                                          @if (ViewBag.InstallmentEnabled == true && product.IsAvailable && product.Quantity > 0)
                                           {
                                               <div class="installment-overlay">
                                                   <div class="installment-price">
-                                                      <span class="installment-price-number">۰</span>
+                                                      <span class="installment-price-number">@(((product.IsInPromotion ? product.DiscountAmount ?? product.Amount : product.Amount) ?? 0m) / 4m).ToString("N0")</span>
                                                       <span class="installment-currency">تومانی</span>
                                                   </div>
 
@@ -123,7 +123,7 @@
                                               <div>
                                                   <!-- Title and Color Indicator -->
                                                   <div class="card-title-container">
-                                                      <span class="card-title text-start">@product.Brand.Title</span>
+                                                      <span class="card-title text-start">@(product.Brand == null ? "" : product.Brand.Title)</span>
                                                       @if (product.Products.Any(p => p.IsDeleted == false && p.IsActive && p.ColorId != null))
                                                       {
                                                           <span class="color-card-text">@product.Products.Count(p => p.IsDeleted == false && p.IsActive && p.ColorId != null).ToString() رنگ </span>
@@ -174,7 +174,7 @@
 
                                                           }
                                                       }
-                                                      <span class="label-instalment">خرید اقساطی</span>
+                                                      @if (ViewBag.InstallmentEnabled == true) { <span class="label-instalment">خرید اقساطی</span> }
                                                   </div>
                                               }
                                           </div>
@@ -199,15 +199,10 @@
                     </div>
                     <h2 class="text-center">محصولی با این برند یافت نشد.</h2>
                     <div class="suggest-tags-container">
-                        <a href="/brand/sheglam" class="suggest-tag-item">
-                        شیگلم
-                        </a>
-                        <a href="/brand/note" class="suggest-tag-item">
-                         نوت
-                        </a>
-                        <a href="/brand/ordinary" class="suggest-tag-item">
-                         اوردینری
-                        </a>
+                        @foreach (var brand in Model.SidebarBrands)
+                        {
+                            <a href="@Url.Action("ListByBrand", "Products", new { urlParam = brand.UrlParam })" class="suggest-tag-item">@brand.Title</a>
+                        }
                     </div>
                 </div>
                     }

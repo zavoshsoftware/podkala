@@ -16,9 +16,20 @@
             status.textContent = "";
         }, 3500);
     }
-    page.querySelector(".preview-review-form").addEventListener("submit", event => {
+    const review = page.querySelector(".preview-review-form");
+    review.addEventListener("submit", async event => {
         event.preventDefault();
-        showToast("نظر شما ثبت شد");
+        const submit = review.querySelector('button[type="submit"]');
+        submit.disabled = true;
+        try {
+            const response = await window.pkStore.post(review.action, new FormData(review));
+            showToast(response.message);
+            if (response.success) review.reset();
+        } catch (_) {
+            showToast("ثبت دیدگاه انجام نشد. دوباره تلاش کنید.");
+        } finally {
+            submit.disabled = false;
+        }
     });
 
     const [main] = [...page.querySelectorAll("[data-gallery]")].map(stage => {
@@ -41,7 +52,7 @@
     }, { passive: true });
     thumbnails.forEach(button => button.addEventListener("click", () => main.move(Number(button.dataset.thumb))));
     const more = page.querySelector(".preview-more");
-    more.addEventListener("click", () => {
+    more?.addEventListener("click", () => {
         more.parentElement.classList.add("is-expanded");
         more.setAttribute("aria-expanded", "true");
         const extra = thumbnails[3];
@@ -73,31 +84,49 @@
             selected = button;
             colors.forEach(option => option.setAttribute("aria-pressed", String(option === selected)));
             showColor(selected);
-            main.move(Number(selected.dataset.color));
+            const photo = Number(selected.dataset.photo);
+            if (photo >= 0) main.move(photo);
+            updateSelection();
         });
     });
 
     const quantity = page.querySelector(".preview-quantity output");
+    const add = page.querySelector(".preview-add");
+    const installment = page.querySelector(".preview-installment span");
     let count = 1;
+    let stock = Number(page.dataset.stock);
+    function updateSelection() {
+        stock = Number(selected.dataset.stock);
+        count = 1;
+        quantity.value = count.toLocaleString("fa-IR");
+        const price = page.querySelector(".preview-price");
+        const oldPrice = price.querySelector("del");
+        const old = selected.dataset.oldPrice;
+        oldPrice.hidden = !old;
+        oldPrice.textContent = old ? old + " تومان" : "";
+        price.querySelector("strong").textContent = selected.dataset.price + " تومان";
+        if (installment) {
+            const amount = Number(selected.dataset.price.replace(/,/g, ""));
+            installment.textContent = "هر قسط " + Math.round(amount / 4).toLocaleString("fa-IR") + " تومان";
+        }
+        add.disabled = stock < 1;
+        add.textContent = stock < 1 ? "ناموجود" : "افزودن به سبد خرید";
+    }
     page.querySelectorAll("[data-step]").forEach(button => button.addEventListener("click", () => {
-        count = Math.max(1, count + Number(button.dataset.step));
+        count = Math.max(1, Math.min(stock, count + Number(button.dataset.step)));
         quantity.value = count.toLocaleString("fa-IR");
     }));
-    page.querySelector(".preview-add").addEventListener("click", () => {
-        showToast("به سبد خرید اضافه شد.");
-    });
+    add.addEventListener("click", () => window.pkStore.act(add, showToast, {
+        quantity: count, colorId: selected?.dataset.color
+    }));
     const heart = page.querySelector(".preview-heart");
-    heart.addEventListener("click", () => {
-        const active = heart.getAttribute("aria-pressed") !== "true";
-        heart.setAttribute("aria-pressed", String(active));
-        showToast(active ? "به علاقه‌مندی اضافه شد." : "از علاقه‌مندی حذف شد.");
-    });
+    heart.addEventListener("click", () => window.pkStore.act(heart, showToast));
     const related = page.querySelector(".preview-related-slider");
     const mobile = matchMedia("(max-width: 767.98px)");
     const cardCount = related.querySelectorAll(".swiper-slide").length;
     let relatedSwiper;
     function syncRelatedSlider() {
-        const shouldSlide = mobile.matches || cardCount > 4;
+        const shouldSlide = cardCount > 0 && (mobile.matches || cardCount > 4);
         if (shouldSlide && !relatedSwiper && typeof Swiper === "function") {
             relatedSwiper = new Swiper(related, {
                 slidesPerView: mobile.matches ? 1.65 : 4,
@@ -118,12 +147,6 @@
     related.addEventListener("click", event => {
         const button = event.target.closest(".pk-list-action");
         if (!button) return;
-        if (button.classList.contains("pk-list-add")) {
-            showToast("به سبد خرید اضافه شد.");
-            return;
-        }
-        const active = button.getAttribute("aria-pressed") !== "true";
-        button.setAttribute("aria-pressed", String(active));
-        showToast(active ? "به علاقه‌مندی اضافه شد." : "از علاقه‌مندی حذف شد.");
+        window.pkStore.act(button, showToast);
     });
 })();

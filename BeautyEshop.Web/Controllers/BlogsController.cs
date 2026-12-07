@@ -31,15 +31,34 @@ namespace BeautyEshop.Web.Controllers
 
 
         [Route("blog/{urlParam?}")]
-        public ActionResult List(string urlParam, int? pageId)
+        public ActionResult List(string urlParam, int? pageId, string q)
         {
-            return View();
+            var query = _service._blog.GetActiveEntites(b => true, new List<string> { "BlogGroup" });
+            if (!string.IsNullOrWhiteSpace(urlParam))
+                query = query.Where(b => b.BlogGroup.UrlParam == urlParam);
+            q = q?.Trim();
+            if (!string.IsNullOrEmpty(q))
+                query = query.Where(b => b.Title.Contains(q) || b.Summary.Contains(q));
+
+            ViewBag.RecentBlogs = RecentBlogs();
+            return View(new BlogListViewModel { Blogs = query.OrderByDescending(b => b.CreationDate).ToList() });
         }
 
         [Route("blog/detail/{urlParam}")]
         public ActionResult Details(string urlParam)
         {
-            return View();
+            var article = _service._blog.GetActiveEntites(b => b.UrlParam == urlParam).FirstOrDefault();
+            if (article == null)
+                return HttpNotFound();
+            ViewBag.RecentBlogs = RecentBlogs();
+            ViewBag.Description = article.MetaDescriptionTag;
+            return View(article);
+        }
+
+        private List<Blog> RecentBlogs()
+        {
+            return _service._blog.GetActiveEntites(b => true, new List<string>())
+                .OrderByDescending(b => b.CreationDate).Take(3).ToList();
         }
 
         public string ConvertDateToISO8601(DateTime date)

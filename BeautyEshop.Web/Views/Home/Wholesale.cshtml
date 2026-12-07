@@ -12,14 +12,15 @@
         <p class="pk-account-eyebrow">خرید عمده همکاران</p>
         <h1 id="wholesale-title">قیمت همکاری و تأمین سریع</h1>
         <p class="pk-account-description">برای دریافت شرایط همکاری، نام و شماره تماس فروشگاه را وارد کنید.</p>
-        <form id="pk-wholesale-form" method="post">
+        <form id="pk-wholesale-form" action="@Url.Action("SubmitWholesaleRequest", "Home")" method="post">
             <label for="wholesale-name">نام و نام خانوادگی</label>
-            <input id="wholesale-name" autocomplete="name" required />
+            <input id="wholesale-name" name="fullName" autocomplete="name" maxlength="100" required />
             <label for="wholesale-phone">شماره موبایل</label>
-            <input id="wholesale-phone" type="tel" inputmode="tel" autocomplete="tel-national"
+            <input id="wholesale-phone" name="phoneNumber" type="tel" inputmode="tel" autocomplete="tel-national"
                    dir="ltr" placeholder="0912 345 6789" required />
             <button type="submit">ادامه</button>
-            <p class="pk-wholesale-feedback" role="status" hidden>برای ثبت درخواست همکاری، با <a href="tel:02143000244" dir="ltr">02143000244</a> تماس بگیرید.</p>
+            <p class="pk-wholesale-feedback" role="status" hidden></p>
+            @Html.AntiForgeryToken()
         </form>
     </div>
 </section>

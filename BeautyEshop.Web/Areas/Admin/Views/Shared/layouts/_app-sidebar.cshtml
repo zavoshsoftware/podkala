@@ -13,7 +13,7 @@
         <div class="side-header">
             <a class="header-brand1" asp-controller="Home" asp-action="Index">
                 <h1 style=" color: #13bfa6; FONT-WEIGHT: 900;">
-                    Zhean
+                    Podkala
                 </h1>
             </a>
             <!-- LOGO -->
@@ -100,6 +100,8 @@
 		                    <ul class="slide-menu">
 
 			                    <li><a class="slide-item" href="/Admin/TextTypes/Index"> گروه‌های متنی</a></li>
+			                    <li><a class="slide-item" href="@Url.Action("Index", "TextItems", new { area = "Admin" })">متن‌ها و بنرهای سایت</a></li>
+			                    <li><a class="slide-item" href="@Url.Action("Index", "StorefrontRequests", new { area = "Admin" })">خبرنامه و درخواست همکاری</a></li>
 			                    <li><a class="slide-item" href="/Admin/SliderItems/Index">آیتم های اسلایدر</a></li>
 		                    </ul>
 	                    </li>

@@ -1,42 +1,67 @@
 (() => {
-    const defaults = { "xros-mini": 1, "xros-nano": 1 };
-    const number = new Intl.NumberFormat("fa-IR");
     const page = document.querySelector(".pk-basket-page");
-    const badges = document.querySelectorAll("[data-basket-count]");
-    const quantities = { ...defaults };
-    let discountRate = 0;
-    let checkout = false;
-    const money = amount => number.format(amount) + " تومان";
-    const cards = page ? [...page.querySelectorAll("[data-basket-item]")] : [];
-    const invoice = page ? [...page.querySelectorAll("[data-checkout-item]")] : [];
-    function render() {
-        const count = Object.values(quantities).reduce((sum, quantity) => sum + quantity, 0);
-        badges.forEach(badge => {
-            badge.textContent = number.format(count);
-            badge.closest("a").setAttribute("aria-label", "سبد خرید، " + number.format(count) + " کالا");
-        });
-        if (!page) return;
+    if (!page) return;
 
-        let total = 0;
-        cards.forEach(card => {
-            const quantity = quantities[card.dataset.basketItem];
-            const lineTotal = quantity * Number(card.dataset.price);
-            total += lineTotal;
+    const number = new Intl.NumberFormat("fa-IR");
+    const money = amount => number.format(amount) + " تومان";
+    const cards = [...page.querySelectorAll("[data-basket-item]")];
+    const form = page.querySelector(".pk-checkout-form");
+    const basketStatus = page.querySelector(".pk-basket-status");
+    const checkoutStatus = form.querySelector("[data-checkout-status]");
+    let checkout = page.dataset.customer === "true" && new URLSearchParams(location.search).get("step") === "checkout";
+    let basketBusy = false;
+    let invoiceRequest = 0;
+    function setText(selector, text) {
+        const element = page.querySelector(selector);
+        if (element) element.textContent = text;
+    }
+
+    async function updateInvoice() {
+        const request = ++invoiceRequest;
+        try {
+            const url = new URL(page.dataset.invoice, location.href);
+            url.searchParams.set("immediateDelivery", form.elements.immediateDelivery.value);
+            url.searchParams.set("isUseWalletCheckbox", "false");
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("Invoice request failed");
+            const invoice = await response.json();
+            if (request !== invoiceRequest) return;
+            setText("[data-basket-subtotal]", invoice.SubTotal);
+            setText("[data-basket-discount-total]", invoice.DiscountAmount);
+            setText("[data-basket-total]", invoice.Total);
+            setText("[data-checkout-discount]", invoice.DiscountAmount);
+            setText("[data-checkout-total]", invoice.Total);
+            const payable = Number(invoice.Total.replace(/[^0-9]/g, ""));
+            setText("[data-basket-installment]", "۴ قسط " + money(Math.round(payable / 4)));
+            page.querySelector("[data-checkout-discount-row]").hidden = !Number(invoice.DiscountAmount.replace(/[^0-9]/g, ""));
+        } catch (_) {
+            (checkout ? checkoutStatus : basketStatus).textContent = "دریافت مبلغ سفارش انجام نشد.";
+        }
+    }
+
+    function render() {
+        let count = 0;
+        cards.forEach((card, index) => {
+            const quantity = Number(card.dataset.quantityValue);
+            if (quantity) count++;
             card.hidden = !quantity;
+            const total = money(quantity * Number(card.dataset.price));
             card.querySelector("[data-item-quantity]").value = number.format(quantity);
-            card.querySelector("[data-item-total]").textContent = money(lineTotal);
+            card.querySelector("[data-item-total]").textContent = total;
             card.querySelector('[data-quantity="-1"]').disabled = quantity <= 1;
-            card.querySelector('[data-quantity="1"]').disabled = quantity >= 99;
-        });
-        invoice.forEach((row, index) => {
-            const quantity = quantities[row.dataset.checkoutItem];
-            row.hidden = quantity === 0;
+            card.querySelector('[data-quantity="1"]').disabled = quantity >= Number(card.dataset.stock);
+            const row = page.querySelectorAll("[data-checkout-item]")[index];
+            row.hidden = !quantity;
             row.querySelector("[data-checkout-quantity]").textContent = quantity > 1 ? "× " + number.format(quantity) : "";
-            row.querySelector("[data-checkout-price]").textContent = money(quantity * Number(cards[index].dataset.price));
+            row.querySelector("[data-checkout-price]").textContent = total;
+            const swatch = card.querySelector("[data-swatch]");
+            if (swatch && /^#?[a-f0-9]{3}([a-f0-9]{3})?$/i.test(swatch.dataset.swatch))
+                swatch.style.backgroundColor = "#" + swatch.dataset.swatch.replace(/^#/, "");
         });
-        if (count === 0) checkout = false;
+        document.querySelectorAll("[data-basket-count]").forEach(badge => { badge.textContent = number.format(count); });
+        if (!count) checkout = false;
         page.querySelector("[data-basket-empty]").hidden = count > 0;
-        page.querySelector("[data-basket-filled]").hidden = count === 0 || checkout;
+        page.querySelector("[data-basket-filled]").hidden = !count || checkout;
         page.querySelector("[data-basket-checkout]").hidden = !checkout;
         page.querySelector("[data-basket-suggestions]").hidden = checkout;
         const basketStep = page.querySelector('[data-step="basket"]');
@@ -46,72 +71,117 @@
         basketStep.removeAttribute("aria-current");
         checkoutStep.removeAttribute("aria-current");
         (checkout ? checkoutStep : basketStep).setAttribute("aria-current", "step");
-
-        const discount = Math.round(total * discountRate);
-        const payable = total - discount;
-        page.querySelector("[data-checkout-discount-row]").hidden = discount === 0;
-        page.querySelector("[data-checkout-discount]").textContent = money(discount);
-        page.querySelector("[data-checkout-total]").textContent = money(payable);
-        page.querySelector("[data-basket-subtotal]").textContent = money(total);
-        page.querySelector("[data-basket-discount-total]").textContent = money(discount);
-        page.querySelector("[data-basket-total]").textContent = money(payable);
-        page.querySelector("[data-basket-installment]").textContent = "۴ قسط " + money(Math.round(payable / 4));
+        if (count) updateInvoice();
     }
 
-    render();
-    if (!page) return;
-
-    page.addEventListener("click", event => {
+    page.querySelector(".pk-basket-items").addEventListener("click", async event => {
         const button = event.target.closest("[data-remove], [data-quantity]");
-        if (!button) return;
-        const id = button.closest("[data-basket-item]").dataset.basketItem;
+        if (!button || basketBusy) return;
+        const card = button.closest("[data-basket-item]");
+        const id = card.dataset.basketItem;
         const remove = button.matches("[data-remove]");
-        quantities[id] = remove ? 0 : Math.max(1, Math.min(99, quantities[id] + Number(button.dataset.quantity)));
-        render();
-        if (remove) {
-            (page.querySelector("[data-basket-item]:not([hidden]) [data-remove]") ||
-                page.querySelector("[data-basket-empty] a")).focus({ preventScroll: true });
+        const quantity = remove ? 0 : Number(card.dataset.quantityValue) + Number(button.dataset.quantity);
+        basketBusy = true;
+        try {
+            const result = await window.pkStore.post(remove ? page.dataset.removeUrl : page.dataset.update,
+                remove ? { code: id } : { productId: id, qty: quantity });
+            if (!Array.isArray(result)) throw new Error("Basket update failed");
+            card.dataset.quantityValue = quantity;
+            basketStatus.textContent = "";
+            render();
+        } catch (_) {
+            basketStatus.textContent = "تغییر سبد خرید انجام نشد. موجودی کالا را بررسی کنید.";
+        } finally {
+            basketBusy = false;
         }
     });
-    const status = page.querySelector(".pk-basket-status");
-    page.querySelector(".pk-basket-discount").addEventListener("submit", event => {
+
+    page.querySelector(".pk-basket-discount").addEventListener("submit", async event => {
         event.preventDefault();
-        const code = page.querySelector("#basket-discount").value.trim().toUpperCase();
-        if (code !== "POD10") {
-            status.textContent = "کد تخفیف معتبر نیست.";
+        if (basketBusy) return;
+        basketBusy = true;
+        try {
+            const result = await window.pkStore.post(page.dataset.coupon, new FormData(event.currentTarget));
+            basketStatus.textContent = result.basketProducts?.length
+                ? "کد تخفیف اعمال شد." : "کد تخفیف برای این سفارش قابل استفاده نیست.";
+            updateInvoice();
+        } catch (_) {
+            basketStatus.textContent = "بررسی کد تخفیف انجام نشد.";
+        } finally {
+            basketBusy = false;
+        }
+    });
+
+    page.querySelector("[data-basket-continue]").addEventListener("click", () => {
+        if (basketBusy) return;
+        if (page.dataset.customer !== "true") {
+            location.assign(page.dataset.login);
             return;
         }
-        discountRate = 0.1;
-        render();
-        status.textContent = "کد تخفیف اعمال شد.";
-    });
-    const continueButton = page.querySelector("[data-basket-continue]");
-    continueButton.addEventListener("click", () => {
         checkout = true;
         render();
         page.querySelector("#basket-checkout-title").focus();
     });
-    const cities = {
-        "تهران": ["تهران", "شهریار", "اسلامشهر"],
-        "البرز": ["کرج", "فردیس", "نظرآباد"],
-        "اصفهان": ["اصفهان", "کاشان", "نجف‌آباد"],
-        "خراسان رضوی": ["مشهد", "نیشابور", "سبزوار"],
-        "فارس": ["شیراز", "مرودشت", "جهرم"]
-    };
+    page.querySelector('[data-step="basket"]').addEventListener("click", () => {
+        checkout = false;
+        render();
+    });
+
     const province = page.querySelector("#checkout-province");
     const city = page.querySelector("#checkout-city");
-    Object.keys(cities).forEach(name => province.add(new Option(name, name)));
-    function syncCities() {
-        const selected = city.value;
-        const options = cities[province.value] || [];
-        city.replaceChildren(new Option(options.length ? "انتخاب شهر" : "ابتدا استان را انتخاب کنید", ""));
-        options.forEach(name => city.add(new Option(name, name)));
-        city.value = options.includes(selected) ? selected : "";
-        city.disabled = options.length === 0;
-    }
-    province.addEventListener("change", syncCities);
-    syncCities();
-    page.querySelector(".pk-checkout-form").addEventListener("submit", event => {
-        event.preventDefault();
+    let cityRequest = 0;
+    province.addEventListener("change", async () => {
+        const request = ++cityRequest;
+        city.disabled = true;
+        city.replaceChildren(new Option("انتخاب شهر", ""));
+        if (!province.value) return;
+        try {
+            const url = new URL(page.dataset.cities, location.href);
+            url.searchParams.set("id", province.value);
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("City request failed");
+            const options = await response.json();
+            if (request !== cityRequest) return;
+            options.forEach(item => city.add(new Option(item.Text, item.Value)));
+            city.disabled = !options.length;
+            checkoutStatus.textContent = options.length ? "" : "شهری برای این استان ثبت نشده است.";
+        } catch (_) {
+            checkoutStatus.textContent = "دریافت فهرست شهرها انجام نشد.";
+        }
     });
+
+    form.addEventListener("change", event => {
+        if (event.target.name === "immediateDelivery") updateInvoice();
+    });
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const submit = form.querySelector('button[type="submit"]');
+        if (submit.disabled) return;
+        if (!city.value || !form.querySelector('[name="bank"]:checked')) {
+            checkoutStatus.textContent = "شهر و روش پرداخت را انتخاب کنید.";
+            return;
+        }
+        submit.disabled = true;
+        try {
+            const result = await window.pkStore.post(form.action, new FormData(form));
+            if (result.url) {
+                location.assign(result.url);
+                return;
+            }
+            if (typeof result === "string" && result.startsWith("nonstock|")) {
+                checkoutStatus.textContent = "موجودی بعضی از کالاهای سبد تغییر کرده است.";
+            } else if (result === "invalid-address") {
+                checkoutStatus.textContent = "اطلاعات دریافت‌کننده و کد پستی را بررسی کنید.";
+            } else if (result === "unavailable-with-discount") {
+                checkoutStatus.textContent = "این روش پرداخت با کد تخفیف قابل استفاده نیست.";
+            } else {
+                checkoutStatus.textContent = "ثبت سفارش انجام نشد.";
+            }
+        } catch (_) {
+            checkoutStatus.textContent = "ثبت سفارش انجام نشد. دوباره تلاش کنید.";
+        } finally {
+            submit.disabled = false;
+        }
+    });
+    render();
 })();

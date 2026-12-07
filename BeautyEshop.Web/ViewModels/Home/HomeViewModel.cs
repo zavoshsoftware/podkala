@@ -9,12 +9,16 @@ namespace BeautyEshop.Web.ViewModels.Home
 {
     public class HomeViewModel:_BaseViewModel
     {
-        public List<SliderItem> MainSlider { get; set; }
-        public List<SliderItem> SecondSlider { get; set; }
-        public List<SliderItem> ThirdSlider { get; set; }
+        public Dictionary<string, TextItem> HomeBanners { get; set; } = new Dictionary<string, TextItem>();
+
+        public TextItem GetHomeBanner(string name)
+        {
+            return HomeBanners.TryGetValue(name, out var banner) ? banner : null;
+        }
 
         public List<Models.Entities.Product.Product> ProductsRow1 { get; set; }
         public List<Models.Entities.Product.Product> ProductsRow2 { get; set; }
+        public ProductGroup FeaturedProductGroup { get; set; }
         public List<Models.Entities.Product.Product> ProductsRow3 { get; set; }
 
         public List<Brand> Brands { get; set; }

@@ -120,13 +120,13 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
         // more details see https://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(TextItem textItem , HttpPostedFileBase fileupload)
+        public ActionResult Edit(TextItem textItem, HttpPostedFileBase fileupload_ImageUrl)
         {
             if (ModelState.IsValid)
             {
-                if (fileupload != null)
+                if (fileupload_ImageUrl != null)
                 {
-                    string filename = Path.GetFileName(fileupload.FileName);
+                    string filename = Path.GetFileName(fileupload_ImageUrl.FileName);
                     string newFilename = Guid.NewGuid().ToString().Replace("-", string.Empty)
                                          + Path.GetExtension(filename);
 
@@ -136,7 +136,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
                     string newFilenameUrl = Path.Combine("/Uploads/TextItem", newFilename);
                     string physicalFilename = Path.Combine(uploadsPath, newFilename);
 
-                    fileupload.SaveAs(physicalFilename);
+                    fileupload_ImageUrl.SaveAs(physicalFilename);
                     textItem.ImageUrl = newFilenameUrl;
                 }
                 if (User.Identity.IsAuthenticated)

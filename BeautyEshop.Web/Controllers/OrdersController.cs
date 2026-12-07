@@ -30,46 +30,31 @@ namespace BeautyEshop.Web.Controllers
         [HttpPost]
         public ActionResult AddToBasket(string productId, string quantity, string colorId, string source = null)
         {
-            Product product = new Product();
-            Product parentProduct = new Product();
-
-            parentProduct = _service._product.GetById(Convert.ToInt64(productId));
-            //check if product has colors or not
-            var productChilds = _service._product.GetActiveEntites(p => p.ParentId == parentProduct.Id).ToList();
-            //if product had many children(color) it should check for colorId of if color was null check for null colorId
-            if (productChilds.Count > 1 || productChilds.Any(pc => pc.ColorId != null))
-            {
-                if (string.IsNullOrEmpty(colorId) || colorId == "0")
-                    product = _service._product.GetActiveEntites().FirstOrDefault(p => p.ParentId == Convert.ToInt64(productId) && p.ColorId == null);
-                else
-                    product = _service._product.GetActiveEntites().FirstOrDefault(p => p.ParentId == parentProduct.Id && p.ColorId == Convert.ToInt64(colorId));
-
-
-                //here check if product returned null it means that there is some color for this product and there is no child with colorId of null so return new message to user
-                if (product == null)
-                    return Json("noColor");
-            }
-            //else if there was only one child it should get that one child
-            else if (productChilds.Count == 1)
-            {
-                product = _service._product.GetActiveEntites().FirstOrDefault(p => p.ParentId == Convert.ToInt64(productId));
-            }
-            //else there isn't any children so product is unavailable
-            else
-            {
+            if (!long.TryParse(productId, out long parentId) || !int.TryParse(quantity, out int requested)
+                || requested <= 0 || !long.TryParse(string.IsNullOrEmpty(colorId) ? "0" : colorId, out long color))
                 return Json("invalid");
-            }
+
+            var parent = _service._product.GetActiveEntites(p => p.Id == parentId && p.ParentId == null).FirstOrDefault();
+            if (parent == null)
+                return Json("invalid");
+
+            var children = _service._product.GetActiveEntites(p => p.ParentId == parentId).ToList();
+            var product = color == 0 ? children.FirstOrDefault(p => p.ColorId == null)
+                : children.FirstOrDefault(p => p.ColorId == color);
+            if (product == null)
+                return Json(children.Count > 0 ? "noColor" : "invalid");
+
             if (product != null)
             {
-                if (product.Quantity >= Convert.ToInt32(quantity))
+                if (product.IsAvailable && product.Quantity >= requested)
                 {
                     string cookieValue = GenerateCookieValue(product.Id.ToString(), quantity);
-                    string updatedCookie = UpdateCookieQuantity(product.Id.ToString(), Convert.ToInt32(quantity));
+                    string updatedCookie = UpdateCookieQuantity(product.Id.ToString(), requested);
                     if (updatedCookie == "invalid")
                         return Json("invalid");
                     List<ProductInCart> productInCarts = new List<ProductInCart>
             {
-                new ProductInCart { Product = product, Quantity = Convert.ToInt32(quantity) }
+                new ProductInCart { Product = product, Quantity = requested }
             };
                     // Retrieve the updated list of products from the updated cookie
                     var getBasketProducts = GetProductInBasketByUpdatedCookie(updatedCookie);
@@ -435,7 +420,62 @@ namespace BeautyEshop.Web.Controllers
         [Route("basket")]
         public ActionResult Basket()
         {
-            return View();
+            var products = GetProductInBasketByCoockie();
+            var parentIds = products.Select(p => p.Product.ParentId).Where(id => id.HasValue).Distinct().ToList();
+            ViewBag.Suggestions = _service._product.GetActiveEntites(
+                p => p.ParentId == null && p.IsAvailable && !parentIds.Contains(p.Id),
+                new List<string> { "Brand", "Products" }).OrderByDescending(p => p.Order).Take(8).ToList();
+            ViewBag.Provinces = products.Count > 0
+                ? _service._province.GetActiveEntites().OrderBy(p => p.Title)
+                    .Select(p => new SelectListItem { Value = p.Id.ToString(), Text = p.Title }).ToList()
+                : new List<SelectListItem>();
+            var allowDigipayReferral = IsReferredFromDigipay();
+            var gateways = _service._paymentGateway.GetAll(g => !g.IsDeleted &&
+                (g.IsActive || (g.Summary == "digipay" && allowDigipayReferral)));
+            var gatewayNames = gateways.Select(g => g.Summary).ToList();
+            ViewBag.InstallmentEnabled = gatewayNames.Contains("snapp");
+            ViewBag.OnlinePaymentEnabled = !string.IsNullOrWhiteSpace(zp.GetMerchantId()) &&
+                gatewayNames.Contains("zarinpal");
+            ViewBag.DigipayEnabled = gatewayNames.Contains("digipay");
+            if (User.IsInRole("Customer"))
+                ViewBag.CheckoutCustomer = GetAuthorizedUser();
+            return View(products);
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Customer")]
+        [ValidateAntiForgeryToken]
+        public ActionResult SubmitBasketCheckout(string fullName, string mobile, string city, string postal,
+            string address, string bank, bool immediateDelivery)
+        {
+            var parts = (fullName ?? "").Split(new[] { ' ' }, 2, StringSplitOptions.RemoveEmptyEntries);
+            mobile = NormalizeDigits(mobile);
+            postal = NormalizeDigits(postal);
+            if (parts.Length < 2 || parts[0].Length > 100 || parts[1].Length > 100
+                || !System.Text.RegularExpressions.Regex.IsMatch(mobile, @"^09[0-9]{9}$")
+                || !System.Text.RegularExpressions.Regex.IsMatch(postal, @"^[0-9]{10}$")
+                || string.IsNullOrWhiteSpace(address) || address.Length > 500
+                || !long.TryParse(city, out long cityId) || (bank != "snapp" && bank != "zarinpal" && bank != "digipay")
+                || !_service._city.GetActiveEntites(c => c.Id == cityId).Any())
+                return Json("invalid-address");
+
+            var result = (JsonResult)Finalize(null, mobile, postal, address.Trim(), city,
+                parts[0], parts[1], bank, mobile, immediateDelivery, false, null);
+            var target = result.Data as string;
+            if (Uri.TryCreate(target, UriKind.Absolute, out var paymentUri) && paymentUri.Scheme == "https")
+                return Json(new { url = target });
+            if (Url.IsLocalUrl(target))
+                return Json(new { url = target });
+            return result;
+        }
+
+        private static string NormalizeDigits(string value)
+        {
+            value = (value ?? "").Trim();
+            for (int digit = 0; digit < 10; digit++)
+                value = value.Replace((char)('۰' + digit), (char)('0' + digit))
+                    .Replace((char)('٠' + digit), (char)('0' + digit));
+            return value;
         }
 
         public decimal GetRemainAmountForFreeShipment(decimal? subAmount)
@@ -460,40 +500,23 @@ namespace BeautyEshop.Web.Controllers
 
         public List<ProductInCart> GetProductInBasketByCoockie()
         {
-            List<ProductInCart> productInCarts = new List<ProductInCart>();
-
-            string[] basketItems = GetCookie();
-
-            if (basketItems != null)
+            var items = new Dictionary<long, int>();
+            foreach (var value in GetCookie() ?? Array.Empty<string>())
             {
-                for (int i = 0; i < basketItems.Length - 1; i++)
-                {
-                    string[] productItem = basketItems[i].Split('^');
-
-                    int productCode = Convert.ToInt32(productItem[0]);
-
-                    BeautyEshop.Models.Entities.Product.Product product =
-                        _service._product.GetActiveEntites().FirstOrDefault(current => current.Id == productCode);
-
-                    if (productItem[1] != "undefined" && productItem[1] != "0" && productItem[1] != "")
-                    {
-                        int qty = Convert.ToInt32(productItem[1]);
-
-                        if (qty > 0 && product != null)
-                        {
-                            productInCarts.Add(new ProductInCart()
-                            {
-                                Product = product,
-                                Quantity = qty,
-
-
-                            });
-                        }
-                    }
-                }
+                var fields = value.Split('^');
+                if (fields.Length == 2 && long.TryParse(fields[0], out long id)
+                    && int.TryParse(fields[1], out int quantity) && quantity > 0)
+                    items[id] = quantity;
             }
 
-            return productInCarts;
+            var ids = items.Keys.ToList();
+            if (ids.Count == 0)
+                return new List<ProductInCart>();
+
+            return _service._product.GetActiveEntites(p => ids.Contains(p.Id) && p.ParentId != null
+                    && p.Parent.IsActive && !p.Parent.IsDeleted,
+                    new List<string> { "Parent", "Parent.Brand", "Brand", "Color" })
+                .ToList().Select(p => new ProductInCart { Product = p, Quantity = items[p.Id] }).ToList();
         }
 
         public string[] GetCookie()
@@ -526,12 +549,15 @@ namespace BeautyEshop.Web.Controllers
         [HttpPost]
         public ActionResult UpdateQuantity(long productId, string qty)
         {
-            // Retrieve the product from the database
+            if (!int.TryParse(qty, out int requested) || requested < 1
+                || !GetProductInBasketByCoockie().Any(item => item.Product.Id == productId))
+                return Json("invalid");
+
             Product product = _service._product.GetById(productId);
 
             if (product != null)
             {
-                if (product.Quantity >= Convert.ToInt32(qty))
+                if (product.IsAvailable && product.Quantity >= requested)
                 {
                     // Update the cookie with the new quantity
                     string updatedValue = UpdateCookie(product.Id.ToString(), qty);
@@ -812,106 +838,16 @@ namespace BeautyEshop.Web.Controllers
 
 
 
+        [HttpGet]
         [Route("checkout")]
-        //[Authorize()]
         public ActionResult Checkout()
         {
-            //if (User.Identity.IsAuthenticated)
-            //{
-            CheckoutViewModel cart = new CheckoutViewModel();
-            List<ProductInCart> productInCarts = GetProductInBasketByCoockie();
-            cart.Products = productInCarts;
-            decimal? subTotal = GetSubtotal(productInCarts);
-
-            cart.SubTotal = subTotal.Value.ToString("n0") + " تومان";
-            //var shipmentAmount = GetShipmentAmountByTotal((decimal)subTotal);
-            //cart.ShipmentAmount = shipmentAmount.ToString("n0") + "تومان";
-            var discountId = GetDiscountId();
-            decimal discountAmount = 0;
-            if (discountId != null && discountId > 0)
+            if (!User.IsInRole("Customer"))
             {
-                var discount = _service._discountcode.GetById(discountId.Value);
-                if (discount != null && discount.Code != "paybeauty9")
-                {
-                    if (subTotal <= discount.MaxAmount)
-                        discountAmount = (decimal)((subTotal * discount.Amount) / 100);
-                    else
-                        discountAmount = (decimal)((discount.MaxAmount * discount.Amount) / 100);
-
-                    if (discountAmount % 1000 != 0)
-                    {
-                        discountAmount = Math.Ceiling(discountAmount / 1000) * 1000;
-                    }
-                }
-                else
-                {
-                    discountAmount = 250000;
-                }
+                var returnUrl = Url.Action("Basket", new { step = "checkout" });
+                return RedirectToAction("Login", "Accounts", new { returnUrl });
             }
-            cart.DiscountAmount = discountAmount.ToString("n0") + " تومان";
-
-
-
-            //ShipmentCalculator
-            decimal remailToFreeShipmentAmount = GetRemainAmountForFreeShipment(subTotal - discountAmount);
-            cart.RemailToFreeShipmentAmount = remailToFreeShipmentAmount;
-
-
-            decimal shipmentAmount = 0;
-            if (remailToFreeShipmentAmount != 0)
-                shipmentAmount = Convert.ToDecimal(_service._settingValue
-                    .GetActiveEntites(c => c.Key == "shipment-amount")
-                    .FirstOrDefault()?.Value);
-            else
-                shipmentAmount = 0;
-
-
-            decimal? total = (subTotal + shipmentAmount) - discountAmount;
-            if (total < 0)
-                total = 0;
-            // decimal total = subTotal;
-            cart.ShipmentAmount = shipmentAmount.ToString("n0") + " تومان";
-            cart.Total = total.Value.ToString("n0") + " تومان";
-
-            // if (!User.Identity.IsAuthenticated)
-
-            //if (User.Identity.IsAuthenticated || GetUserCookie() != null)
-            //    cart.User = GetCurrentUser();
-            //else
-            //    return Redirect("/login?ReturnUrl=checkout");
-            var userCookie = GetUserCookie();
-
-            if (userCookie != null)
-            {
-                cart.User = GetCurrentUser();
-                if (cart.User == null)
-                    return Redirect("/login?ReturnUrl=checkout");
-            }
-            else if (User.Identity.IsAuthenticated)
-            {
-                cart.User = GetCurrentUser();
-            }
-            else
-            {
-                return Redirect("/login?ReturnUrl=checkout");
-            }
-
-            cart.Provinces = _service._province.GetActiveEntites().OrderBy(c => c.Title).ToList();
-            cart.PaymentGateways = _service._paymentGateway.GetActiveEntites().OrderBy(c => c.Order).ToList();
-
-            // درگاه دیجی‌پی الان غیرفعاله، ولی کاربری که از خودِ mydigipay.com به سایت اومده
-            // باید بازم بتونه این درگاه رو ببینه و باهاش خرید کنه
-            if (IsReferredFromDigipay() && !cart.PaymentGateways.Any(pg => pg.Summary == "digipay"))
-            {
-                var digipayGateway = _service._paymentGateway.FirstOrDefault(pg => pg.Summary == "digipay");
-                if (digipayGateway != null)
-                    cart.PaymentGateways.Add(digipayGateway);
-            }
-
-            return View(cart);
-            //}
-            //return Redirect("/login?ReturnUrl=checkout");
-
+            return RedirectToAction("Basket", new { step = "checkout" });
         }
 
 
@@ -940,7 +876,8 @@ namespace BeautyEshop.Web.Controllers
 
         public ActionResult FillCities(string id)
         {
-            long provinceId = Int64.Parse(id);
+            if (!long.TryParse(id, out long provinceId))
+                return Json(new List<CityItemViewModel>(), JsonRequestBehavior.AllowGet);
             //   ViewBag.cityId = ReturnCities(provinceId);
             var cities = _service._city.GetActiveEntites(c => c.ProvinceId == provinceId).OrderBy(current => current.Title).ToList();
             List<CityItemViewModel> cityItems = new List<CityItemViewModel>();
@@ -1175,14 +1112,14 @@ namespace BeautyEshop.Web.Controllers
                 if (!Int64.TryParse(city, out cityId))
                     return Json("false", JsonRequestBehavior.AllowGet);
 
-                var gateway = _service._paymentGateway.FirstOrDefault(pg => pg.Summary == bank && pg.IsActive);
+                var gateway = _service._paymentGateway.GetActiveEntites(pg => pg.Summary == bank).FirstOrDefault();
                 if (gateway == null && bank == "digipay" && IsReferredFromDigipay())
                 {
                     // درگاه دیجی‌پی غیرفعاله، ولی چون کاربر از خودِ mydigipay.com اومده
                     // اجازه بده با همین درگاه (غیرفعال برای بقیه) خرید رو کامل کنه
-                    gateway = _service._paymentGateway.FirstOrDefault(pg => pg.Summary == "digipay");
+                    gateway = _service._paymentGateway.FirstOrDefault(pg => pg.Summary == "digipay" && !pg.IsDeleted);
                 }
-                if (gateway == null)
+                if (gateway == null || (bank == "zarinpal" && string.IsNullOrWhiteSpace(zp.GetMerchantId())))
                     return Json("false", JsonRequestBehavior.AllowGet);
 
                 if (isUseWalletCheckbox == true && gateway.IsAvailableWithWallet == false)
@@ -1280,17 +1217,20 @@ namespace BeautyEshop.Web.Controllers
 
                 if (bank == "zarinpal")
                 {
-                    PaymentResponse paymentResponse = zp.ZarinPalRedirect(order, order.TotalAmount, order.PhoneNumber);
+                    var callbackUrl = WebConfigurationManager.AppSettings["callBackUrlZaringPal"];
+                    if (string.IsNullOrWhiteSpace(callbackUrl))
+                        callbackUrl = Url.Action("Callback", "Orders", null, Request.Url.Scheme);
+                    PaymentResponse paymentResponse = zp.ZarinPalRedirect(order.TotalAmount, order.PhoneNumber, callbackUrl);
                     InsertToAuthority(order.Id, paymentResponse.Authority, order.TotalAmount);
                     res = paymentResponse.PaymentURL;
                 }
                 else if (bank == "snapp")
                 {
-                    res = "/PaymentSnapp/index/" + order.Id;
+                    res = Url.Action("Index", "PaymentSnapp", new { id = order.Id });
                 }
                 else if (bank == "digipay")
                 {
-                    res = "PaymentDigipay/index/" + order.Id;
+                    res = Url.Action("Index", "PaymentDigipay", new { id = order.Id });
                 }
 
                 return Json(res, JsonRequestBehavior.AllowGet);
@@ -1323,6 +1263,7 @@ namespace BeautyEshop.Web.Controllers
 
 
 
+        [HttpPost]
         public ActionResult DiscountRequestPost(string coupon)
         {
             DiscountCode discount =
@@ -1330,6 +1271,8 @@ namespace BeautyEshop.Web.Controllers
                                                            current.IsDeleted == false && current.IsActive);
 
             List<ProductInCart> productInCarts = GetProductInBasketByCoockie();
+            if (discount == null || productInCarts.Count == 0)
+                return Json("invalid");
             if (discount.Code.ToLower() != "paybeauty9")
             {
                 string result = CheckCouponValidation(discount, GetSubtotal(productInCarts));

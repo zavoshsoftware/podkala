@@ -1,11 +1,34 @@
-﻿@{
+﻿@model IList<BeautyEshop.Web.ViewModels.Order.ProductInCart>
+@{
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewBag.Title = "سبد خرید | پادکالا";
-    var items = new[]
+    var items = Model.Select(line =>
     {
-        new { Id = "xros-mini", Title = "پاد ویپرسو XROS 6 Mini", Brand = "VAPORESSO", Color = "بنفش", Swatch = "lavender", Image = "watermelon-ice.jpg", OldPrice = 3100000, Price = 2750000 },
-        new { Id = "xros-nano", Title = "پاد ویپرسو XROS 5 Nano", Brand = "VAPORESSO", Color = "آبی", Swatch = "blue", Image = "Full-Colors-1.jpg", OldPrice = 2100000, Price = 1890000 }
-    };
+        var product = line.Product;
+        var parent = product.Parent;
+        var discount = product.IsInPromotion && product.DiscountAmount.HasValue;
+        return new
+        {
+            product.Id,
+            Title = parent.Title,
+            Brand = parent.Brand?.Title ?? product.Brand?.Title,
+            Color = product.Color?.Title,
+            Swatch = product.Color?.HexCode,
+            Image = product.ImageUrl ?? parent.ImageUrl,
+            OldPrice = discount ? product.Amount : null,
+            Price = (discount ? product.DiscountAmount : product.Amount) ?? 0m,
+            line.Quantity,
+            Stock = product.IsAvailable ? product.Quantity : 0m
+        };
+    }).ToList();
+    var provinces = (IEnumerable<SelectListItem>)ViewBag.Provinces;
+    var checkoutUrl = Url.Action("Basket", "Orders") + "?step=checkout";
+    var loginUrl = Url.Action("Login", "Accounts", new { returnUrl = checkoutUrl });
+    var checkoutCustomer = ViewBag.CheckoutCustomer as BeautyEshop.Models.Entities.User.User;
+    var installmentEnabled = ViewBag.InstallmentEnabled == true;
+    var onlineEnabled = ViewBag.OnlinePaymentEnabled == true;
+    var digipayEnabled = ViewBag.DigipayEnabled == true;
+    var paymentAvailable = installmentEnabled || onlineEnabled || digipayEnabled;
 }
 
 @section Styles {
@@ -15,7 +38,10 @@
     <link rel="stylesheet" href="@AssetVersion.Url("~/assets/Site/css/basket-demo.css")" />
 }
 
-<div class="pk-wrap pk-basket-page">
+<div class="pk-wrap pk-basket-page" data-update="@Url.Action("UpdateQuantity", "Orders")"
+     data-remove-url="@Url.Action("RemoveProductFromCookie", "Orders")" data-coupon="@Url.Action("DiscountRequestPost", "Orders")"
+     data-invoice="@Url.Action("UpdateInvoice", "Orders")" data-cities="@Url.Action("FillCities", "Orders")"
+     data-login="@loginUrl" data-customer="@(User.IsInRole("Customer") ? "true" : "false")">
     <nav class="pk-basket-progress" aria-label="مراحل خرید">
         <ol>
             <li data-step="basket" aria-current="step">
@@ -45,24 +71,24 @@
         <section class="pk-basket-items" aria-label="محصولات سبد خرید">
             @foreach (var item in items)
             {
-                <article class="pk-basket-card pk-basket-item" data-basket-item="@item.Id" data-price="@item.Price">
-                    <img src="@Url.Content("~/assets/Site/images/products/" + item.Image)" alt="" width="112" height="112" />
+                <article class="pk-basket-card pk-basket-item" data-basket-item="@item.Id" data-price="@item.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-quantity-value="@item.Quantity" data-stock="@item.Stock">
+                    <img src="@(string.IsNullOrWhiteSpace(item.Image) ? null : Url.Content(item.Image))" alt="" width="112" height="112" />
                     <div class="pk-basket-item-info">
                         <div class="pk-basket-item-heading">
                             <h2>@item.Title</h2>
                             <p class="pk-basket-brand">@item.Brand · ضمانت اصالت</p>
                         </div>
                         <div class="pk-basket-item-options">
-                            <p class="pk-basket-color">رنگ: <span class="pk-basket-swatch @item.Swatch" aria-hidden="true"></span> @item.Color</p>
+                            @if (item.Color != null) { <p class="pk-basket-color">رنگ: <span class="pk-basket-swatch" data-swatch="@item.Swatch" aria-hidden="true"></span> @item.Color</p> }
                             <div class="pk-basket-quantity" role="group" aria-label="تعداد @item.Title">
                                 <button type="button" data-quantity="-1" aria-label="کاهش تعداد">−</button>
-                                <output data-item-quantity>۱</output>
+                                <output data-item-quantity>@item.Quantity</output>
                                 <button type="button" data-quantity="1" aria-label="افزایش تعداد">+</button>
                             </div>
                         </div>
                     </div>
                     <div class="pk-basket-price">
-                        <del>@item.OldPrice.ToString("N0", new System.Globalization.CultureInfo("fa-IR")) تومان</del>
+                        @if (item.OldPrice.HasValue) { <del>@item.OldPrice.Value.ToString("N0") تومان</del> }
                         <strong data-item-total>@item.Price.ToString("N0", new System.Globalization.CultureInfo("fa-IR")) تومان</strong>
                     </div>
                     <button class="pk-basket-remove" type="button" data-remove aria-label="حذف @item.Title">
@@ -80,11 +106,11 @@
                 <div class="pk-basket-payable"><dt>مبلغ قابل پرداخت</dt><dd data-basket-total></dd></div>
             </dl>
             <button type="button" class="pk-basket-primary" data-basket-continue>ادامه و تکمیل سفارش</button>
-            <p class="pk-basket-installment"><span>پرداخت با اسنپ‌پی</span><strong data-basket-installment></strong></p>
+            @if (ViewBag.InstallmentEnabled == true) { <p class="pk-basket-installment"><span>پرداخت با اسنپ‌پی</span><strong data-basket-installment></strong></p> }
             <form class="pk-basket-discount">
                 <label for="basket-discount">کد تخفیف</label>
                 <div>
-                    <input id="basket-discount" placeholder="کد تخفیف" required />
+                    <input id="basket-discount" name="coupon" placeholder="کد تخفیف" required />
                     <button type="submit">بررسی کد</button>
                 </div>
             </form>
@@ -92,36 +118,40 @@
         </aside>
     </div>
     <section class="pk-basket-grid pk-basket-checkout" data-basket-checkout hidden aria-labelledby="basket-checkout-title">
-        <form class="pk-basket-card pk-checkout-form">
+        <form class="pk-basket-card pk-checkout-form" method="post" action="@Url.Action("SubmitBasketCheckout", "Orders")">
+            @if (User.IsInRole("Customer")) { @Html.AntiForgeryToken() }
             <h2 id="basket-checkout-title" tabindex="-1">اطلاعات دریافت‌کننده</h2>
             <div class="pk-checkout-fields">
-                <label>نام و نام خانوادگی<input autocomplete="shipping name" required /></label>
-                <label>شماره موبایل<input type="tel" autocomplete="shipping tel-national" dir="ltr" required /></label>
+                <label>نام و نام خانوادگی<input name="fullName" value="@(checkoutCustomer?.FullName.Trim())" autocomplete="shipping name" required /></label>
+                <label>شماره موبایل<input type="tel" name="mobile" value="@(checkoutCustomer?.PhoneNumber)" autocomplete="shipping tel-national" dir="ltr" required /></label>
                 <label>استان
                     <select id="checkout-province" autocomplete="shipping address-level1" required>
                         <option value="">انتخاب استان</option>
+                        @foreach (var province in provinces) { <option value="@province.Value">@province.Text</option> }
                     </select>
                 </label>
                 <label>شهر
-                    <select id="checkout-city" autocomplete="shipping address-level2" required disabled>
+                    <select id="checkout-city" name="city" autocomplete="shipping address-level2" required disabled>
                         <option value="">ابتدا استان را انتخاب کنید</option>
                     </select>
                 </label>
-                <label class="pk-checkout-wide">نشانی کامل<textarea rows="3" autocomplete="shipping street-address" required></textarea></label>
-                <label class="pk-checkout-wide">کد پستی<input inputmode="numeric" autocomplete="shipping postal-code" dir="ltr" required /></label>
+                <label class="pk-checkout-wide">نشانی کامل<textarea name="address" rows="3" autocomplete="shipping street-address" required></textarea></label>
+                <label class="pk-checkout-wide">کد پستی<input name="postal" inputmode="numeric" autocomplete="shipping postal-code" dir="ltr" required /></label>
             </div>
             <fieldset>
                 <legend>روش ارسال</legend>
-                <label class="pk-checkout-choice"><input type="radio" name="delivery" checked /> ارسال با تیپاکس (پس‌کرایه)</label>
-                <label class="pk-checkout-choice"><input type="radio" name="delivery" /> ارسال با پیک (هزینه ارسال به عهده مشتری است)</label>
+                <label class="pk-checkout-choice"><input type="radio" name="immediateDelivery" value="false" checked /> ارسال با تیپاکس (پس‌کرایه)</label>
+                <label class="pk-checkout-choice"><input type="radio" name="immediateDelivery" value="true" /> ارسال با پیک (هزینه ارسال به عهده مشتری است)</label>
             </fieldset>
             <fieldset>
                 <legend>روش پرداخت</legend>
-                <label class="pk-checkout-choice"><input type="radio" name="payment" /> اسنپ‌پی <small class="pk-checkout-payment-note">۴ قسط ماهانه بدون کارمزد</small></label>
-                <label class="pk-checkout-choice"><input type="radio" name="payment" checked /> پرداخت آنلاین</label>
+                @if (installmentEnabled) { <label class="pk-checkout-choice"><input type="radio" name="bank" value="snapp" checked="@(!onlineEnabled)" required /> اسنپ‌پی <small class="pk-checkout-payment-note">۴ قسط ماهانه بدون کارمزد</small></label> }
+                @if (onlineEnabled) { <label class="pk-checkout-choice"><input type="radio" name="bank" value="zarinpal" checked required /> پرداخت آنلاین</label> }
+                @if (digipayEnabled) { <label class="pk-checkout-choice"><input type="radio" name="bank" value="digipay" checked="@(!onlineEnabled && !installmentEnabled)" required /> دیجی‌پی</label> }
+                @if (!paymentAvailable) { <p class="pk-basket-status">در حال حاضر روش پرداخت فعالی ثبت نشده است.</p> }
             </fieldset>
             <div class="pk-checkout-actions">
-                <button type="submit" class="pk-basket-primary">ثبت سفارش</button>
+                <button type="submit" class="pk-basket-primary" disabled="@(!paymentAvailable)">ثبت سفارش</button>
             </div>
             <p class="pk-basket-status" data-checkout-status role="status"></p>
         </form>
@@ -142,7 +172,7 @@
     </section>
     <div data-basket-suggestions>
         <hr class="pk-basket-divider" />
-        @Html.Partial("_RelatedProductCards")
+        @Html.Partial("_RelatedProductCards", (IEnumerable<BeautyEshop.Models.Entities.Product.Product>)ViewBag.Suggestions)
         <p class="pk-list-toast m-0" data-basket-suggestion-status role="status"></p>
     </div>
 </div>

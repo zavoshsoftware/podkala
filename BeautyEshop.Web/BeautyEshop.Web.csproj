@@ -1741,6 +1741,7 @@
     <Compile Include="Areas\Admin\Controllers\PaymentsController.cs" />
     <Compile Include="Areas\Admin\Controllers\PaymentSnappController.cs" />
     <Compile Include="Areas\Admin\Controllers\ProductCommentsController.cs" />
+    <Compile Include="Areas\Admin\Controllers\StorefrontRequestsController.cs" />
     <Compile Include="Areas\Admin\Controllers\ProductGroupsController.cs" />
     <Compile Include="Areas\Admin\Controllers\ProductImagesController.cs" />
     <Compile Include="Areas\Admin\Controllers\ProductPriceChangeHistoriesController.cs" />
@@ -2031,6 +2032,7 @@
     <Content Include="Areas\Admin\Views\ProductComments\Details.cshtml" />
     <Content Include="Areas\Admin\Views\ProductComments\Edit.cshtml" />
     <Content Include="Areas\Admin\Views\ProductComments\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\StorefrontRequests\Index.cshtml" />
     <Content Include="Areas\Admin\Views\Tags\Create.cshtml" />
     <Content Include="Areas\Admin\Views\Tags\Delete.cshtml" />
     <Content Include="Areas\Admin\Views\Tags\Details.cshtml" />

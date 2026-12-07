@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Web;
 using System.Web.Mvc;
 using System.Web.UI.WebControls.Expressions;
+using BeautyEshop.Models.Entities.Content;
 using BeautyEshop.Models.Entities.Cost;
 using BeautyEshop.Models.Entities.Product;
 using BeautyEshop.Web.Helpers;
@@ -23,49 +25,59 @@ namespace BeautyEshop.Web.Controllers
         }
         public ActionResult Index()
         {
-            //SendSms sms = new SendSms();
-            //SendSms.SendCommonSms("09124806404","رمز یکبار مصرف شما: 12345");
-            //return Redirect("/MessagePanelLogin");
-            HomeViewModel result = new HomeViewModel()
-            {
+            var products = _service._product.GetActiveEntites(p => p.ParentId == null,
+                new List<string> { "Brand" });
+            var since = DateTime.Now.AddDays(-7);
+            var weeklySales = _service._orderDetail.GetActiveEntites(line => line.Order.IsPaid
+                    && !line.Order.IsDeleted && line.Order.OrderStatus != OrderStatus.Canceled
+                    && line.Order.CreationDate >= since && line.Product.Parent.IsActive
+                    && !line.Product.Parent.IsDeleted, new List<string>())
+                .GroupBy(line => line.Product.ParentId ?? line.ProductId)
+                .OrderByDescending(group => group.Sum(line => line.Quantity)).ThenBy(group => group.Key)
+                .Select(group => group.Key).Take(15).ToList();
+            var popular = weeklySales.Count == 0 ? new List<Product>() : products
+                .Where(product => weeklySales.Contains(product.Id)).ToList()
+                .OrderBy(product => weeklySales.IndexOf(product.Id)).ToList();
+            if (popular.Count == 0)
+                popular = products.OrderByDescending(p => p.IsAvailable).ThenByDescending(p => p.Order)
+                    .ThenByDescending(p => p.CreationDate).Take(15).ToList();
 
-                MainSlider = _service._sliderItem.GetActiveEntites(c => c.SliderType == SliderType.MainSlider).OrderBy(c => c.Priority).ToList(),
-                SecondSlider = _service._sliderItem.GetActiveEntites(c => c.SliderType == SliderType.Second).OrderBy(c => c.Priority).ToList(),
-                ThirdSlider = _service._sliderItem.GetActiveEntites(c => c.SliderType == SliderType.Third).OrderBy(c => c.Priority).ToList(),
-                // قبلاً GetActiveEntites روی ProductTag اول کل نتیجه رو توی حافظه می‌آورد
-                // و بعد .Select(pt => pt.Product) روی همون لیست حافظه‌ای اجرا می‌شد - یعنی
-                // برای هر ردیف یه لازی‌لود جدا به دیتابیس. الان Product/Brand/رنگ‌ها با
-                // Include یکجا میان (رفع N+1 که توی View هم برای هر محصول تکرار می‌شد)،
-                // و سقف Take(15) هم اضافه شده تا اگه یه تگ محصولات خیلی زیادی داشت، همه‌شون
-                // بی‌جهت لود نشن
-                ProductsRow1 = _service._productTag
-                    .GetActiveEntites(pt => pt.TagId == 1, new List<string> { "Product", "Product.Brand", "Product.Products" })
-                    .Select(pt => pt.Product)
-                    .Take(15)
-                    .ToList(),
-                ProductsRow2 = _service._productTag
-                    .GetActiveEntites(pt => pt.TagId == 2, new List<string> { "Product", "Product.Brand", "Product.Products" })
-                    .Select(pt => pt.Product)
-                    .Take(15)
-                    .ToList(),
-                ProductsRow3 = _service._productTag
-                    .GetActiveEntites(pt => pt.TagId == 3, new List<string> { "Product", "Product.Brand", "Product.Products" })
-                    .Select(pt => pt.Product)
-                    .Take(15)
-                    .ToList(),
-                Brands = _service._brand.GetActiveEntites(c => c.IsInHome).Take(10).ToList(),
-                Blogs = _service._blog.GetActiveEntites().OrderByDescending(b=>b.CreationDate).Take(3).ToList()
+            var featuredGroup = _service._productGroup.GetActiveEntites(group => group.IsInHome,
+                    new List<string> { "Parent.Parent" })
+                .OrderBy(group => group.Order).ThenBy(group => group.Id)
+                .AsEnumerable().FirstOrDefault(BaseViewModelHelper.HasCategoryUrl);
+            var featuredProducts = new List<Product>();
+            if (featuredGroup != null)
+            {
+                var groupId = featuredGroup.Id;
+                featuredProducts = products.Where(product => product.ProductGroupId == groupId
+                        || product.ProductGroup.ParentId == groupId || product.ProductGroup.Parent.ParentId == groupId)
+                    .OrderByDescending(product => product.IsAvailable).ThenByDescending(product => product.Order)
+                    .Take(15).ToList();
+            }
+            var homeBannerNames = new[]
+            {
+                "first-home-banner", "second-home-banner", "top-side-home-banner",
+                "bottom-side-home-banner", "snappay-home-banner", "easy-choice-home-banner"
             };
-            var userAgent = Request.UserAgent.ToLower();
-            if (userAgent.Contains("mobile") || userAgent.Contains("android") || userAgent.Contains("iphone"))
+            var homeBanners = _service._textItem.GetActiveEntites(item => homeBannerNames.Contains(item.Name))
+                .OrderBy(item => item.Priority).ThenBy(item => item.Id)
+                .GroupBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
+
+            var result = new HomeViewModel
             {
-                ViewBag.IsMobile = true;
-            }
-            else
-            {
-                ViewBag.IsMobile = false;
-            }
+                HomeBanners = homeBanners,
+                ProductsRow1 = popular,
+                ProductsRow2 = featuredProducts,
+                FeaturedProductGroup = featuredGroup,
+                Brands = _service._brand.GetActiveEntites(c => c.IsInHome, new List<string>()).OrderBy(c => c.Id).Take(10).ToList(),
+                Blogs = _service._blog.GetActiveEntites(c => true, new List<string>())
+                    .OrderByDescending(b => b.CreationDate).Take(3).ToList()
+            };
+            ViewBag.HomeBrands = result.Brands;
             ViewBag.HomePage = true;
+            ViewBag.InstallmentEnabled = IsInstallmentEnabled();
             return View(result);
         }
 
@@ -131,22 +143,29 @@ namespace BeautyEshop.Web.Controllers
 
 
 
-        [HttpPost]
+        [AcceptVerbs(HttpVerbs.Get | HttpVerbs.Post)]
         public JsonResult LiveSearch(string searchParam , int totalCount)
         {
             try
             {
                 var searchResults = new List<LiveSearchViewModel>();
+                searchParam = searchParam?.Trim();
+                if (string.IsNullOrEmpty(searchParam))
+                    return Json(searchResults, JsonRequestBehavior.AllowGet);
+                totalCount = Math.Max(1, Math.Min(10, totalCount));
                 // Searching products
                 var products = _service._product
                     .GetActiveEntites(p => p.ParentId == null &&
-                    (p.Title.Contains(searchParam) || p.TitleEn.Contains(searchParam)))
-                    .Take(totalCount)
+                        (p.Title.Contains(searchParam) || p.TitleEn.Contains(searchParam)
+                            || p.Brand.Title.Contains(searchParam) || p.Brand.TitleEn.Contains(searchParam))
+                        && p.UrlParam != null && p.UrlParam.Trim() != "", new List<string>())
+                    .OrderByDescending(p => p.IsAvailable).ThenByDescending(p => p.Order).ThenBy(p => p.Id)
+                    .Take(totalCount).ToList()
                     .Select(p => new LiveSearchItemViewModel
                     {
                         Title = p.Title,
-                        ImageUrl = p.ImageUrl,
-                        Url = $"/product/{p.UrlParam}"
+                        ImageUrl = string.IsNullOrWhiteSpace(p.ImageUrl) ? null : Url.Content(p.ImageUrl.Replace('\\', '/')),
+                        Url = Url.Action("Details", "Products", new { urlParam = p.UrlParam })
                     }).ToList();
 
                 if (products.Any())
@@ -160,13 +179,14 @@ namespace BeautyEshop.Web.Controllers
 
                 // Searching brands
                 var brands = _service._brand
-                    .GetActiveEntites(b => b.Title.Contains(searchParam)
-                    || b.TitleEn.Contains(searchParam)).Take(totalCount)
+                    .GetActiveEntites(b => (b.Title.Contains(searchParam) || b.TitleEn.Contains(searchParam))
+                        && b.UrlParam != null && b.UrlParam.Trim() != "", new List<string>())
+                    .OrderBy(b => b.Title).ThenBy(b => b.Id).Take(totalCount).ToList()
                     .Select(b => new LiveSearchItemViewModel
                     {
                         Title = b.Title,
                         ImageUrl = b.ImageUrl,
-                        Url = $"/brand/{b.UrlParam}"
+                        Url = Url.Action("ListByBrand", "Products", new { urlParam = b.UrlParam })
                     }).ToList();
 
                 if (brands.Any())
@@ -180,29 +200,13 @@ namespace BeautyEshop.Web.Controllers
 
                 // Searching product groups
                 var productGroups = _service._productGroup
-                    .GetActiveEntites(g => g.Title.Contains(searchParam)).Take(totalCount)
-                    .Select(g =>
+                    .GetActiveEntites(g => g.Title.Contains(searchParam), new List<string> { "Parent.Parent" })
+                    .OrderBy(g => g.Order).ThenBy(g => g.Id).AsEnumerable()
+                    .Where(BaseViewModelHelper.HasCategoryUrl).Take(totalCount)
+                    .Select(g => new LiveSearchItemViewModel
                     {
-                        string url;
-                        if (g.ParentId == null)
-                        {
-                            url = $"/category/{g.UrlParam}";
-                        }
-                        else if (g.Parent.ParentId == null)
-                        {
-                            url = $"/category/{g.Parent.UrlParam}/{g.UrlParam}";
-                        }
-                        else
-                        {
-                            url = $"/category/{g.Parent.Parent.UrlParam}/{g.Parent.UrlParam}/{g.UrlParam}";
-                        }
-
-                        return new LiveSearchItemViewModel
-                        {
-                            Title = g.Title,
-                            ImageUrl = null,
-                            Url = url
-                        };
+                        Title = g.Title,
+                        Url = Url.Content("~" + BaseViewModelHelper.GetProductCategoryUrl(g))
                     }).ToList();
 
                 if (productGroups.Any())
@@ -216,9 +220,10 @@ namespace BeautyEshop.Web.Controllers
 
                 return Json(searchResults, JsonRequestBehavior.AllowGet);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return Json(new { error = ex.Message });
+                Response.StatusCode = 500;
+                return Json(new { error = "Search failed." }, JsonRequestBehavior.AllowGet);
             }
         }
         [HttpGet]
@@ -228,6 +233,57 @@ namespace BeautyEshop.Web.Controllers
             return View();
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Route("newsletter")]
+        public JsonResult SubscribeNewsletter(string phoneNumber)
+        {
+            return SaveStorefrontRequest(phoneNumber, null, false);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Route("wholesale/request")]
+        public JsonResult SubmitWholesaleRequest(string fullName, string phoneNumber)
+        {
+            fullName = fullName?.Trim();
+            if (string.IsNullOrWhiteSpace(fullName) || fullName.Length > 100)
+                return Json(new { success = false, message = "نام و نام خانوادگی را وارد کنید." });
+
+            return SaveStorefrontRequest(phoneNumber, fullName, true);
+        }
+
+        private JsonResult SaveStorefrontRequest(string phoneNumber, string fullName, bool isWholesale)
+        {
+            phoneNumber = Regex.Replace(phoneNumber ?? "", @"\s+", "");
+            for (int digit = 0; digit < 10; digit++)
+                phoneNumber = phoneNumber.Replace((char)('۰' + digit), (char)('0' + digit))
+                    .Replace((char)('٠' + digit), (char)('0' + digit));
+
+            if (!Regex.IsMatch(phoneNumber, @"^09[0-9]{9}$"))
+                return Json(new { success = false, message = "شماره موبایل معتبر وارد کنید." });
+
+            var requests = _service._storefrontRequest;
+            if (!requests.Any(item => item.PhoneNumber == phoneNumber && item.IsWholesale == isWholesale))
+            {
+                var result = requests.Add(new StorefrontRequest
+                {
+                    FullName = fullName,
+                    PhoneNumber = phoneNumber,
+                    IsWholesale = isWholesale,
+                    IsActive = true
+                });
+                if (!result.Success && !requests.Any(item => item.PhoneNumber == phoneNumber && item.IsWholesale == isWholesale))
+                    return Json(new { success = false, message = "ثبت انجام نشد. دوباره تلاش کنید." });
+            }
+
+            return Json(new
+            {
+                success = true,
+                message = isWholesale ? "درخواست همکاری شما ثبت شد." : "عضویت شما در خبرنامه ثبت شد."
+            });
+        }
+
         [Route("contactus")]
         public ActionResult ContactUs()
         {
@@ -235,7 +291,7 @@ namespace BeautyEshop.Web.Controllers
             // محصول، برندها، بلاگ‌ها) دست نمی‌زنه؛ قبلاً برای هیچ، ۸+ کوئری به دیتابیس
             // زده می‌شد (که سه‌تاش هم N+1 داشتن)
             HomeViewModel result = new HomeViewModel();
-            var userAgent = Request.UserAgent.ToLower();
+            var userAgent = (Request.UserAgent ?? "").ToLowerInvariant();
             if (userAgent.Contains("mobile") || userAgent.Contains("android") || userAgent.Contains("iphone"))
             {
                 ViewBag.IsMobile = true;
@@ -245,6 +301,7 @@ namespace BeautyEshop.Web.Controllers
                 ViewBag.IsMobile = false;
             }
             ViewBag.HomePage = true;
+            ViewBag.InstallmentEnabled = IsInstallmentEnabled();
             return View(result);
         }
 
@@ -255,7 +312,7 @@ namespace BeautyEshop.Web.Controllers
             // محصول، برندها، بلاگ‌ها) دست نمی‌زنه؛ قبلاً برای هیچ، ۸+ کوئری به دیتابیس
             // زده می‌شد (که سه‌تاش هم N+1 داشتن)
             HomeViewModel result = new HomeViewModel();
-            var userAgent = Request.UserAgent.ToLower();
+            var userAgent = (Request.UserAgent ?? "").ToLowerInvariant();
             if (userAgent.Contains("mobile") || userAgent.Contains("android") || userAgent.Contains("iphone"))
             {
                 ViewBag.IsMobile = true;
@@ -265,6 +322,7 @@ namespace BeautyEshop.Web.Controllers
                 ViewBag.IsMobile = false;
             }
             ViewBag.HomePage = true;
+            ViewBag.InstallmentEnabled = IsInstallmentEnabled();
             return View(result);
         }
 
@@ -275,7 +333,7 @@ namespace BeautyEshop.Web.Controllers
             // محصول، برندها، بلاگ‌ها) دست نمی‌زنه؛ قبلاً برای هیچ، ۸+ کوئری به دیتابیس
             // زده می‌شد (که سه‌تاش هم N+1 داشتن)
             HomeViewModel result = new HomeViewModel();
-            var userAgent = Request.UserAgent.ToLower();
+            var userAgent = (Request.UserAgent ?? "").ToLowerInvariant();
             if (userAgent.Contains("mobile") || userAgent.Contains("android") || userAgent.Contains("iphone"))
             {
                 ViewBag.IsMobile = true;
@@ -285,6 +343,7 @@ namespace BeautyEshop.Web.Controllers
                 ViewBag.IsMobile = false;
             }
             ViewBag.HomePage = true;
+            ViewBag.InstallmentEnabled = IsInstallmentEnabled();
             return View(result);
         }
         [Route("bahman403")]
@@ -295,7 +354,7 @@ namespace BeautyEshop.Web.Controllers
             &&p.ParentId==null&&p.UrlParam!=null).OrderByDescending(p=>p.DiscountPercent).Take(12).ToList();
             LandingViewModel landingViewModel = new LandingViewModel();
             landingViewModel.Products = products;
-            var userAgent = Request.UserAgent.ToLower();
+            var userAgent = (Request.UserAgent ?? "").ToLowerInvariant();
             if (userAgent.Contains("mobile") || userAgent.Contains("android") || userAgent.Contains("iphone"))
             {
                 ViewBag.IsMobile = true;
