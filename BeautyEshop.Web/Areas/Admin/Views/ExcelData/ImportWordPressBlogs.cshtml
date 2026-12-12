@@ -1,0 +1,46 @@
+﻿@{
+    ViewBag.Title = "همگام‌سازی مقالات وردپرس";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    var missingImages = ViewBag.MissingImages as List<string>;
+}
+
+<h2>@ViewBag.Title</h2>
+
+<div class="card">
+    <div class="card-body">
+        <p>فایل XML خروجی وردپرس را انتخاب کنید. نوشته‌ها با شناسهٔ وردپرس به‌روزرسانی می‌شوند.</p>
+        <p>پوشه‌های سال را با ساختار سال/ماه داخل <code>Uploads</code> سایت کپی کنید. مسیر تصاویر گزارش‌شده پس از کپی فایل‌ها قابل استفاده است.</p>
+        @using (Html.BeginForm("ImportWordPressBlogs", "ExcelData", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+            <div class="form-group">
+                <label for="xmlFile">فایل مقالات</label>
+                <input id="xmlFile" name="xmlFile" type="file" accept=".xml,text/xml,application/xml" class="form-control" required />
+            </div>
+            <button type="submit" name="operation" value="preview" class="btn btn-secondary">بررسی فایل</button>
+            <button type="submit" name="operation" value="import" class="btn btn-primary">همگام‌سازی مقالات</button>
+        }
+        @if (ViewBag.Successful == true)
+        {
+            <p class="alert alert-success mt-3">همگام‌سازی مقالات انجام شد.</p>
+        }
+        @if (ViewBag.NewCount != null)
+        {
+            <p class="mt-3">مقالهٔ جدید: @ViewBag.NewCount | به‌روزرسانی: @ViewBag.UpdateCount</p>
+        }
+        @if (missingImages != null && missingImages.Count > 0)
+        {
+            <details class="mt-3">
+                <summary>@missingImages.Count مسیر تصویر در محل آپلود پیدا نشد</summary>
+                <ul>
+                    @foreach (var path in missingImages)
+                    {
+                        <li dir="ltr">@path</li>
+                    }
+                </ul>
+            </details>
+        }
+    </div>
+</div>
+

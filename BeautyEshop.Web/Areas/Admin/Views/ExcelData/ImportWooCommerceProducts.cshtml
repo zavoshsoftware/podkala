@@ -1,0 +1,45 @@
+﻿@{
+    ViewBag.Title = "همگام‌سازی محصولات ووکامرس";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    var missingImages = ViewBag.MissingImages as List<string>;
+}
+
+<h2>@ViewBag.Title</h2>
+
+<div class="card">
+    <div class="card-body">
+        <p>فایل CSV خروجی فارسی محصولات ووکامرس را انتخاب کنید. مبلغ‌ها به تومان وارد می‌شوند.</p>
+        <p>پوشه‌های سال را با ساختار سال/ماه داخل <code>Uploads</code> سایت کپی کنید. مسیر تصاویر گزارش‌شده پس از کپی فایل‌ها قابل استفاده است.</p>
+        @using (Html.BeginForm("ImportWooCommerceProducts", "ExcelData", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+            <div class="form-group">
+                <label for="csvFile">فایل محصولات</label>
+                <input id="csvFile" name="csvFile" type="file" accept=".csv,text/csv" class="form-control" required />
+            </div>
+            <button type="submit" name="operation" value="preview" class="btn btn-secondary">بررسی فایل</button>
+            <button type="submit" name="operation" value="import" class="btn btn-primary">همگام‌سازی محصولات</button>
+        }
+        @if (ViewBag.Successful == true)
+        {
+            <p class="alert alert-success mt-3">همگام‌سازی محصولات انجام شد.</p>
+        }
+        @if (ViewBag.NewCount != null)
+        {
+            <p class="mt-3">محصول و تنوع جدید: @ViewBag.NewCount | به‌روزرسانی: @ViewBag.UpdateCount</p>
+        }
+        @if (missingImages != null && missingImages.Count > 0)
+        {
+            <details class="mt-3">
+                <summary>@missingImages.Count مسیر تصویر در محل آپلود پیدا نشد</summary>
+                <ul>
+                    @foreach (var path in missingImages)
+                    {
+                        <li dir="ltr">@path</li>
+                    }
+                </ul>
+            </details>
+        }
+    </div>
+</div>

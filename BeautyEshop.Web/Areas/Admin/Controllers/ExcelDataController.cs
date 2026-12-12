@@ -14,10 +14,284 @@ using System.IO;
 
 namespace BeautyEshop.Web.Areas.Admin.Controllers
 {
-    public class ExcelDataController : BaseAdminController
+    public partial class ExcelDataController : BaseAdminController
     {
         public ExcelDataController(ServiceCollections service) : base(service)
         {
+        }
+        [HttpGet]
+        public ActionResult ImportWooCommerceProducts()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult ImportWooCommerceProducts(HttpPostedFileBase csvFile, string operation)
+        {
+            if (csvFile == null || csvFile.ContentLength == 0 || csvFile.ContentLength > 4 * 1024 * 1024 ||
+                !String.Equals(Path.GetExtension(csvFile.FileName), ".csv", StringComparison.OrdinalIgnoreCase))
+            {
+                ModelState.AddModelError("", "فایل CSV خروجی ووکامرس را با حجم حداکثر ۴ مگابایت انتخاب کنید.");
+                return View();
+            }
+
+            try
+            {
+                var rows = ReadWooCommerceProducts(csvFile.InputStream);
+                var parents = rows.Where(r => r.ParentKey == null).ToDictionary(r => r.Key);
+                var children = rows.Where(r => r.ParentKey != null).ToLookup(r => r.ParentKey);
+                foreach (var row in rows.Where(r => r.ParentKey != null))
+                {
+                    if (!parents.ContainsKey(row.ParentKey) || parents[row.ParentKey].Type != "variable")
+                        throw new InvalidDataException("محصول مادر برای " + row.Product.Title + " در فایل پیدا نشد.");
+                }
+
+                foreach (var row in rows)
+                    row.Images = row.Images.Select(path => Url.Content(path)).ToList();
+
+                ViewBag.MissingImages = rows.SelectMany(r => r.Images).Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Where(path => !System.IO.File.Exists(Server.MapPath(path))).OrderBy(path => path).ToList();
+
+                using (var db = new DatabaseContext())
+                using (var transaction = operation == "import" ? db.Database.BeginTransaction(System.Data.IsolationLevel.Serializable) : null)
+                {
+                    var existing = db.Products.Where(p => p.UrlParam.StartsWith("woo-podkala-")).ToList()
+                        .ToLookup(p => p.UrlParam, StringComparer.OrdinalIgnoreCase);
+                    ViewBag.NewCount = rows.Count(r => !existing.Contains(r.Key));
+                    ViewBag.UpdateCount = rows.Count - (int)ViewBag.NewCount;
+                    if (transaction == null)
+                        return View();
+
+                    var colors = db.Colors.Where(c => !c.IsDeleted && c.IsActive).ToList();
+                    var groups = db.ProductGroups.Where(g => !g.IsDeleted && g.IsActive).ToList();
+                    var brands = db.Brands.Where(b => !b.IsDeleted && b.IsActive).ToList();
+                    var products = new Dictionary<string, Product>();
+                    var now = DateTime.Now;
+                    foreach (var row in rows.OrderBy(r => r.ParentKey != null))
+                    {
+                        var product = existing[row.Key].SingleOrDefault();
+                        if (product == null)
+                        {
+                            product = new Product { UrlParam = row.Key, CreationDate = now };
+                            db.Products.Add(product);
+                        }
+                        else if (product.IsDeleted)
+                        {
+                            throw new InvalidDataException("محصول حذف‌شده با شناسهٔ " + row.Key + " در مقصد وجود دارد.");
+                        }
+                        else
+                        {
+                            product.LastModifiedDate = now;
+                        }
+
+                        product.Title = row.Product.Title;
+                        product.Body = row.Product.Body;
+                        product.Barcode = row.Product.Barcode;
+                        product.Amount = row.Product.Amount;
+                        product.DiscountAmount = row.Product.DiscountAmount;
+                        product.DiscountPercent = row.Product.DiscountPercent;
+                        product.IsInPromotion = row.Product.IsInPromotion;
+                        product.IsActive = row.Product.IsActive;
+                        product.IsAvailable = row.Product.IsAvailable;
+                        product.Quantity = row.Product.Quantity;
+                        product.SitemapLastModified = now;
+                        if (row.ParentKey != null)
+                        {
+                            product.Parent = products[row.ParentKey];
+                            product.Brand = product.Parent.Brand;
+                            product.ProductGroup = product.Parent.ProductGroup;
+                            product.BrandId = product.Parent.BrandId;
+                            product.ProductGroupId = product.Parent.ProductGroupId;
+                            var color = colors.FirstOrDefault(c => c.Title == row.Option);
+                            if (color == null)
+                            {
+                                color = new Color { Title = row.Option, IsActive = true, CreationDate = now };
+                                colors.Add(color);
+                                db.Colors.Add(color);
+                            }
+                            product.Color = color;
+                        }
+                        else
+                        {
+                            var group = groups.FirstOrDefault(g => g.Title == row.Group);
+                            var brand = brands.FirstOrDefault(b => b.Title == row.Brand);
+                            if (group != null) product.ProductGroupId = group.Id;
+                            if (brand != null) product.BrandId = brand.Id;
+                        }
+
+                        product.ImageUrl = product.TabletImageUrl = product.MobileImageUrl = row.Images.FirstOrDefault();
+                        product.SecondImageUrl = product.TabletSecondImageUrl = product.MobileSecondImageUrl = row.Images.Skip(1).FirstOrDefault();
+                        var gallery = product.Id == 0 ? new List<ProductImage>() : product.ProductImages.ToList();
+                        var order = 0;
+                        foreach (var path in row.Images.Skip(2))
+                        {
+                            var image = gallery.FirstOrDefault(i => i.ImageUrl == path);
+                            if (image == null)
+                            {
+                                image = new ProductImage { Product = product, CreationDate = now };
+                                db.ProductImages.Add(image);
+                            }
+                            image.ImageUrl = image.TabletImageUrl = image.MobileImageUrl = path;
+                            image.IsActive = true;
+                            image.IsDeleted = false;
+                            image.Order = ++order;
+                        }
+                        foreach (var image in gallery.Where(i => !row.Images.Skip(2).Contains(i.ImageUrl)))
+                            image.IsActive = false;
+
+                        products.Add(row.Key, product);
+                    }
+
+                    db.ChangeTracker.DetectChanges();
+                    foreach (var row in parents.Values.Where(r => r.Type == "variable"))
+                    {
+                        var parent = products[row.Key];
+                        var activeChildren = parent.Products.Concat(children[row.Key].Select(r => products[r.Key])).Distinct().Where(p => !p.IsDeleted && p.IsActive).ToList();
+                        parent.Quantity = activeChildren.Sum(p => p.Quantity);
+                        parent.IsAvailable = activeChildren.Any(p => p.IsAvailable);
+                        var representative = activeChildren.OrderByDescending(p => p.IsAvailable)
+                            .ThenBy(p => p.DiscountAmount ?? p.Amount ?? decimal.MaxValue).FirstOrDefault();
+                        parent.Amount = representative?.Amount;
+                        parent.DiscountAmount = representative?.DiscountAmount;
+                        parent.DiscountPercent = representative?.DiscountPercent;
+                        parent.IsInPromotion = representative?.IsInPromotion ?? false;
+                    }
+
+                    db.SaveChanges();
+                    transaction.Commit();
+                    ViewBag.Successful = true;
+                }
+            }
+            catch (Exception ex) when (ex is InvalidDataException || ex is Microsoft.VisualBasic.FileIO.MalformedLineException ||
+                ex is System.Text.DecoderFallbackException || ex is OverflowException)
+            {
+                ModelState.AddModelError("", ex is InvalidDataException ? ex.Message : "ساختار یا کدگذاری فایل CSV معتبر نیست.");
+            }
+
+            return View();
+        }
+
+        private static List<WooCommerceRow> ReadWooCommerceProducts(Stream stream)
+        {
+            var rows = new List<WooCommerceRow>();
+            var keys = new HashSet<string>();
+            using (var parser = new Microsoft.VisualBasic.FileIO.TextFieldParser(stream, new System.Text.UTF8Encoding(false, true)))
+            {
+                parser.SetDelimiters(",");
+                var headers = parser.ReadFields();
+                var required = new[] { "شناسه", "نوع", "نام", "منتشر شده", "در انبار؟", "انبار", "قیمت عادی", "قیمت فروش ویژه", "تصاویر", "مادر" };
+                if (headers == null || required.Any(h => !headers.Contains(h)) || headers.Distinct().Count() != headers.Length)
+                    throw new InvalidDataException("ستون‌های فایل با خروجی فارسی محصولات ووکامرس مطابقت ندارد.");
+
+                var columns = headers.Select((name, index) => new { name, index }).ToDictionary(c => c.name, c => c.index);
+                while (!parser.EndOfData)
+                {
+                    var line = parser.LineNumber;
+                    var fields = parser.ReadFields();
+                    if (fields.Length > headers.Length || fields.Length <= columns["مادر"])
+                        throw new InvalidDataException("تعداد ستون‌ها در سطر " + line + " معتبر نیست.");
+                    Func<string, string> read = name => columns.ContainsKey(name) && columns[name] < fields.Length
+                        ? fields[columns[name]].Trim() : "";
+                    var key = WooCommerceKey(read("شناسه"), line);
+                    var type = read("نوع");
+                    var title = read("نام");
+                    if (!keys.Add(key) || title.Length == 0 || title.Length > 500 ||
+                        (type != "simple" && type != "variable" && type != "variation"))
+                        throw new InvalidDataException("شناسه، نام یا نوع محصول در سطر " + line + " معتبر نیست.");
+
+                    var amount = WooCommerceNumber(read("قیمت عادی"), line);
+                    var sale = WooCommerceNumber(read("قیمت فروش ویژه"), line);
+                    if (!(sale > 0 && sale < amount)) sale = null;
+                    var available = read("در انبار؟") == "1";
+                    var quantity = WooCommerceNumber(read("انبار"), line, true) ?? 0;
+                    var description = read("توضیحات");
+                    if (description.Length == 0) description = read("توضیح کوتاه");
+                    description = System.Text.RegularExpressions.Regex.Replace(description, @"<\s*(?:br\b[^>]*|/p\s*)>", "\n", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                    description = HttpUtility.HtmlEncode(HttpUtility.HtmlDecode(
+                        System.Text.RegularExpressions.Regex.Replace(description, "<[^>]*>", ""))).Replace("\n", "<br />");
+
+                    rows.Add(new WooCommerceRow
+                    {
+                        Key = key,
+                        ParentKey = type == "variation" ? WooCommerceKey(read("مادر").Replace("id:", ""), line) : null,
+                        Type = type,
+                        Brand = read("برندها").Split(',')[0].Trim(),
+                        Group = read("دسته‌ها").Split(',')[0].Split('>').Last().Trim(),
+                        Option = String.Join(" / ", headers.Where(h => h.StartsWith("مقدار(های) ")).Select(read)
+                            .Where(value => value.Length > 0).DefaultIfEmpty(title)),
+                        Images = read("تصاویر").Split(',').Where(url => !String.IsNullOrWhiteSpace(url))
+                            .Select(url => WordPressImagePath(url.Trim(), line)).Distinct().ToList(),
+                        Product = new Product
+                        {
+                            Title = title,
+                            Body = description,
+                            Barcode = new[] { read("GTIN، UPC، EAN یا ISBN"), read("شناسه محصول") }
+                                .FirstOrDefault(value => value.Length > 0),
+                            IsActive = read("منتشر شده") == "1",
+                            Amount = amount,
+                            DiscountAmount = sale,
+                            DiscountPercent = sale.HasValue ? CalculateDiscountPercent(amount.Value, sale.Value) : (decimal?)null,
+                            IsInPromotion = sale.HasValue,
+                            Quantity = available ? Math.Max(0, quantity) : 0,
+                            IsAvailable = available && quantity > 0
+                        }
+                    });
+
+                    if (type == "variation" && rows.Last().Option.Length > 500)
+                        throw new InvalidDataException("عنوان تنوع در سطر " + line + " بیش از حد طولانی است.");
+                }
+            }
+            if (rows.Count == 0) throw new InvalidDataException("فایل CSV فاقد محصول است.");
+            return rows;
+        }
+
+        private static string WooCommerceKey(string sourceId, long line)
+        {
+            long id;
+            if (!long.TryParse(sourceId, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out id) || id <= 0)
+                throw new InvalidDataException("شناسهٔ ووکامرس در سطر " + line + " معتبر نیست.");
+            return "woo-podkala-" + id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        private static decimal? WooCommerceNumber(string value, long line, bool allowNegative = false)
+        {
+            if (value.Length == 0) return null;
+            decimal number;
+            if (!decimal.TryParse(value, System.Globalization.NumberStyles.AllowDecimalPoint | System.Globalization.NumberStyles.AllowLeadingSign,
+                System.Globalization.CultureInfo.InvariantCulture, out number) || (!allowNegative && number < 0) || Math.Abs(number) > 999999999999m)
+                throw new InvalidDataException("مبلغ یا موجودی در سطر " + line + " معتبر نیست.");
+            return number;
+        }
+
+        private static string WordPressImagePath(string source, long line)
+        {
+            Uri uri;
+            if (Uri.TryCreate(source, UriKind.Absolute, out uri) && (uri.Scheme == "http" || uri.Scheme == "https"))
+            {
+                var path = Uri.UnescapeDataString(uri.AbsolutePath);
+                var match = System.Text.RegularExpressions.Regex.Match(path,
+                    @"^/wp-content/uploads/(?<path>[0-9]{4}/(?:0[1-9]|1[0-2])/[^/\\:<>""|?*#%\x00-\x1F]+\.(?:jpg|jpeg|png|gif|webp|avif))$",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                if (match.Success)
+                {
+                    var result = "~/Uploads/" + match.Groups["path"].Value;
+                    if (result.Length <= 200) return result;
+                }
+            }
+            throw new InvalidDataException("مسیر یکی از تصاویر در سطر " + line + " معتبر نیست.");
+        }
+
+        private class WooCommerceRow
+        {
+            public string Key { get; set; }
+            public string ParentKey { get; set; }
+            public string Type { get; set; }
+            public string Group { get; set; }
+            public string Brand { get; set; }
+            public string Option { get; set; }
+            public List<string> Images { get; set; }
+            public Product Product { get; set; }
         }
         // GET: Admin/ExcelData
         public ActionResult ImportProductPriceChangeExcel(bool successfull = false)
