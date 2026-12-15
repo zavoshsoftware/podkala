@@ -77,6 +77,7 @@
     function render() {
         if (productSlider) { productSlider.destroy(true, true); productSlider = null; }
         var matches = cards.filter(function (card) {
+            if (card.dataset.tabs) return card.dataset.tabs.split(' ').indexOf(filter) !== -1;
             return filter === 'all' || (filter === 'new' ? card.dataset.new === 'true' : card.dataset.installment === 'true');
         });
         wrapper.replaceChildren();

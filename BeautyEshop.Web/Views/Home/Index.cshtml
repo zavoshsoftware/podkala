@@ -3,10 +3,6 @@
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
     var installment = ViewBag.InstallmentEnabled == true;
-    var firstBanner = Model.GetHomeBanner("first-home-banner");
-    var secondBanner = Model.GetHomeBanner("second-home-banner");
-    var topSideBanner = Model.GetHomeBanner("top-side-home-banner");
-    var bottomSideBanner = Model.GetHomeBanner("bottom-side-home-banner");
     var snappayBanner = Model.GetHomeBanner("snappay-home-banner");
     var easyChoiceBanner = Model.GetHomeBanner("easy-choice-home-banner");
     ViewBag.Title = "پادکالا | انتخاب خاص، خرید مطمئن";
@@ -27,7 +23,11 @@
 
     private string BannerLink(TextItem banner)
     {
-        var link = banner == null ? null : banner.Summery;
+        return SliderLink(banner == null ? null : banner.Summery);
+    }
+
+    private string SliderLink(string link)
+    {
         if (!string.IsNullOrWhiteSpace(link))
         {
             link = link.Trim();
@@ -53,26 +53,62 @@
         <div class="col-12 col-md-8">
             <div class="swiper pk-home-slider" id="pk-home-slider" aria-label="اسلایدر صفحه اصلی" aria-roledescription="اسلایدر">
                 <div class="swiper-wrapper">
-                    <div class="swiper-slide">
-                        <a class="pk-home-banner" href="@BannerLink(firstBanner)" aria-label="@BannerTitle(firstBanner, "مشاهده محصولات")">
-                            <img src="@BannerImage(firstBanner, "~/assets/Site/images/home/mainslider.png")" alt="@BannerTitle(firstBanner, "بنر اصلی پادکالا")" width="758" height="664" fetchpriority="high" decoding="async" />
-                        </a>
-                    </div>
-                    <div class="swiper-slide">
-                        <div class="pk-home-banner pk-home-art">
-                            <img src="@BannerImage(secondBanner, "~/assets/Site/images/home/hero-abstract.png")" alt="@BannerTitle(secondBanner, "طرح انتزاعی با فرم‌های نارنجی و بنفش روی زمینه تیره")" width="1346" height="1169" decoding="async" />
+                    @{ var sliderIndex = 0; }
+                    @foreach (var slide in Model.MainSliderItems.Where(s => !string.IsNullOrWhiteSpace(s.ImageUrl)))
+                    {
+                        var slideImage = Url.Content(slide.ImageUrl.Trim().Replace('\\', '/'));
+                        var slideMobile = string.IsNullOrWhiteSpace(slide.MobileImageUrl) ? null : Url.Content(slide.MobileImageUrl.Trim().Replace('\\', '/'));
+                        <div class="swiper-slide">
+                            <a class="pk-home-banner" href="@SliderLink(slide.ButtonLink)" aria-label="@slide.Title">
+                                <picture>
+                                    @if (slideMobile != null)
+                                    {
+                                        <source media="(max-width: 767px)" srcset="@slideMobile" />
+                                    }
+                                    <img src="@slideImage" alt="@slide.Title" width="758" height="664" @(sliderIndex == 0 ? "fetchpriority=high" : "loading=lazy") decoding="async" />
+                                </picture>
+                            </a>
                         </div>
-                    </div>
+                        sliderIndex++;
+                    }
+                    @if (!Model.MainSliderItems.Any(s => !string.IsNullOrWhiteSpace(s.ImageUrl)))
+                    {
+                        <div class="swiper-slide">
+                            <a class="pk-home-banner" href="@Url.Action("List", "Products")" aria-label="مشاهده محصولات">
+                                <img src="@AssetVersion.Url("~/assets/Site/images/home/mainslider.png")" alt="بنر اصلی پادکالا" width="758" height="664" fetchpriority="high" decoding="async" />
+                            </a>
+                        </div>
+                    }
                 </div>
             </div>
         </div>
         <div class="col-12 col-md-4 pk-home-side">
-            <a class="pk-home-banner" href="@BannerLink(topSideBanner)" aria-label="@BannerTitle(topSideBanner, "مشاهده محصولات جدید")">
-                <img src="@BannerImage(topSideBanner, "~/assets/Site/images/home/xros.png")" alt="@BannerTitle(topSideBanner, "بنر محصولات جدید")" width="371" height="314" decoding="async" />
-            </a>
-            <a class="pk-home-banner" href="@BannerLink(bottomSideBanner)" aria-label="@BannerTitle(bottomSideBanner, "شرایط خرید اقساطی")">
-                <img src="@BannerImage(bottomSideBanner, "~/assets/Site/images/home/snappay.png")" alt="@BannerTitle(bottomSideBanner, "بنر خرید اقساطی اسنپ‌پی")" width="375" height="317" decoding="async" />
-            </a>
+            @if (Model.TopSideSliderItem != null)
+            {
+                var sideSlide = Model.TopSideSliderItem;
+                <a class="pk-home-banner" href="@SliderLink(sideSlide.ButtonLink)" aria-label="@sideSlide.Title">
+                    <img src="@Url.Content(sideSlide.ImageUrl.Trim().Replace('\\', '/'))" alt="@sideSlide.Title" width="371" height="314" decoding="async" />
+                </a>
+            }
+            else
+            {
+                <a class="pk-home-banner" href="@Url.Action("List", "Products")" aria-label="مشاهده محصولات جدید">
+                    <img src="@AssetVersion.Url("~/assets/Site/images/home/xros.png")" alt="بنر محصولات جدید" width="371" height="314" decoding="async" />
+                </a>
+            }
+            @if (Model.BottomSideSliderItem != null)
+            {
+                var bottomSlide = Model.BottomSideSliderItem;
+                <a class="pk-home-banner" href="@SliderLink(bottomSlide.ButtonLink)" aria-label="@bottomSlide.Title">
+                    <img src="@Url.Content(bottomSlide.ImageUrl.Trim().Replace('\\', '/'))" alt="@bottomSlide.Title" width="375" height="317" decoding="async" />
+                </a>
+            }
+            else
+            {
+                <a class="pk-home-banner" href="@Url.Action("List", "Products")" aria-label="شرایط خرید اقساطی">
+                    <img src="@AssetVersion.Url("~/assets/Site/images/home/snappay.png")" alt="بنر خرید اقساطی اسنپ‌پی" width="375" height="317" decoding="async" />
+                </a>
+            }
         </div>
     </div>
 </section>
@@ -152,7 +188,11 @@
                 {
                     var discount = product.IsInPromotion && product.DiscountAmount.HasValue;
                     var price = (discount ? product.DiscountAmount : product.Amount) ?? 0m;
-                <article class="swiper-slide pk-product-card" data-product-id="@product.Id" data-new="@((DateTime.Now - product.CreationDate).TotalDays <= 30 ? "true" : "false")" data-installment="@(installment ? "true" : "false")">
+                    var tabs = new List<string>();
+                    if (product.IsHomeBestSellerAll) { tabs.Add("all"); }
+                    if (product.IsHomeBestSellerInstallment) { tabs.Add("installment"); }
+                    if (product.IsHomeBestSellerNew) { tabs.Add("new"); }
+                <article class="swiper-slide pk-product-card" data-product-id="@product.Id" data-tabs="@string.Join(" ", tabs)" data-new="@(product.IsHomeBestSellerNew ? "true" : "false")" data-installment="@(installment ? "true" : "false")">
                     <div class="pk-product-image">
                         <img class="pk-product-img"
                              src="@(string.IsNullOrWhiteSpace(product.ImageUrl) ? null : Url.Content(product.ImageUrl))"

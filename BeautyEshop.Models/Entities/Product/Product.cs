@@ -151,6 +151,18 @@ namespace BeautyEshop.Models.Entities.Product
         [DefaultValue(false)]
         [Display(Name = "محصول جز الزامات سبد خرید است")]
         public bool IsUpsell { get; set; }
+
+        [DefaultValue(false)]
+        [Display(Name = "نمایش در پرفروش‌های صفحه اصلی (تب همه)")]
+        public bool IsHomeBestSellerAll { get; set; }
+
+        [DefaultValue(false)]
+        [Display(Name = "نمایش در پرفروش‌های صفحه اصلی (تب اقساطی)")]
+        public bool IsHomeBestSellerInstallment { get; set; }
+
+        [DefaultValue(false)]
+        [Display(Name = "نمایش در پرفروش‌های صفحه اصلی (تب جدیدها)")]
+        public bool IsHomeBestSellerNew { get; set; }
         public virtual ProductGroup ProductGroup { get; set; }
         public virtual Product Parent { get; set; }
         public virtual Color Color { get; set; }

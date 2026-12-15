@@ -460,6 +460,20 @@
                             <div class="col-md-2">
                             </div>
                             <div class="col-md-10">
+                                @Html.LabelFor(model => model.IsHomeBestSellerAll)
+                                @Html.EditorFor(model => model.IsHomeBestSellerAll, new { htmlAttributes = new { @class = "form-check-input" } })
+                                <br />
+                                @Html.LabelFor(model => model.IsHomeBestSellerInstallment)
+                                @Html.EditorFor(model => model.IsHomeBestSellerInstallment, new { htmlAttributes = new { @class = "form-check-input" } })
+                                <br />
+                                @Html.LabelFor(model => model.IsHomeBestSellerNew)
+                                @Html.EditorFor(model => model.IsHomeBestSellerNew, new { htmlAttributes = new { @class = "form-check-input" } })
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="col-md-2">
+                            </div>
+                            <div class="col-md-10">
 
 
 

@@ -26,7 +26,9 @@ bld/
 [Bb]in/
 [Oo]bj/
 [Ll]og/
-[Uu]ploads/
+**/[Uu]ploads/*
+!**/[Uu]ploads/SliderItem/
+!**/[Uu]ploads/TextItem/
 _[Uu]ploads/
 __[Uu]ploads/
 

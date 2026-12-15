@@ -27,20 +27,10 @@ namespace BeautyEshop.Web.Controllers
         {
             var products = _service._product.GetActiveEntites(p => p.ParentId == null,
                 new List<string> { "Brand" });
-            var since = DateTime.Now.AddDays(-7);
-            var weeklySales = _service._orderDetail.GetActiveEntites(line => line.Order.IsPaid
-                    && !line.Order.IsDeleted && line.Order.OrderStatus != OrderStatus.Canceled
-                    && line.Order.CreationDate >= since && line.Product.Parent.IsActive
-                    && !line.Product.Parent.IsDeleted, new List<string>())
-                .GroupBy(line => line.Product.ParentId ?? line.ProductId)
-                .OrderByDescending(group => group.Sum(line => line.Quantity)).ThenBy(group => group.Key)
-                .Select(group => group.Key).Take(15).ToList();
-            var popular = weeklySales.Count == 0 ? new List<Product>() : products
-                .Where(product => weeklySales.Contains(product.Id)).ToList()
-                .OrderBy(product => weeklySales.IndexOf(product.Id)).ToList();
-            if (popular.Count == 0)
-                popular = products.OrderByDescending(p => p.IsAvailable).ThenByDescending(p => p.Order)
-                    .ThenByDescending(p => p.CreationDate).Take(15).ToList();
+            var popular = products
+                .Where(p => p.IsHomeBestSellerAll || p.IsHomeBestSellerInstallment || p.IsHomeBestSellerNew)
+                .OrderByDescending(p => p.Order).ThenByDescending(p => p.CreationDate)
+                .ToList();
 
             var featuredGroup = _service._productGroup.GetActiveEntites(group => group.IsInHome,
                     new List<string> { "Parent.Parent" })
@@ -50,23 +40,57 @@ namespace BeautyEshop.Web.Controllers
             if (featuredGroup != null)
             {
                 var groupId = featuredGroup.Id;
-                featuredProducts = products.Where(product => product.ProductGroupId == groupId
-                        || product.ProductGroup.ParentId == groupId || product.ProductGroup.Parent.ParentId == groupId)
+                var allGroups = _service._productGroup.GetActiveEntites(g => true, false)
+                    .Select(g => new { g.Id, g.ParentId }).ToList();
+                var groupIds = new HashSet<long> { groupId };
+                for (var level = 0; level < 2; level++)
+                {
+                    var parents = groupIds.ToList();
+                    foreach (var child in allGroups.Where(g => g.ParentId.HasValue && parents.Contains(g.ParentId.Value)))
+                        groupIds.Add(child.Id);
+                }
+                var groupIdList = groupIds.Cast<long?>().ToList();
+                featuredProducts = products.Where(product => groupIdList.Contains(product.ProductGroupId))
                     .OrderByDescending(product => product.IsAvailable).ThenByDescending(product => product.Order)
                     .Take(15).ToList();
             }
             var homeBannerNames = new[]
             {
-                "first-home-banner", "second-home-banner", "top-side-home-banner",
-                "bottom-side-home-banner", "snappay-home-banner", "easy-choice-home-banner"
+                "snappay-home-banner", "easy-choice-home-banner"
             };
             var homeBanners = _service._textItem.GetActiveEntites(item => homeBannerNames.Contains(item.Name))
                 .OrderBy(item => item.Priority).ThenBy(item => item.Id)
                 .GroupBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
 
+            var mainSliderItems = _service._sliderItem
+                .GetActiveEntites(item => item.SliderType == SliderType.MainSlider)
+                .AsEnumerable()
+                .OrderBy(item => int.TryParse(item.Priority, out var p) ? p : int.MaxValue)
+                .ThenBy(item => item.Id)
+                .ToList();
+
+            var topSideSliderItem = _service._sliderItem
+                .GetActiveEntites(item => item.SliderType == SliderType.Second)
+                .AsEnumerable()
+                .Where(item => !string.IsNullOrWhiteSpace(item.ImageUrl))
+                .OrderBy(item => int.TryParse(item.Priority, out var p) ? p : int.MaxValue)
+                .ThenBy(item => item.Id)
+                .FirstOrDefault();
+
+            var bottomSideSliderItem = _service._sliderItem
+                .GetActiveEntites(item => item.SliderType == SliderType.Third)
+                .AsEnumerable()
+                .Where(item => !string.IsNullOrWhiteSpace(item.ImageUrl))
+                .OrderBy(item => int.TryParse(item.Priority, out var p) ? p : int.MaxValue)
+                .ThenBy(item => item.Id)
+                .FirstOrDefault();
+
             var result = new HomeViewModel
             {
+                TopSideSliderItem = topSideSliderItem,
+                BottomSideSliderItem = bottomSideSliderItem,
+                MainSliderItems = mainSliderItems,
                 HomeBanners = homeBanners,
                 ProductsRow1 = popular,
                 ProductsRow2 = featuredProducts,

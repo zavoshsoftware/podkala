@@ -11,6 +11,11 @@ namespace BeautyEshop.Web.ViewModels.Home
     {
         public Dictionary<string, TextItem> HomeBanners { get; set; } = new Dictionary<string, TextItem>();
 
+        public List<SliderItem> MainSliderItems { get; set; } = new List<SliderItem>();
+
+        public SliderItem TopSideSliderItem { get; set; }
+        public SliderItem BottomSideSliderItem { get; set; }
+
         public TextItem GetHomeBanner(string name)
         {
             return HomeBanners.TryGetValue(name, out var banner) ? banner : null;
