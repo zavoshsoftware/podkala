@@ -114,7 +114,7 @@
                 }
                 @if (menuBrands != null)
                 {
-                    foreach (var brand in menuBrands.Take(8))
+                    foreach (var brand in menuBrands)
                     {
                         var featured = brandIndex++ < 3;
                         <a class="pk-brand-card @(featured ? "pk-brand-popular" : "")" href="@Url.Action("ListByBrand", "Products", new { urlParam = brand.UrlParam })"><strong lang="en" dir="ltr">@(brand.TitleEn ?? brand.Title)</strong><small>@(featured ? "محبوب" : "مشاهده محصولات")</small></a>

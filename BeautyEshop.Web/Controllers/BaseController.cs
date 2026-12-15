@@ -102,7 +102,7 @@ public class BaseController : Controller
         if (filterContext.Result is ViewResult && filterContext.RouteData.DataTokens["area"] == null)
         {
             if (ViewBag.HomeBrands == null)
-                ViewBag.HomeBrands = _service._brand.GetActiveEntites(b => b.IsInHome).OrderBy(b => b.Id).Take(8).ToList();
+                ViewBag.HomeBrands = _service._brand.GetActiveEntites().OrderBy(b => b.Id).ToList();
 
             ViewBag.MenuBanners = _service._textItem.GetActiveEntites(item =>
                     item.Name == "products-menu-banner" || item.Name == "brands-menu-banner")

@@ -95,7 +95,7 @@ namespace BeautyEshop.Web.Controllers
                 ProductsRow1 = popular,
                 ProductsRow2 = featuredProducts,
                 FeaturedProductGroup = featuredGroup,
-                Brands = _service._brand.GetActiveEntites(c => c.IsInHome, new List<string>()).OrderBy(c => c.Id).Take(10).ToList(),
+                Brands = _service._brand.GetActiveEntites(/*c => c.IsInHome, new List<string>()*/).OrderBy(c => c.Id).ToList(),
                 Blogs = _service._blog.GetActiveEntites(c => true, new List<string>())
                     .OrderByDescending(b => b.CreationDate).Take(3).ToList()
             };
