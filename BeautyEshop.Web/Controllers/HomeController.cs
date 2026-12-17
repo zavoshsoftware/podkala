@@ -95,11 +95,12 @@ namespace BeautyEshop.Web.Controllers
                 ProductsRow1 = popular,
                 ProductsRow2 = featuredProducts,
                 FeaturedProductGroup = featuredGroup,
-                Brands = _service._brand.GetActiveEntites(/*c => c.IsInHome, new List<string>()*/).OrderBy(c => c.Id).ToList(),
+                Brands = _service._brand.GetActiveEntites(c => c.IsInHome, new List<string>()).OrderBy(c => c.Id).Take(6).ToList(),
                 Blogs = _service._blog.GetActiveEntites(c => true, new List<string>())
-                    .OrderByDescending(b => b.CreationDate).Take(3).ToList()
+                    .OrderByDescending(b => b.CreationDate).Take(4).ToList()
             };
-            ViewBag.HomeBrands = result.Brands;
+            // منوی هدر باید همه برندها را نشان بدهد، نه فقط برندهای انتخاب‌شده برای صفحه اصلی
+            ViewBag.HomeBrands = _service._brand.GetActiveEntites().OrderBy(b => b.Id).ToList();
             ViewBag.HomePage = true;
             ViewBag.InstallmentEnabled = IsInstallmentEnabled();
             return View(result);

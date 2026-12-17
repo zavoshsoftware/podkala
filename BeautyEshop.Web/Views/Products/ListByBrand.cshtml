@@ -210,40 +210,7 @@
                     <!-- Repeat for other card-container items... -->
                 </div>
 
-                @if (Model.PageItems != null && Model.PageItems.Count > 0)
-                {
-                    <div class="d-flex w-100 justify-content-center py-5">
-                        <div class="pagination-container" style="direction: ltr;">
-                          
-                            @if (ViewBag.PageId > 1)
-                            {
-                                <button class="page-nav" onclick="navigateToPage(@(ViewBag.PageId - 1))"><i class="expand-icon"></i></button>
-                            }
-
-                            @foreach (var pageItem in Model.PageItems)
-                            {
-                                if (pageItem.PageId == -1)
-                                {
-                                    <span class="dots">...</span>
-                                }
-                                else if (pageItem.IsCurrentPage)
-                                {
-                                    <button class="page-number active">@pageItem.PageId</button>
-                                }
-                                else
-                                {
-                                    <button class="page-number" onclick="navigateToPage(@pageItem.PageId)">@pageItem.PageId</button>
-                                }
-                            }
-
-                            @if (ViewBag.PageId < @Model.PageItems.Max(p => p.PageId))
-                            {
-                                <button class="page-nav" onclick="navigateToPage(@(ViewBag.PageId + 1))"><i class="expand-icon" style="transform: rotate(180deg)"></i></button>
-                            }
-
-                        </div>
-                    </div>
-                }
+                @Html.Partial("_Pagination", Model.PageItems)
 
             </section>
             <section>

@@ -123,7 +123,7 @@
             <h2 id="basket-checkout-title" tabindex="-1">اطلاعات دریافت‌کننده</h2>
             <div class="pk-checkout-fields">
                 <label>نام و نام خانوادگی<input name="fullName" value="@(checkoutCustomer?.FullName.Trim())" autocomplete="shipping name" required /></label>
-                <label>شماره موبایل<input type="tel" name="mobile" value="@(checkoutCustomer?.PhoneNumber)" autocomplete="shipping tel-national" dir="ltr" required /></label>
+                <label>شماره موبایل<input type="tel" name="mobile" value="@(checkoutCustomer?.PhoneNumber)" autocomplete="shipping tel-national" dir="ltr" required readonly="@(!string.IsNullOrWhiteSpace(checkoutCustomer?.PhoneNumber))" title="@(string.IsNullOrWhiteSpace(checkoutCustomer?.PhoneNumber) ? null : "این همان شماره موبایلی است که با آن وارد شده‌اید و قابل ویرایش نیست.")" /></label>
                 <label>استان
                     <select id="checkout-province" autocomplete="shipping address-level1" required>
                         <option value="">انتخاب استان</option>
@@ -180,4 +180,5 @@
 @section Scripts {
     <script src="@AssetVersion.Url("~/assets/Site/js/SwiperLibrary.js")" defer></script>
     <script src="@AssetVersion.Url("~/assets/Site/js/basket-suggestions.js")" defer></script>
+    <script src="@AssetVersion.Url("~/assets/Site/js/searchable-select.js")" defer></script>
 }

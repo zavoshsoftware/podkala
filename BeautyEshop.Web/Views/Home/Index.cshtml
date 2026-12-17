@@ -188,25 +188,26 @@
                 {
                     var discount = product.IsInPromotion && product.DiscountAmount.HasValue;
                     var price = (discount ? product.DiscountAmount : product.Amount) ?? 0m;
+                    var soldOut = !product.IsAvailable || product.Quantity <= 0;
                     var tabs = new List<string>();
                     if (product.IsHomeBestSellerAll) { tabs.Add("all"); }
                     if (product.IsHomeBestSellerInstallment) { tabs.Add("installment"); }
                     if (product.IsHomeBestSellerNew) { tabs.Add("new"); }
-                <article class="swiper-slide pk-product-card" data-product-id="@product.Id" data-tabs="@string.Join(" ", tabs)" data-new="@(product.IsHomeBestSellerNew ? "true" : "false")" data-installment="@(installment ? "true" : "false")">
+                <article class="swiper-slide pk-product-card@(soldOut ? " is-soldout" : "")" data-product-id="@product.Id" data-tabs="@string.Join(" ", tabs)" data-new="@(product.IsHomeBestSellerNew ? "true" : "false")" data-installment="@(installment ? "true" : "false")">
                     <div class="pk-product-image">
                         <img class="pk-product-img"
                              src="@(string.IsNullOrWhiteSpace(product.ImageUrl) ? null : Url.Content(product.ImageUrl))"
                              alt="@product.Title"
                              loading="lazy" />
                         <button class="pk-product-favorite" type="button" aria-label="افزودن @product.Title به علاقه‌مندی‌ها" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg></button>
-                        <div class="pk-product-badges">@if (discount && product.DiscountPercent > 0) { <span class="pk-product-discount">@product.DiscountPercent.Value.ToString("0")٪ تخفیف</span> }@if (installment) { <span class="pk-product-installment-badge">۴ قسط</span> }</div>
+                        <div class="pk-product-badges">@if (soldOut) { <span class="pk-soldout-badge">ناموجود</span> }@if (discount && product.DiscountPercent > 0) { <span class="pk-product-discount">@product.DiscountPercent.Value.ToString("0")٪ تخفیف</span> }@if (installment && !soldOut) { <span class="pk-product-installment-badge">۴ قسط</span> }</div>
                     </div>
                     <div class="pk-product-info"><p class="pk-product-group">@(product.Brand == null ? "" : product.Brand.Title)</p><h3><a class="pk-card-link" href="@Url.Action("Details", "Products", new { urlParam = product.UrlParam })">@product.Title</a></h3></div>
                     <div class="pk-product-price-row">
-                        <div class="pk-product-price"><div class="pk-product-old">@if (discount) { <del>@product.AmountStr تومان</del> }</div><strong>@price.ToString("N0")</strong><small>تومان</small></div>
-                        <button class="pk-product-add" type="button" aria-label="افزودن @product.Title به سبد خرید" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+                        <div class="pk-product-price"><div class="pk-product-old">@if (discount && !soldOut) { <del>@product.AmountStr تومان</del> }</div>@if (!soldOut) { <strong>@price.ToString("N0")</strong><small>تومان</small> }</div>
+                        <button class="pk-product-add" type="button" aria-label="@(soldOut ? "ناموجود: " + product.Title : "افزودن " + product.Title + " به سبد خرید")" aria-pressed="false" disabled="@soldOut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
                     </div>
-                    @if (installment) { <div class="pk-product-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>@((price / 4).ToString("N0")) تومان</strong></div> }
+                    @if (installment && !soldOut) { <div class="pk-product-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>@((price / 4).ToString("N0")) تومان</strong></div> }
                 </article>
                 }
             </div>
@@ -240,21 +241,22 @@
                 {
                     var discount = product.IsInPromotion && product.DiscountAmount.HasValue;
                     var price = (discount ? product.DiscountAmount : product.Amount) ?? 0m;
-                <article class="swiper-slide pk-product-card" data-product-id="@product.Id" data-new="@((DateTime.Now - product.CreationDate).TotalDays <= 30 ? "true" : "false")" data-installment="@(installment ? "true" : "false")">
+                    var soldOut = !product.IsAvailable || product.Quantity <= 0;
+                <article class="swiper-slide pk-product-card@(soldOut ? " is-soldout" : "")" data-product-id="@product.Id" data-new="@((DateTime.Now - product.CreationDate).TotalDays <= 30 ? "true" : "false")" data-installment="@(installment ? "true" : "false")">
                     <div class="pk-product-image">
                         <img class="pk-product-img"
                              src="@(string.IsNullOrWhiteSpace(product.ImageUrl) ? null : Url.Content(product.ImageUrl))"
                              alt="@product.Title"
                              loading="lazy" />
                         <button class="pk-product-favorite" type="button" aria-label="افزودن @product.Title به علاقه‌مندی‌ها" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg></button>
-                        <div class="pk-product-badges">@if (discount && product.DiscountPercent > 0) { <span class="pk-product-discount">@product.DiscountPercent.Value.ToString("0")٪ تخفیف</span> }@if (installment) { <span class="pk-product-installment-badge">۴ قسط</span> }</div>
+                        <div class="pk-product-badges">@if (soldOut) { <span class="pk-soldout-badge">ناموجود</span> }@if (discount && product.DiscountPercent > 0) { <span class="pk-product-discount">@product.DiscountPercent.Value.ToString("0")٪ تخفیف</span> }@if (installment && !soldOut) { <span class="pk-product-installment-badge">۴ قسط</span> }</div>
                     </div>
                     <div class="pk-product-info"><p class="pk-product-group">@(product.Brand == null ? "" : product.Brand.Title)</p><h3><a class="pk-card-link" href="@Url.Action("Details", "Products", new { urlParam = product.UrlParam })">@product.Title</a></h3></div>
                     <div class="pk-product-price-row">
-                        <div class="pk-product-price"><div class="pk-product-old">@if (discount) { <del>@product.AmountStr تومان</del> }</div><strong>@price.ToString("N0")</strong><small>تومان</small></div>
-                        <button class="pk-product-add" type="button" aria-label="افزودن @product.Title به سبد خرید" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+                        <div class="pk-product-price"><div class="pk-product-old">@if (discount && !soldOut) { <del>@product.AmountStr تومان</del> }</div>@if (!soldOut) { <strong>@price.ToString("N0")</strong><small>تومان</small> }</div>
+                        <button class="pk-product-add" type="button" aria-label="@(soldOut ? "ناموجود: " + product.Title : "افزودن " + product.Title + " به سبد خرید")" aria-pressed="false" disabled="@soldOut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
                     </div>
-                    @if (installment) { <div class="pk-product-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>@((price / 4).ToString("N0")) تومان</strong></div> }
+                    @if (installment && !soldOut) { <div class="pk-product-payment"><span>اسنپ‌پی؛ ۴ قسط</span><strong>@((price / 4).ToString("N0")) تومان</strong></div> }
                 </article>
                 }
             </div>

@@ -944,3 +944,45 @@ html.pk-age-locked { overflow: hidden; }
 .pk-age-actions button[data-age-allow] { border-color: #b6381b; background: #b6381b; color: #fff; }
 .pk-age-actions button:focus-visible { outline: 2px solid #c84321; outline-offset: 2px; }
 .pk-age-actions[hidden] { display: none; }
+
+/* صفحه‌بندی لیست‌ها */
+.pk-pager { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 32px auto 8px; direction: rtl; }
+.pk-pager-list { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pk-pager-item, .pk-pager-nav { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 0 10px; border: 1px solid #e0e5ee; border-radius: 12px; background: #fff; color: #191c24; font-size: 14px; font-weight: 600; line-height: 1; text-decoration: none; transition: background .15s, border-color .15s, color .15s; }
+a.pk-pager-item:hover, a.pk-pager-nav:hover { border-color: #c84321; color: #b6381b; background: #fff6f3; }
+a.pk-pager-item:focus-visible, a.pk-pager-nav:focus-visible { outline: 2px solid #c84321; outline-offset: 2px; }
+.pk-pager-item.is-current { background: #b6381b; border-color: #b6381b; color: #fff; cursor: default; }
+.pk-pager-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pk-pager-nav.is-disabled { opacity: .4; cursor: not-allowed; }
+.pk-pager-gap { min-width: 24px; text-align: center; color: #818ba1; }
+@media (max-width: 575.98px) {
+    .pk-pager { gap: 4px; }
+    .pk-pager-list { gap: 4px; }
+    .pk-pager-item, .pk-pager-nav { min-width: 36px; height: 36px; padding: 0 8px; font-size: 13px; border-radius: 10px; }
+}
+
+/* محصولات ناموجود */
+.is-soldout .pk-list-photo img, .is-soldout .pk-product-image img { filter: grayscale(1); opacity: .55; }
+.is-soldout h3, .is-soldout .pk-list-price, .is-soldout .pk-product-price { opacity: .6; }
+.pk-soldout-badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 8px; background: #3a3f4b; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.4; }
+.pk-list-add:disabled, .pk-product-add:disabled { opacity: .4; cursor: not-allowed; pointer-events: none; }
+.preview-soldout { margin: 10px 0; padding: 10px 14px; border-radius: 12px; background: #f1f2f5; color: #3a3f4b; font-size: 13px; font-weight: 600; }
+.preview-soldout[hidden] { display: none; }
+.preview-actions .preview-add:disabled { background: #c9ccd4; border-color: #c9ccd4; color: #fff; cursor: not-allowed; }
+.preview-quantity button:disabled { opacity: .4; cursor: not-allowed; }
+.preview-price[hidden], .preview-installment[hidden] { display: none !important; }
+
+/* مودال افزودن به سبد خرید */
+.pk-cart-dialog { width: min(92vw, 380px); padding: 28px 24px 22px; border: 0; border-radius: 20px; background: #fff; color: #191c24; text-align: center; box-shadow: 0 24px 60px #15181f40; }
+.pk-cart-dialog::backdrop { background: #15181fb3; }
+.pk-cart-dialog-icon { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; background: #e6f6ee; color: #0a7a4a; }
+.pk-cart-dialog-icon svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pk-cart-dialog h2 { margin: 0 0 22px; font-size: 18px; font-weight: 700; line-height: 1.7; }
+.pk-cart-dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pk-cart-dialog-actions button, .pk-cart-dialog-actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 12px; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.pk-cart-continue { border: 1px solid #e0e5ee; background: #fff; color: #191c24; }
+.pk-cart-continue:hover { background: #f5f6f9; }
+.pk-cart-checkout { border: 1px solid #b6381b; background: #b6381b; color: #fff; }
+.pk-cart-checkout:hover { background: #9f2f16; color: #fff; }
+.pk-cart-dialog-actions button:focus-visible, .pk-cart-dialog-actions a:focus-visible { outline: 2px solid #c84321; outline-offset: 2px; }
+input[name="mobile"][readonly] { background: #f1f2f5; color: #5b6275; cursor: not-allowed; }

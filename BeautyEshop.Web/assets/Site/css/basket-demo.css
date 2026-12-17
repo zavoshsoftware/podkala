@@ -519,3 +519,22 @@
     font-size: 11px;
     text-align: end;
 }
+
+/* انتخاب استان و شهر با قابلیت جست‌وجو */
+.pk-ss { position: relative; }
+.pk-ss-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.pk-ss-button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid #e0e5ee; border-radius: 12px; background: #fff; color: #191c24; font: inherit; font-size: 14px; text-align: right; cursor: pointer; }
+.pk-ss-button::after { content: ""; flex: none; width: 8px; height: 8px; border: solid #818ba1; border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); }
+.pk-ss-button.is-placeholder { color: #818ba1; }
+.pk-ss-button:disabled { background: #f1f2f5; cursor: not-allowed; }
+.pk-ss.is-invalid .pk-ss-button { border-color: #c0392b; }
+.pk-ss-button:focus-visible, .pk-ss-search:focus-visible { outline: 2px solid #c84321; outline-offset: 2px; }
+.pk-ss-panel { position: absolute; z-index: 30; inset-inline: 0; top: calc(100% + 4px); padding: 8px; border: 1px solid #e0e5ee; border-radius: 12px; background: #fff; box-shadow: 0 14px 36px #15181f26; }
+.pk-ss-panel[hidden] { display: none; }
+.pk-ss-search { width: 100%; height: 38px; margin-bottom: 6px; padding: 0 10px; border: 1px solid #e0e5ee; border-radius: 10px; font: inherit; font-size: 13px; }
+.pk-ss-list { max-height: 220px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.pk-ss-list li { padding: 9px 10px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+.pk-ss-list li[hidden] { display: none; }
+.pk-ss-list li:hover, .pk-ss-list li.is-active { background: #fff1ed; color: #b6381b; }
+.pk-ss-list li[aria-selected="true"] { font-weight: 700; }
+.pk-ss-empty { margin: 0; padding: 12px 10px; color: #818ba1; font-size: 13px; text-align: center; }

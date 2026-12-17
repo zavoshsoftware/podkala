@@ -15,7 +15,7 @@ namespace Helpers
 {
     public class SendSms
     {
-        static string apiKey = "hawWB4ASZdW4kmRXlZSrmEPbLrGq9nry0NojCMItTZgYo02apFontNvdYBIJcvYG";
+        static string apiKey = "NbBcOjVK9d1QYxkIIcYmXdY219wkU7fdifM3egP2MsvhmN4F";
         static string username = "alibabaei";
         static string line = "300049830014";
 
@@ -28,7 +28,7 @@ namespace Helpers
             {
                 new UserParameter()
                 {
-                    name = "VERIFYCODE",
+                    name = "CODE",
                     value = code
                 }
             };
@@ -36,7 +36,7 @@ namespace Helpers
             SMSIRViewModel res = new SMSIRViewModel()
             {
                 mobile = cellNumber,
-                templateId = 435237,
+                templateId = 396338,
                 parameters = parameters
             };
 

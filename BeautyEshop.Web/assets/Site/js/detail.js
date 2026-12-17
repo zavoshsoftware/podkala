@@ -111,6 +111,12 @@
         }
         add.disabled = stock < 1;
         add.textContent = stock < 1 ? "ناموجود" : "افزودن به سبد خرید";
+        const soldOut = page.querySelector(".preview-soldout");
+        if (soldOut) soldOut.hidden = stock >= 1;
+        price.hidden = stock < 1;
+        const installmentBox = page.querySelector(".preview-installment");
+        if (installmentBox) installmentBox.hidden = stock < 1;
+        page.querySelectorAll("[data-step]").forEach(step => { step.disabled = stock < 1; });
     }
     page.querySelectorAll("[data-step]").forEach(button => button.addEventListener("click", () => {
         count = Math.max(1, Math.min(stock, count + Number(button.dataset.step)));

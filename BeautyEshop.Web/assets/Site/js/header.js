@@ -368,6 +368,27 @@
         }).catch(() => {});
     }
 
+    let cartDialog;
+    function openCartDialog() {
+        if (!cartDialog) {
+            cartDialog = document.createElement("dialog");
+            cartDialog.className = "pk-cart-dialog";
+            cartDialog.setAttribute("aria-labelledby", "pk-cart-dialog-title");
+            cartDialog.innerHTML =
+                '<div class="pk-cart-dialog-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></div>' +
+                '<h2 id="pk-cart-dialog-title">محصول به سبد خرید اضافه شد</h2>' +
+                '<div class="pk-cart-dialog-actions">' +
+                '<button type="button" class="pk-cart-continue">ادامه خرید</button>' +
+                '<a class="pk-cart-checkout" href="' + endpoints.dataset.basket + '">پرداخت سفارش</a>' +
+                '</div>';
+            cartDialog.querySelector(".pk-cart-continue").addEventListener("click", () => cartDialog.close());
+            cartDialog.addEventListener("click", event => { if (event.target === cartDialog) cartDialog.close(); });
+            document.body.appendChild(cartDialog);
+        }
+        if (!cartDialog.open) cartDialog.showModal();
+        cartDialog.querySelector(".pk-cart-checkout").focus();
+    }
+
     syncFavorites();
     window.pkStore = {
         post,
@@ -410,7 +431,8 @@
                     document.querySelectorAll("[data-basket-count]").forEach(badge => {
                         badge.textContent = Number(basket.BasketCount).toLocaleString("fa-IR");
                     });
-                    showMessage("به سبد خرید اضافه شد.");
+                    if (location.pathname.toLowerCase().startsWith("/basket")) showMessage("به سبد خرید اضافه شد.");
+                    else openCartDialog();
                 }
             } catch (_) {
                 showMessage("عملیات انجام نشد. دوباره تلاش کنید.");

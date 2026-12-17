@@ -1,0 +1,53 @@
+@model List<BeautyEshop.Web.ViewModels.Product._PageItem>
+@{
+    var items = Model ?? new List<BeautyEshop.Web.ViewModels.Product._PageItem>();
+    var current = items.Where(p => p.IsCurrentPage).Select(p => p.PageId).DefaultIfEmpty(1).First();
+    var last = items.Select(p => p.PageId).DefaultIfEmpty(1).Max();
+    Func<int, string> pageUrl = pageId =>
+    {
+        var query = HttpUtility.ParseQueryString(Request.Url.Query);
+        query.Remove("pageid");
+        query.Remove("pageId");
+        if (pageId > 1) { query["pageId"] = pageId.ToString(); }
+        var text = query.ToString();
+        return Request.Path + (string.IsNullOrEmpty(text) ? "" : "?" + text);
+    };
+}
+@if (last > 1)
+{
+    <nav class="pk-pager" aria-label="صفحه‌بندی" data-catalog-pages>
+        @if (current > 1)
+        {
+            <a class="pk-pager-nav" href="@pageUrl(current - 1)" rel="prev" aria-label="صفحه قبل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></a>
+        }
+        else
+        {
+            <span class="pk-pager-nav is-disabled" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg></span>
+        }
+        <ul class="pk-pager-list">
+            @foreach (var page in items)
+            {
+                if (page.PageId < 1)
+                {
+                    <li class="pk-pager-gap" aria-hidden="true">…</li>
+                }
+                else if (page.PageId == current)
+                {
+                    <li><span class="pk-pager-item is-current" aria-current="page">@page.PageId</span></li>
+                }
+                else
+                {
+                    <li><a class="pk-pager-item" href="@pageUrl(page.PageId)" aria-label="صفحه @page.PageId">@page.PageId</a></li>
+                }
+            }
+        </ul>
+        @if (current < last)
+        {
+            <a class="pk-pager-nav" href="@pageUrl(current + 1)" rel="next" aria-label="صفحه بعد"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></a>
+        }
+        else
+        {
+            <span class="pk-pager-nav is-disabled" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg></span>
+        }
+    </nav>
+}

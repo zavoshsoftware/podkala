@@ -1430,6 +1430,7 @@
     <Content Include="assets\Site\css\basket-demo.css" />
     <Content Include="assets\Site\js\basket-demo.js" />
     <Content Include="assets\Site\js\basket-suggestions.js" />
+    <Content Include="assets\Site\js\searchable-select.js" />
     <Content Include="Uploads\2022\12\3-minimalist-desk-setups-entry-header-opt-150x93.jpg" />
     <Content Include="Uploads\2022\12\3-minimalist-desk-setups-entry-header-opt-300x150.jpg" />
     <Content Include="Uploads\2022\12\3-minimalist-desk-setups-entry-header-opt-300x200.jpg" />
@@ -9680,7 +9681,6 @@
     <Content Include="assets\Site\images\Expand_down_light.png" />
     <Content Include="assets\Site\images\Expand_down_stop_light.png" />
     <Content Include="assets\Site\images\failed-payment.png" />
-    <Content Include="assets\Site\images\favicon.png" />
     <Content Include="assets\Site\images\favorite-icon-empty.png" />
     <Content Include="assets\Site\images\favorite-icon.png" />
     <Content Include="assets\Site\images\File_dock.png" />
@@ -10658,6 +10658,7 @@
     <Content Include="Views\Accounts\PanelLogin.cshtml" />
     <Content Include="Views\Blogs\List.cshtml" />
     <Content Include="Views\Blogs\_MagazineSidebar.cshtml" />
+    <Content Include="Views\Shared\_Pagination.cshtml" />
     <Content Include="assets\Site\css\magazine.css" />
     <Content Include="assets\Site\js\magazine.js" />
     <Content Include="Views\Blogs\Details.cshtml" />

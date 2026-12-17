@@ -56,10 +56,12 @@
         <section class="preview-info" aria-labelledby="preview-title">
             <p class="preview-brand">@(product.Brand == null ? "" : product.Brand.Title) • ضمانت اصالت</p>
             <h1 id="preview-title">@product.Title</h1>
-            <div class="preview-price"><del hidden="@(!discount)">@(discount ? pricedProduct.AmountStr + " تومان" : "")</del><strong>@price.ToString("N0") تومان</strong></div>
+            @{ var detailSoldOut = selected == null || !selected.IsAvailable || selected.Quantity < 1; }
+            <div class="preview-price" hidden="@detailSoldOut"><del hidden="@(!discount)">@(discount ? pricedProduct.AmountStr + " تومان" : "")</del><strong>@price.ToString("N0") تومان</strong></div>
+            <p class="preview-soldout" role="status" hidden="@(!detailSoldOut)">این محصول در حال حاضر ناموجود است.</p>
             @if (ViewBag.InstallmentEnabled == true)
             {
-                <div class="preview-installment"><strong>خرید در ۴ قسط با اسنپ‌پی</strong><span>هر قسط @((price / 4).ToString("N0")) تومان</span></div>
+                <div class="preview-installment" hidden="@detailSoldOut"><strong>خرید در ۴ قسط با اسنپ‌پی</strong><span>هر قسط @((price / 4).ToString("N0")) تومان</span></div>
             }
             @if (Model.ChildProducts.Any(p => p.ColorId.HasValue) || Model.ChildProducts.Count > 1)
             {
@@ -78,9 +80,9 @@
             }
             <div class="preview-actions">
                 <div class="preview-quantity" role="group" aria-label="تعداد">
-                    <button type="button" data-step="-1" aria-label="کاهش تعداد">−</button>
+                    <button type="button" data-step="-1" aria-label="کاهش تعداد" disabled="@(selected == null || !selected.IsAvailable || selected.Quantity < 1)">−</button>
                     <output>۱</output>
-                    <button type="button" data-step="1" aria-label="افزایش تعداد">+</button>
+                    <button type="button" data-step="1" aria-label="افزایش تعداد" disabled="@(selected == null || !selected.IsAvailable || selected.Quantity < 1)">+</button>
                 </div>
                 <button type="button" class="preview-add" disabled="@(selected == null || !selected.IsAvailable || selected.Quantity < 1)">@(selected != null && selected.IsAvailable && selected.Quantity >= 1 ? "افزودن به سبد خرید" : "ناموجود")</button>
                 <button type="button" class="preview-heart" aria-pressed="@(Model.IsUserLikedProduct ? "true" : "false")" aria-label="علاقه‌مندی">
