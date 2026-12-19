@@ -83,7 +83,7 @@
         wrapper.replaceChildren();
         matches.forEach(function (card) { card.hidden = false; wrapper.appendChild(card); });
         currentSize = visibleCount();
-        var useSlider = matches.length > 4 && typeof Swiper !== 'undefined';
+        var useSlider = matches.length > currentSize && typeof Swiper !== 'undefined';
         sliderElement.classList.toggle('pk-products-static', !useSlider);
         section.querySelectorAll('.pk-products-prev, .pk-products-next').forEach(function (button) { button.hidden = !useSlider; });
         var perView = currentSize;
@@ -92,7 +92,9 @@
                 slidesPerView: perView,
                 slidesPerGroup: 1,
                 spaceBetween: window.innerWidth < 768 ? 10 : 16,
-                loop: matches.length > perView,
+                loop: false,
+                rewind: true,
+                watchOverflow: true,
                 speed: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 400,
                 allowTouchMove: true,
                 autoplay: false,

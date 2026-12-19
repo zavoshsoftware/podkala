@@ -895,7 +895,7 @@
         }
 }
 
-/* Keep the normal card width when a filter has four or fewer results. */
+/* Keep the normal card width when all filtered results fit in one row. */
 .pk-products-static > .swiper-wrapper {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1386,15 +1386,15 @@
     padding-bottom: 4px;
 }
 
-.pk-articles-slider > .swiper-wrapper {
-    align-items: stretch;
-}
+    .pk-articles-slider > .swiper-wrapper {
+        align-items: stretch;
+    }
 
-.pk-articles-slider .pk-article-card {
-    box-sizing: border-box;
-    height: auto;
-    min-height: 350px;
-}
+    .pk-articles-slider .pk-article-card {
+        box-sizing: border-box;
+        height: auto;
+        min-height: 350px;
+    }
 
 .pk-articles-pagination {
     display: flex;
@@ -1403,9 +1403,9 @@
     padding-top: 20px;
 }
 
-.pk-articles-pagination .swiper-pagination-bullet-active {
-    background: #c84323;
-}
+    .pk-articles-pagination .swiper-pagination-bullet-active {
+        background: #c84323;
+    }
 
 @media (min-width: 1024px) {
     .pk-articles-pagination {
@@ -1424,10 +1424,10 @@
         aspect-ratio: 3 / 2;
     }
 
-    .pk-articles-slider .pk-article-image img {
-        object-fit: cover;
-        object-position: center;
-    }
+        .pk-articles-slider .pk-article-image img {
+            object-fit: cover;
+            object-position: center;
+        }
 }
 
 /* Extend the title link across the card while keeping actions independent. */
@@ -1442,22 +1442,22 @@
     text-decoration: none;
 }
 
-.pk-card-link::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border-radius: 22px;
-}
+    .pk-card-link::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        border-radius: 22px;
+    }
 
-.pk-card-link:focus-visible {
-    outline: none;
-}
+    .pk-card-link:focus-visible {
+        outline: none;
+    }
 
-.pk-card-link:focus-visible::after {
-    outline: 2px solid #c84323;
-    outline-offset: -3px;
-}
+        .pk-card-link:focus-visible::after {
+            outline: 2px solid #c84323;
+            outline-offset: -3px;
+        }
 
 .pk-product-add {
     position: relative;
