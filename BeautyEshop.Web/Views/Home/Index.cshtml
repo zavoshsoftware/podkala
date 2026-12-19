@@ -1,4 +1,4 @@
-﻿@model BeautyEshop.Web.ViewModels.Home.HomeViewModel
+@model BeautyEshop.Web.ViewModels.Home.HomeViewModel
 @using BeautyEshop.Models.Entities.Content
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -9,6 +9,7 @@
 }
 
 @functions {
+
     private string BannerTitle(TextItem banner, string fallback)
     {
         return banner == null || string.IsNullOrWhiteSpace(banner.Title) ? fallback : banner.Title;

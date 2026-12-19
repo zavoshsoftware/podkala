@@ -9,6 +9,17 @@ body {
     font-family: 'IRANSansX', sans-serif
 }
 
+/* Use the page color instead of Safari's native blue for unstyled controls. */
+a {
+    color: inherit;
+}
+
+button {
+    color: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
 .pk-header {
     font-size: 13px;
     background: #fff;
