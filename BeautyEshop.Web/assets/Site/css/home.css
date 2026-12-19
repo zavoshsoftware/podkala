@@ -895,7 +895,7 @@
         }
 }
 
-/* Keep the normal card width when all filtered results fit in one row. */
+/* Keep the normal card width when a filter has four or fewer results. */
 .pk-products-static > .swiper-wrapper {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
