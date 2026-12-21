@@ -519,8 +519,8 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
 
         public string GetToken()
         {
-            var client_id = "zheen-beauty";
-            var client_secret = "zkc0sHywc~6tWhVZ";
+            var client_id = "pod-kala";
+            var client_secret = "889v55wGCP5Uh83V";
             byte[] toEncodeAsBytes = System.Text.ASCIIEncoding.ASCII.GetBytes(client_id + ":" + client_secret);
             var authorize = System.Convert.ToBase64String(toEncodeAsBytes);
             var client = new RestClient($"{snappBaseUrl}/api/online/v1/oauth/token");
@@ -531,8 +531,8 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             request.AddHeader("Cookie", "782cc0df5bbe0cb9f23ffc58d5fc0f4a=13434e10170453f69735f796e6eed22d");
             request.AddParameter("grant_type", "password");
             request.AddParameter("scope", "online-merchant");
-            request.AddParameter("username", "zheen-beauty-purchase");
-            request.AddParameter("password", "YX*G~Wx8dQTOVOsb");
+            request.AddParameter("username", "pod-kala-purchase");
+            request.AddParameter("password", "IjXhsRd4sVV0w9NH");
             IRestResponse response = client.Execute(request);
             SnappAuthenticateViewModel snappPayViewModel = new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<SnappAuthenticateViewModel>(response.Content);
             return snappPayViewModel.access_token;
