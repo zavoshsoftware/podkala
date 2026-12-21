@@ -1,4 +1,6 @@
 ﻿
+@model long
+
 @{
     Layout = null;
 }
@@ -11,15 +13,11 @@
     <title>پرداخت اعتباری اسنپ</title>
 </head>
 <body>
-    <div>
-        <input type="hidden" id="OrderId" value="@ViewBag.OrderId" />
-
-    </div>
     <div dir="rtl" style="max-width:440px;margin:80px auto;padding:0 16px;text-align:center;font-family:Tahoma,Arial,sans-serif;line-height:2">
-        <p id="snappLoading">در حال انتقال به درگاه اسنپ...</p>
+        <p id="snappLoading" data-pay-url="@Url.Action("Pay", "PaymentSnapp", new { orderId = Model })">در حال انتقال به درگاه اسنپ...</p>
         <div id="snappError" style="display:none">
-            <p id="snappErrorText"></p>
-            <a href="/checkout" style="display:inline-block;padding:10px 24px;background:#333;color:#fff;border-radius:8px;text-decoration:none">
+            <p id="snappErrorText" style="white-space:pre-line"></p>
+            <a href="@Url.Action("Checkout", "Orders")" style="display:inline-block;padding:10px 24px;background:#333;color:#fff;border-radius:8px;text-decoration:none">
                 بازگشت و پرداخت با درگاه بانکی
             </a>
         </div>
@@ -29,12 +27,11 @@
 
     <script src="~/dist/jquery-1.11.0.min.js"></script>
     <script>
-        // پاسخ 502 از خود سرور یه متن فارسی و بی‌خطر می‌ده (مثلاً «سقف اعتبار کافی نیست») و
-        // نشون داده می‌شه؛ برای بقیه‌ی خطاها (مثل 500 که ممکنه متن exception داشته باشه)
-        // فقط یه پیام عمومی نشون می‌دیم. متن با textContent گذاشته می‌شه، نه HTML.
         function showSnappError(jqXHR) {
             var message = "متأسفانه پرداخت با اسنپ انجام نشد. می‌توانید با کارت بانکی پرداخت کنید؛ سبد خرید شما حفظ شده است.";
-            if (jqXHR && jqXHR.status === 502 && jqXHR.responseText && jqXHR.responseText.length < 400) {
+            var contentType = jqXHR ? jqXHR.getResponseHeader("Content-Type") : null;
+            if (jqXHR && jqXHR.status === 502 && jqXHR.responseText &&
+                contentType && contentType.split(";")[0].trim().toLowerCase() === "text/plain") {
                 message = jqXHR.responseText;
             }
             document.getElementById("snappErrorText").textContent = message;
@@ -43,16 +40,12 @@
         }
 
         $(document).ready(function () {
-            var orderId = document.getElementById("OrderId").value;
+            var payUrl = document.getElementById("snappLoading").getAttribute("data-pay-url");
             $.ajax(
                 {
                     cache: false,
                     type: "Post",
-                    url: '/PaymentSnapp/Pay',
-                    data: {
-                        "orderId": orderId,
-
-                    },
+                    url: payUrl,
                     success: function (data) {
                         var url = null;
                         try {
@@ -66,7 +59,7 @@
                         }
                     },
                     error: function (jqXHR) {
-                        console.error("Snapp Pay failed: " + jqXHR.status + " " + jqXHR.statusText, jqXHR.responseText);
+                        console.error("Snapp Pay failed: " + jqXHR.status + " " + jqXHR.statusText);
                         showSnappError(jqXHR);
                     }
                 });

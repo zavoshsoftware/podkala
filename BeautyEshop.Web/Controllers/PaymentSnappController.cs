@@ -12,6 +12,7 @@ using Newtonsoft.Json.Linq;
 using RestSharp;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
@@ -27,6 +28,7 @@ namespace BeautyEshop.Web.Controllers
         public PaymentSnappController(ServiceCollections service) : base(service)
         {
         }
+        private const int SnappRequestTimeoutMilliseconds = 15000;
         private readonly string snappBaseUrl = WebConfigurationManager.AppSettings["snappBaseUrl"];
 
         // همون مکانیزم لاگین جایگزینِ کوکی سفارشی که OrdersController/HomeController
@@ -43,34 +45,86 @@ namespace BeautyEshop.Web.Controllers
         // GET: PaymentSnapp
         public ActionResult Index(long? id)
         {
-            ViewBag.OrderId = id;
-            return View();
+            if (!id.HasValue || id.Value <= 0)
+            {
+                return RedirectToAction("Checkout", "Orders");
+            }
+
+            return View(id.Value);
         }
-        public ActionResult Pay(long orderId)
+
+        [AcceptVerbs(HttpVerbs.Get | HttpVerbs.Post)]
+        public ActionResult Pay(long? orderId)
         {
-            // این کل اکشن قبلاً هیچ try/catch نداشت، پس هر exception (شماره موبایل خالی،
-            // ShipmentAmount/DiscountAmount تهی، رد شدن درخواست توسط اسنپ و...) باعث یه
-            // خطای خام 500 می‌شد که سمت کاربر (customErrors=RemoteOnly پیش‌فرض) هیچ جزئیاتی
-            // نشون نمی‌داد. الان هر مرحله validate می‌شه و پیام خطای مشخص برمی‌گرده.
+            if (!orderId.HasValue || orderId.Value <= 0)
+            {
+                Response.StatusCode = 400;
+                return Content("شناسه سفارش معتبر نیست. لطفاً از صفحه تکمیل سفارش دوباره اقدام کنید.");
+            }
+
+            if (string.Equals(Request.HttpMethod, "GET", StringComparison.OrdinalIgnoreCase))
+            {
+                return RedirectToAction("Index", new { id = orderId.Value });
+            }
+
             try
             {
-                var order = _service._order.GetById(orderId);
+                var order = _service._order.GetById(orderId.Value);
                 if (order == null)
                 {
                     Response.StatusCode = 400;
                     return Content("سفارش مورد نظر پیدا نشد.");
                 }
 
-                var uniqueCode = _service._paymentUniqueCodes.GetAll().OrderByDescending(o => o.OrderId).FirstOrDefault();
-                long uniqueCodeId = 10000;
-                if (uniqueCode != null)
-                    uniqueCodeId = uniqueCode.Id;
+                // کاربر ممکنه از دو مسیر جدا لاگین کرده باشه: کوکی استاندارد
+                // ClaimsIdentity، یا کوکی سفارشی "userPhone" (همون‌طور که Checkout توی
+                // OrdersController هر دو رو چک می‌کنه). قبلاً اینجا فقط مسیر اول چک می‌شد،
+                // پس کاربرهایی که فقط با کوکی سفارشی لاگین بودن (که از Checkout رد می‌شدن
+                // بدون مشکل) اینجا به اشتباه "شناسایی نشد" می‌گرفتن.
+                var identity = (System.Security.Claims.ClaimsIdentity)User.Identity;
+                var nameClaim = identity.FindFirst(System.Security.Claims.ClaimTypes.Name);
+                long userId;
+                if (nameClaim != null)
+                {
+                    userId = Int64.Parse(nameClaim.Value);
+                }
+                else if (GetUserCookie() != null)
+                {
+                    userId = Convert.ToInt64(GetUserCookie());
+                }
+                else
+                {
+                    Response.StatusCode = 400;
+                    return Content("کاربر شناسایی نشد. لطفاً دوباره وارد حساب کاربری خود شوید.");
+                }
+                var user = _service._user.GetById(userId);
+                if (user == null || string.IsNullOrEmpty(user.PhoneNumber) || user.PhoneNumber.Length < 2)
+                {
+                    Response.StatusCode = 400;
+                    return Content("شماره موبایل حساب کاربری شما ثبت یا معتبر نیست. برای پرداخت با اسنپ، لطفاً ابتدا شماره موبایل خود را در پروفایل تکمیل کنید.");
+                }
+                string cellNum = "+98" + user.PhoneNumber.Substring(1);
+
+                var accessToken = GetToken(out var authResponse);
+                if (string.IsNullOrWhiteSpace(accessToken))
+                {
+                    return SnappGatewayError("AUTH", authResponse, order.Id);
+                }
+
+                var paymentUniqeCode = new PaymentUniqueCodes
+                {
+                    OrderId = order.Id,
+                    IsActive = true
+                };
+                if (!_service._paymentUniqueCodes.Add(paymentUniqeCode).Success ||
+                    paymentUniqeCode.Id <= 0 || paymentUniqeCode.Id > int.MaxValue)
+                {
+                    Trace.TraceError("SnappPay could not allocate a transaction for order {0}.", order.Id);
+                    Response.StatusCode = 500;
+                    return Content("ثبت تراکنش اسنپ‌پی انجام نشد. لطفاً دوباره تلاش کنید.", "text/plain");
+                }
+
                 var orderdetails = _service._orderDetail.GetActiveEntites().Where(o => o.OrderId == order.Id).ToList();
-                PaymentUniqueCodes paymentUniqeCode = new PaymentUniqueCodes();
-                paymentUniqeCode.OrderId = orderId;
-                paymentUniqeCode.Id = uniqueCodeId + 1;
-                paymentUniqeCode.IsActive = true;
-                _service._paymentUniqueCodes.Add(paymentUniqeCode);
 
 
                 var carts = new List<cartItem>();
@@ -112,49 +166,20 @@ namespace BeautyEshop.Web.Controllers
 
                 });
 
-                // کاربر ممکنه از دو مسیر جدا لاگین کرده باشه: کوکی استاندارد
-                // ClaimsIdentity، یا کوکی سفارشی "userPhone" (همون‌طور که Checkout توی
-                // OrdersController هر دو رو چک می‌کنه). قبلاً اینجا فقط مسیر اول چک می‌شد،
-                // پس کاربرهایی که فقط با کوکی سفارشی لاگین بودن (که از Checkout رد می‌شدن
-                // بدون مشکل) اینجا به اشتباه "شناسایی نشد" می‌گرفتن.
-                var identity = (System.Security.Claims.ClaimsIdentity)User.Identity;
-                var nameClaim = identity.FindFirst(System.Security.Claims.ClaimTypes.Name);
-                long userId;
-                if (nameClaim != null)
-                {
-                    userId = Int64.Parse(nameClaim.Value);
-                }
-                else if (GetUserCookie() != null)
-                {
-                    userId = Convert.ToInt64(GetUserCookie());
-                }
-                else
-                {
-                    Response.StatusCode = 400;
-                    return Content("کاربر شناسایی نشد. لطفاً دوباره وارد حساب کاربری خود شوید.");
-                }
-                var user = _service._user.GetById(userId);
-                if (user == null || string.IsNullOrEmpty(user.PhoneNumber) || user.PhoneNumber.Length < 2)
-                {
-                    Response.StatusCode = 400;
-                    return Content("شماره موبایل حساب کاربری شما ثبت یا معتبر نیست. برای پرداخت با اسنپ، لطفاً ابتدا شماره موبایل خود را در پروفایل تکمیل کنید.");
-                }
-                string cellNum = "+98" + user.PhoneNumber.Substring(1);
-
                 PaymentSnappViewModel paymentSnappViewModel = new PaymentSnappViewModel()
                 {
                     amount = (long)order.TotalAmount * 10,
                     mobile = cellNum,
                     discountAmount = (long)(order.DiscountAmount ?? 0) * 10,
                     externalSourceAmount = 0,
-                    returnURL = Url.Action("CallBack", "PaymentSnapp", new { orderId = order.Id }, Request.Url.Scheme),
+                    returnURL = GetSnappReturnUrl(order.Id),
                     transactionId = (int)paymentUniqeCode.Id,
                     paymentMethodTypeDto = "INSTALLMENT",
                     cartList = cartList,
                 };
                 var client = new RestClient($"{snappBaseUrl}/api/online/payment/v1/token");
-                client.Timeout = -1;
-                var token = "Bearer " + GetToken();
+                client.Timeout = SnappRequestTimeoutMilliseconds;
+                var token = "Bearer " + accessToken;
                 var request = new RestRequest(Method.POST);
                 request.AddHeader("Authorization", token);
                 request.AddHeader("Content-Type", "application/json");
@@ -165,34 +190,16 @@ namespace BeautyEshop.Web.Controllers
                 request.AddParameter("application/json", body, ParameterType.RequestBody);
                 IRestResponse response = client.Execute(request);
 
-                if (!response.IsSuccessful || string.IsNullOrEmpty(response.Content))
+                var paymentResponse = ReadSnappResponse<PaymentSnappResultViewModel>(response);
+                if (paymentResponse?.successful != true ||
+                    string.IsNullOrWhiteSpace(paymentResponse.response?.paymentToken) ||
+                    string.IsNullOrWhiteSpace(paymentResponse.response?.paymentPageUrl))
                 {
-                    Response.StatusCode = 502;
-                    return Content("درگاه اسنپ در حال حاضر پاسخ‌گو نیست. لطفاً چند لحظه دیگر دوباره تلاش کنید یا از درگاه دیگری استفاده کنید.");
-                }
-
-                PaymentSnappResultViewModel paymentResponse;
-                try
-                {
-                    paymentResponse = JsonConvert.DeserializeObject<PaymentSnappResultViewModel>(response.Content);
-                }
-                catch (JsonException)
-                {
-                    paymentResponse = null;
-                }
-
-                // successful=false یا نبودِ paymentToken یعنی اسنپ درخواست رو رد کرده
-                // (مثلاً سقف اعتبار کافی نیست یا حساب کاربر تأیید نشده) - این حالت برای
-                // «بعضی از کاربرا» طبیعیه، نه یه باگ سرور
-                if (paymentResponse == null || !paymentResponse.successful ||
-                    paymentResponse.response == null || string.IsNullOrEmpty(paymentResponse.response.paymentToken))
-                {
-                    Response.StatusCode = 502;
-                    return Content("درگاه اسنپ درخواست پرداخت شما را نپذیرفت. ممکن است سقف اعتبار شما کافی نباشد یا حساب شما نزد اسنپ تأیید نشده باشد. لطفاً از درگاه دیگری استفاده کنید.");
+                    return SnappGatewayError("PAY", response, order.Id);
                 }
 
                 PaymentSnappLog paymentSnappLog = new PaymentSnappLog();
-                paymentSnappLog.OrderId = orderId;
+                paymentSnappLog.OrderId = order.Id;
                 paymentSnappLog.UniqeOrderId = (int)paymentUniqeCode.Id;
                 paymentSnappLog.Status = "verify";
                 paymentSnappLog.PaymentToken = paymentResponse.response.paymentToken;
@@ -200,15 +207,36 @@ namespace BeautyEshop.Web.Controllers
                 paymentSnappLog.IsActive = true;
                 paymentSnappLog.IsDeleted = false;
                 paymentSnappLog.JwtToken = token;
-                _service._paymentSnappLog.Add(paymentSnappLog);
-                return Json(response.Content, JsonRequestBehavior.AllowGet);
+                if (!_service._paymentSnappLog.Add(paymentSnappLog).Success)
+                {
+                    Trace.TraceError("SnappPay could not save the payment for order {0}.", order.Id);
+                    Response.StatusCode = 500;
+                    return Content("ثبت پرداخت اسنپ‌پی انجام نشد. لطفاً دوباره تلاش کنید.", "text/plain");
+                }
+
+                return Json(response.Content);
             }
             catch (Exception ex)
             {
+                Trace.TraceError("SnappPay start failed for order {0}: {1}.", orderId, ex.GetType().Name);
                 Response.StatusCode = 500;
-                return Content("خطایی در برقراری ارتباط با درگاه اسنپ رخ داد: " + ex.Message);
+                return Content("خطایی در شروع پرداخت با اسنپ‌پی رخ داد. لطفاً دوباره تلاش کنید.", "text/plain");
             }
         }
+        private string GetSnappReturnUrl(long orderId)
+        {
+            var requestUrl = Request.Url;
+            var demoReturnUrl = WebConfigurationManager.AppSettings["snappDemoReturnUrl"];
+            if (string.Equals(requestUrl.Host, "demo.podkala.com", StringComparison.OrdinalIgnoreCase) &&
+                Uri.TryCreate(demoReturnUrl, UriKind.Absolute, out var callbackUri) &&
+                callbackUri.Scheme == Uri.UriSchemeHttps)
+            {
+                return callbackUri.OriginalString;
+            }
+
+            return Url.Action("CallBack", "PaymentSnapp", new { orderId }, requestUrl.Scheme);
+        }
+
         [Route("callback/snapp")]
         public ActionResult CallBack(long orderId)
         {
@@ -437,28 +465,36 @@ namespace BeautyEshop.Web.Controllers
         }
         public ActionResult GetSnappPayDescription(string total)
         {
-            string result = "";
             string numericString = total.Replace(",", "").Replace(" تومان", "").Trim();
             decimal amount = Convert.ToDecimal(numericString);
+            var accessToken = GetToken(out var authResponse);
+            if (string.IsNullOrWhiteSpace(accessToken))
+            {
+                return SnappGatewayError("AUTH", authResponse);
+            }
+
             var client = new RestClient($"{snappBaseUrl}/api/online/offer/v1/eligible?amount=" + amount * 10);
-            client.Timeout = -1;
-            var token = "Bearer " + GetToken();
+            client.Timeout = SnappRequestTimeoutMilliseconds;
             var request = new RestRequest(Method.GET);
-            request.AddHeader("Authorization", token);
+            request.AddHeader("Authorization", "Bearer " + accessToken);
             request.AddHeader("Cookie", "ffebcfa09c3ba2a82f8f6eca94a194aa=a29ec40d9e0256fcdbea59fd9db3b4c8");
-            IRestResponse response = client.Execute(request);
-            result = response.Content;
-            return Json(result, JsonRequestBehavior.AllowGet);
+            var response = client.Execute(request);
+            if (response?.IsSuccessful != true || string.IsNullOrWhiteSpace(response.Content))
+            {
+                return SnappGatewayError("ELIGIBLE", response);
+            }
+
+            return Json(response.Content, JsonRequestBehavior.AllowGet);
         }
 
-        public string GetToken()
+        private string GetToken(out IRestResponse response)
         {
             var client_id = "pod-kala";
             var client_secret = "889v55wGCP5Uh83V";
             byte[] toEncodeAsBytes = System.Text.ASCIIEncoding.ASCII.GetBytes(client_id + ":" + client_secret);
             var authorize = System.Convert.ToBase64String(toEncodeAsBytes);
             var client = new RestClient($"{snappBaseUrl}/api/online/v1/oauth/token");
-            client.Timeout = -1;
+            client.Timeout = SnappRequestTimeoutMilliseconds;
             var request = new RestRequest(Method.POST);
             request.AddHeader("Content-Type", "application/x-www-form-urlencoded");
             request.AddHeader("Authorization", $"Basic {authorize}");
@@ -467,9 +503,65 @@ namespace BeautyEshop.Web.Controllers
             request.AddParameter("scope", "online-merchant");
             request.AddParameter("username", "pod-kala-purchase");
             request.AddParameter("password", "IjXhsRd4sVV0w9NH");
-            IRestResponse response = client.Execute(request);
-            SnappAuthenticateViewModel snappPayViewModel = new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<SnappAuthenticateViewModel>(response.Content);
-            return snappPayViewModel.access_token;
+            response = client.Execute(request);
+            return ReadSnappResponse<SnappAuthenticateViewModel>(response)?.access_token?.Trim();
+        }
+
+        private static T ReadSnappResponse<T>(IRestResponse response) where T : class
+        {
+            if (response?.IsSuccessful != true || string.IsNullOrWhiteSpace(response.Content))
+            {
+                return null;
+            }
+
+            try
+            {
+                return JsonConvert.DeserializeObject<T>(response.Content);
+            }
+            catch (JsonException)
+            {
+                return null;
+            }
+        }
+
+        private static string ReadSnappErrorMessage(IRestResponse response)
+        {
+            if (string.IsNullOrWhiteSpace(response?.Content))
+            {
+                return null;
+            }
+
+            try
+            {
+                var errorData = JObject.Parse(response.Content)["errorData"] as JObject;
+                var messageToken = errorData?["message"];
+                if (messageToken?.Type != JTokenType.String)
+                {
+                    return null;
+                }
+
+                var message = ((string)messageToken).Trim();
+                return message.Length > 0 && message.Length <= 1000 ? message : null;
+            }
+            catch (JsonException)
+            {
+                return null;
+            }
+        }
+
+        private ContentResult SnappGatewayError(string stage, IRestResponse response, long? orderId = null)
+        {
+            int statusCode = response == null ? 0 : (int)response.StatusCode;
+            var status = statusCode == 0 ? (response?.ResponseStatus.ToString() ?? "NoResponse") : statusCode.ToString();
+            var code = $"SNAPP-{stage}-{status}";
+            Trace.TraceWarning("SnappPay order {0}: {1}.", orderId, code);
+
+            Response.StatusCode = 502;
+            Response.TrySkipIisCustomErrors = true;
+            Response.AppendToLog("&snapp=" + code);
+            var message = ReadSnappErrorMessage(response)
+                ?? "درگاه اسنپ‌پی نتوانست درخواست را تکمیل کند. لطفاً دوباره تلاش کنید یا از درگاه دیگری استفاده کنید.";
+            return Content($"{message}\nکد خطا: {code}", "text/plain");
         }
 
         public void RemoveCookie(string name)
