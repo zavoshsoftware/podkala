@@ -443,3 +443,92 @@
         }
     };
 })();
+(function () {
+    'use strict';
+    var errorNumber = 0;
+    function requiredMessage(field) {
+        if (field.dataset.requiredMessage) return field.dataset.requiredMessage;
+        var names = {
+            activationcode: 'کد تأیید', verificationcode: 'کد تأیید',
+            firstname: 'نام', fname: 'نام', lastname: 'نام خانوادگی', lname: 'نام خانوادگی',
+            fullname: 'نام و نام خانوادگی', usercellnumber: 'شماره موبایل',
+            phonenumber: 'شماره موبایل', mobile: 'شماره موبایل',
+            address: 'نشانی کامل', postal: 'کد پستی', postalcode: 'کد پستی',
+            city: 'شهر', bank: 'روش پرداخت', coupon: 'کد تخفیف'
+        };
+        var key = (field.name || field.id || '').split('.').pop().replace(/[-_]/g, '').toLowerCase();
+        var name = names[key];
+        if (!name && field.labels && field.labels.length) {
+            var label = field.labels[0].cloneNode(true);
+            label.querySelectorAll('input, select, textarea, button, .pk-ss, .pk-field-error').forEach(function (child) { child.remove(); });
+            name = label.textContent.replace(/[:：*]/g, '').replace(/\s+/g, ' ').trim();
+        }
+        name = name || field.getAttribute('aria-label') || 'اطلاعات خواسته‌شده';
+        var action = field.tagName === 'SELECT' || field.type === 'radio' || field.type === 'checkbox' ? ' را انتخاب کنید.' : ' را وارد کنید.';
+        return name + action;
+    }
+    function prepare(field) {
+        if (!field.matches('input, select, textarea')) return;
+        if (field.required) {
+            field.dataset.pkRequired = 'true';
+            field.setAttribute('aria-required', 'true');
+            field.required = false;
+        }
+        field.setCustomValidity('');
+    }
+    function update(field, showError) {
+        if (!field.matches('input, select, textarea') || !field.willValidate) return;
+        prepare(field);
+        var validity = field.validity;
+        var message = '';
+        var missing = !field.value;
+        if (field.type === 'checkbox') missing = !field.checked;
+        if (field.type === 'radio') missing = !Array.from((field.form || document).querySelectorAll('input[type="radio"]')).some(function (radio) { return radio.name === field.name && radio.checked; });
+        if (field.dataset.pkRequired === 'true' && missing) message = requiredMessage(field);
+        else if (validity.typeMismatch && field.type === 'email') message = 'نشانی ایمیل معتبر وارد کنید.';
+        else if (validity.tooShort) message = 'تعداد کاراکترهای واردشده کافی نیست.';
+        else if (validity.tooLong) message = 'تعداد کاراکترهای واردشده بیش از حد مجاز است.';
+        else if (validity.rangeUnderflow || validity.rangeOverflow) message = 'مقدار واردشده خارج از محدودهٔ مجاز است.';
+        else if (!validity.valid) message = 'لطفاً مقدار این فیلد را درست وارد کنید.';
+        var error = field.dataset.pkValidationError && document.getElementById(field.dataset.pkValidationError);
+        if (!message) {
+            if (error) error.hidden = true;
+            field.removeAttribute('aria-invalid');
+            return true;
+        }
+        if (!showError && (!error || error.hidden)) return false;
+        if (!error) {
+            error = document.createElement('span');
+            error.id = 'pk-field-error-' + (++errorNumber);
+            error.className = 'pk-field-error';
+            error.setAttribute('aria-live', 'polite');
+            field.dataset.pkValidationError = error.id;
+            field.setAttribute('aria-describedby', ((field.getAttribute('aria-describedby') || '') + ' ' + error.id).trim());
+            var anchor = field.classList.contains('pk-ss-native') && field.nextElementSibling ? field.nextElementSibling : field;
+            anchor.after(error);
+        }
+        error.textContent = message;
+        error.hidden = false;
+        field.setAttribute('aria-invalid', 'true');
+        return false;
+    }
+    document.querySelectorAll('form').forEach(function (form) { form.noValidate = true; });
+    document.addEventListener('submit', function (event) {
+        var invalidFields = Array.from(event.target.elements).filter(function (field) { return update(field, true) === false; });
+        if (!invalidFields.length) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        var first = invalidFields[0];
+        var focusTarget = first.classList.contains('pk-ss-native') && first.nextElementSibling ? first.nextElementSibling.querySelector('button') : first;
+        if (focusTarget) focusTarget.focus();
+    }, true);
+    document.addEventListener('invalid', function (event) {
+        event.preventDefault();
+        update(event.target, true);
+    }, true);
+    ['input', 'change'].forEach(function (name) {
+        document.addEventListener(name, function (event) { update(event.target, false); });
+    });
+    document.querySelectorAll('input, select, textarea').forEach(prepare);
+    document.addEventListener('mouseover', function (event) { prepare(event.target); }, true);
+}());
