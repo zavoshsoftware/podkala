@@ -28,7 +28,8 @@
     var installmentEnabled = ViewBag.InstallmentEnabled == true;
     var onlineEnabled = ViewBag.OnlinePaymentEnabled == true;
     var digipayEnabled = ViewBag.DigipayEnabled == true;
-    var paymentAvailable = installmentEnabled || onlineEnabled || digipayEnabled;
+    var zibalEnabled = ViewBag.ZibalEnabled == true;
+    var paymentAvailable = installmentEnabled || onlineEnabled || digipayEnabled || zibalEnabled;
 }
 
 @section Styles {
@@ -147,7 +148,8 @@
                 <legend>روش پرداخت</legend>
                 @if (installmentEnabled) { <label class="pk-checkout-choice"><input type="radio" name="bank" value="snapp" checked="@(!onlineEnabled)" required /> اسنپ‌پی <small class="pk-checkout-payment-note">۴ قسط ماهانه بدون کارمزد</small></label> }
                 @if (onlineEnabled) { <label class="pk-checkout-choice"><input type="radio" name="bank" value="zarinpal" checked required /> پرداخت آنلاین</label> }
-                @if (digipayEnabled) { <label class="pk-checkout-choice"><input type="radio" name="bank" value="digipay" checked="@(!onlineEnabled && !installmentEnabled)" required /> دیجی‌پی</label> }
+                @if (zibalEnabled) { <label class="pk-checkout-choice"><input type="radio" name="bank" value="zibal" checked="@(!onlineEnabled && !installmentEnabled)" required /> پرداخت آنلاین زیبال</label> }
+                @if (digipayEnabled) { <label class="pk-checkout-choice"><input type="radio" name="bank" value="digipay" checked="@(!onlineEnabled && !installmentEnabled && !zibalEnabled)" required /> دیجی‌پی</label> }
                 @if (!paymentAvailable) { <p class="pk-basket-status">در حال حاضر روش پرداخت فعالی ثبت نشده است.</p> }
             </fieldset>
             <div class="pk-checkout-actions">
