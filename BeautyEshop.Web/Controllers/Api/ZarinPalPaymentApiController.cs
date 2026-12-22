@@ -233,7 +233,7 @@ namespace BeautyEshop.Web.Controllers.Api
             if (baseUri != null)
                 return new Uri(baseUri, "/api/zarinpal/callback").ToString();
 
-            return "https://zheenbeauty.com/api/zarinpal/callback";
+            return "https://podkala.com/api/zarinpal/callback";
         }
 
         private string GetSiteBaseUrl()
@@ -243,7 +243,7 @@ namespace BeautyEshop.Web.Controllers.Api
                 return configured.Trim().TrimEnd('/');
 
             var uri = Request?.RequestUri;
-            return uri != null ? uri.GetLeftPart(UriPartial.Authority) : "https://www.zheenbeauty.com";
+            return uri != null ? uri.GetLeftPart(UriPartial.Authority) : "https://www.podkala.com";
         }
 
         private IHttpActionResult RedirectToClient(ExternalPaymentTransaction transaction)

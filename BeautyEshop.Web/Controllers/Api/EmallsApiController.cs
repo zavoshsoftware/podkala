@@ -41,7 +41,7 @@ namespace BeautyEshop.Web.Controllers.Api
                     : Convert.ToInt32(p.Amount),
                     old_price = Convert.ToInt32(p.Amount),
                     category = p.ProductGroup != null ? p.ProductGroup.Title : "",
-                    image = $"https://zheenbeauty.com{p.ImageUrl}",
+                    image = $"https://podkala.com{p.ImageUrl}",
                     color = p.Color != null ? p.Color.Title : string.Empty,
                     guarantee = string.Empty,
                     is_available = p.IsAvailable && p.Quantity > 0,
@@ -92,7 +92,7 @@ namespace BeautyEshop.Web.Controllers.Api
                     price = p.IsInPromotion == true && p.DiscountAmount != null ? Convert.ToInt32(p.DiscountAmount)
                     : Convert.ToInt32(p.Amount),
                     old_price = Convert.ToInt32(p.Amount),
-                    page_url = $"https://zheenbeauty.com/product/{p.UrlParam}",
+                    page_url = $"https://podkala.com/product/{p.UrlParam}",
                     availability = p.IsAvailable && p.Quantity > 0 ? "instock" : ""
                 }).ToList();
 
@@ -117,7 +117,7 @@ namespace BeautyEshop.Web.Controllers.Api
 
         private string GenerateProductUrl(Product p)
         {
-            return $"https://zheenbeauty.com/product/{p.UrlParam}";
+            return $"https://podkala.com/product/{p.UrlParam}";
         }
 
         [HttpGet, Route("products/getproducts")]
@@ -127,13 +127,13 @@ namespace BeautyEshop.Web.Controllers.Api
             //var authHeader = Request.Headers.Authorization;
             //if (authHeader == null || authHeader.Scheme != "Basic")
             //{
-            //    return Redirect("https://zheenbeauty.com"); // هدایت به صفحه اصلی در صورت عدم احراز هویت
+            //    return Redirect("https://podkala.com"); // هدایت به صفحه اصلی در صورت عدم احراز هویت
             //}
 
             //var credentials = Encoding.UTF8.GetString(Convert.FromBase64String(authHeader.Parameter)).Split(':');
             //if (credentials.Length != 2 || credentials[0] != "Torob" || credentials[1] != "zav@shZheen")
             //{
-            //    return Redirect("https://zheenbeauty.com"); // هدایت به صفحه اصلی در صورت عدم تطابق اعتبار
+            //    return Redirect("https://podkala.com"); // هدایت به صفحه اصلی در صورت عدم تطابق اعتبار
             //}
 
             try

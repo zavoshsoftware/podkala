@@ -1,5 +1,5 @@
 // BASE URL
-const BASE_URL = "https://zheenbeauty.com";
+const BASE_URL = "https://podkala.com";
 
 
 // Back to top button (in all pages)

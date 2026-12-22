@@ -162,7 +162,7 @@ public class ZarehbinApiController : BaseApiController
 
     private string GenerateProductUrl(Product p)
     {
-        return $"https://zheenbeauty.com/product/{p.UrlParam}";
+        return $"https://podkala.com/product/{p.UrlParam}";
     }
 
     private string BuildAbsoluteUrl(string relativeOrAbsolute)
@@ -174,7 +174,7 @@ public class ZarehbinApiController : BaseApiController
             relativeOrAbsolute.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             return relativeOrAbsolute;
 
-        return $"https://zheenbeauty.com{relativeOrAbsolute}";
+        return $"https://podkala.com{relativeOrAbsolute}";
     }
 
     private string LimitLen(string input, int maxLen)

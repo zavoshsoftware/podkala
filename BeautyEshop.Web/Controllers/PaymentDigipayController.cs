@@ -175,8 +175,8 @@ namespace BeautyEshop.Web.Controllers
                         RemoveCookie("basket-Zhean");
                         RemoveCookie("discount");
 
-                        SendSms.SendCommonSms("09124806404", "یک سفارش در سایت ژین ثبت گردید. - دیجی پی");
-                        SendSms.SendCommonSms("09113673608", "یک سفارش در سایت ژین ثبت گردید. - دیجی پی");
+                        SendSms.SendCommonSms("09124806404", "یک سفارش در سایت پادکالا ثبت گردید. - دیجی پی");
+                        SendSms.SendCommonSms("09113673608", "یک سفارش در سایت پادکالا ثبت گردید. - دیجی پی");
 
                         //add digipayCost
                         Cost cost = new Cost()

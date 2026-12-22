@@ -1656,8 +1656,8 @@ namespace BeautyEshop.Web.Controllers
                                 RemoveCookie("basket-Zhean");
                                 RemoveCookie("discount");
 
-                                SendSms.SendCommonSms("09124806404", "یک سفارش در سایت ژین ثبت گردید.");
-                                SendSms.SendCommonSms("09113673608", "یک سفارش در سایت ژین ثبت گردید.");
+                                SendSms.SendCommonSms("09124806404", "یک سفارش در سایت پادکالا ثبت گردید.");
+                                SendSms.SendCommonSms("09113673608", "یک سفارش در سایت پادکالا ثبت گردید.");
 
                                 var user = _service._user.GetById(order.UserId);
                                 if (user != null)

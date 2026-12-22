@@ -17,7 +17,7 @@ namespace BeautyEshop.Web.Controllers
         public SiteMapGeneratorController(ServiceCollections service) : base(service)
         {
         }
-        private string baseUrl = "https://zheenbeauty.com/";
+        private string baseUrl = "https://podkala.com/";
 
 
         [Route("seo/sitemap")]

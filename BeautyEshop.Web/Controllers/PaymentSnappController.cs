@@ -388,8 +388,8 @@ namespace BeautyEshop.Web.Controllers
                         _service._discountcode.Update(discount);
                     }
                 }
-                SendSms.SendCommonSms("09124806404", "یک سفارش در سایت ژین ثبت گردید. - اسنپ پی");
-                SendSms.SendCommonSms("09113673608", "یک سفارش در سایت ژین ثبت گردید.- اسنپ پی");
+                SendSms.SendCommonSms("09124806404", "یک سفارش در سایت پادکالا ثبت گردید. - اسنپ پی");
+                SendSms.SendCommonSms("09113673608", "یک سفارش در سایت پادکالا ثبت گردید.- اسنپ پی");
 
                 //add snappCost
                 Cost cost = new Cost()

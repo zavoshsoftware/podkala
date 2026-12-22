@@ -99,7 +99,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
                         string productTitle = product.Title;
                         string colorTitle = product.Color?.Title;
                         string urlParam = product.ParentId != null ? product.Parent.UrlParam : product.UrlParam;
-                        string url = $"https://zheenBeauty.com/product/{urlParam}";
+                        string url = $"https://podkala.com/product/{urlParam}";
 
                         string message = $"کاربر گرامی\n" +
                                          $"موجودی محصول {productTitle}" +
@@ -128,7 +128,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
                     string productTitle = product.Title;
                     string colorTitle = product.Color?.Title;
                     string urlParam = product.ParentId!=null?product.Parent.UrlParam : product.UrlParam;
-                    string url = $"https://zheenBeauty.com/product/{urlParam}";
+                    string url = $"https://podkala.com/product/{urlParam}";
 
                     string message = $"کاربر گرامی\n" +
                                      $"موجودی محصول {productTitle}" +
