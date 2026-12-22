@@ -12,6 +12,22 @@ namespace BeautyEshop.Web
         public static void RegisterRoutes(RouteCollection routes)
         {
             routes.IgnoreRoute("{resource}.axd/{*pathInfo}");
+            // MVC resolves the controller before applying action-level HTTP method selectors.
+            routes.MapRoute(
+                name: "SnappLegacyCheckoutCallback",
+                url: "checkout",
+                defaults: new { controller = "PaymentSnapp", action = "LegacyCallBack" },
+                constraints: new { httpMethod = new HttpMethodConstraint("POST") },
+                namespaces: new[] { "BeautyEshop.Web.Controllers" }
+            );
+            routes.MapRoute(
+                name: "SnappLegacyWooCommerceCallback",
+                url: "wc-api/wc_gateway_snapppay",
+                defaults: new { controller = "PaymentSnapp", action = "LegacyCallBack" },
+                constraints: new { httpMethod = new HttpMethodConstraint("POST") },
+                namespaces: new[] { "BeautyEshop.Web.Controllers" }
+            );
+
             routes.MapMvcAttributeRoutes();
 
             routes.MapRoute(

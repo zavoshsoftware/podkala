@@ -237,8 +237,6 @@ namespace BeautyEshop.Web.Controllers
         }
 
         [HttpPost]
-        [Route("wc-api/wc_gateway_snapppay")]
-        [Route("checkout")]
         public ActionResult LegacyCallBack()
         {
             var oldCallback = ReadSnappCallbackUrl("snappLegacyReturnUrl");
