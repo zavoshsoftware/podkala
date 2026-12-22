@@ -13,8 +13,8 @@ namespace BeautyEshop.Web.Helpers
         private static string Merchant => WebConfigurationManager.AppSettings["ZibalMerchant"];
         private static string CallbackUrl => WebConfigurationManager.AppSettings["ZibalCallbackUrl"];
 
-        public static bool IsConfigured => !string.IsNullOrWhiteSpace(Merchant)
-            && Uri.TryCreate(CallbackUrl, UriKind.Absolute, out var callback) && callback.Scheme == Uri.UriSchemeHttps;
+        public static bool IsConfigured => !string.IsNullOrWhiteSpace(Merchant) && !string.IsNullOrWhiteSpace(CallbackUrl)
+            /*&& Uri.TryCreate(CallbackUrl, UriKind.Absolute, out var callback) && callback.Scheme == Uri.UriSchemeHttps*/;
 
         public static long RequestPayment(decimal amount, long orderId, string mobile)
         {
