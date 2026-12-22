@@ -357,6 +357,16 @@ namespace BeautyEshop.Web.Controllers
                 RemoveCookie("basket-podkala");
                 RemoveCookie("discount");
 
+                try
+                {
+                    foreach (var log in SendSms.SendSuccessPurchaseToAdmin(order.Id.ToString()))
+                        _service._smslog.Add(log);
+                }
+                catch (Exception exception)
+                {
+                    Trace.TraceError("Admin purchase SMS log for order {0}: {1}", order.Id, exception.GetType().Name);
+                }
+
                 // Update products stock
                 var orderDetails = _service._orderDetail.GetAll(o => o.OrderId == order.Id).ToList();
                 foreach (var orderDetail in orderDetails)

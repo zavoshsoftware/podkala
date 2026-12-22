@@ -141,6 +141,7 @@ namespace BeautyEshop.Web.Controllers
                     if (!order.IsPaid)
                     {
                         UpdateOrder(order.Id, trackingCode);
+                        NotifyAdminsOfPurchase(order.Id.ToString());
 
                         callBack.Order = order;
                         callBack.IsSuccess = true;
@@ -286,6 +287,19 @@ namespace BeautyEshop.Web.Controllers
                 Request.Cookies.Remove(name);
             }
         }
+        private void NotifyAdminsOfPurchase(string orderCode)
+        {
+            try
+            {
+                foreach (var log in SendSms.SendSuccessPurchaseToAdmin(orderCode))
+                    _service._smslog.Add(log);
+            }
+            catch (Exception exception)
+            {
+                System.Diagnostics.Trace.TraceError("Admin purchase SMS log for order {0}: {1}", orderCode, exception.GetType().Name);
+            }
+        }
+
         public void UpdateOrder(long orderId, string refId)
         {
             Order order = _service._order.GetById(orderId);

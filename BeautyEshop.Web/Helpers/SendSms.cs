@@ -63,6 +63,68 @@ namespace Helpers
             };
         }
 
+        private static readonly string[] PurchaseAdminNumbers = { "09197306140", "09360998526" };
+
+        // اطلاع‌رسانی خرید موفق به مدیران. هیچ‌وقت خطا پرتاب نمی‌کند تا پرداخت موفق کاربر در کال‌بک درگاه ناموفق دیده نشود.
+        public static List<SmsLog> SendSuccessPurchaseToAdmin(string orderCode)
+        {
+            const int templateId = 919341;
+            var logs = new List<SmsLog>();
+
+            foreach (var cellNumber in PurchaseAdminNumbers)
+            {
+                try
+                {
+                    var client = new RestClient("https://api.sms.ir/v1/send/verify") { Timeout = 10000 };
+
+                    SMSIRViewModel res = new SMSIRViewModel()
+                    {
+                        mobile = cellNumber,
+                        templateId = templateId,
+                        parameters = new List<UserParameter>()
+                        {
+                            new UserParameter()
+                            {
+                                name = "ORDERID",
+                                value = orderCode
+                            }
+                        }
+                    };
+
+                    var request = new RestRequest(Method.POST);
+                    request.AddHeader("content-type", "application/json");
+                    request.AddHeader("Accept", "text/plain");
+                    request.AddHeader("x-api-key", apiKey);
+                    request.RequestFormat = DataFormat.Json;
+                    request.AddBody(res);
+                    IRestResponse response = client.Execute(request);
+
+                    if (!response.IsSuccessful)
+                    {
+                        System.Diagnostics.Trace.TraceError("Admin purchase SMS for order {0} failed: HTTP {1}.", orderCode, (int)response.StatusCode);
+                        continue;
+                    }
+
+                    logs.Add(new SmsLog()
+                    {
+                        CreationDate = DateTime.Now,
+                        IsActive = true,
+                        IsDeleted = false,
+                        SmsType = SmsType.OrderSuccess,
+                        SmsCount = 1,
+                        SmsPatternCode = templateId,
+                        PhoneNumber = cellNumber
+                    });
+                }
+                catch (Exception exception)
+                {
+                    System.Diagnostics.Trace.TraceError("Admin purchase SMS for order {0} failed: {1}.", orderCode, exception.GetType().Name);
+                }
+            }
+
+            return logs;
+        }
+
         public static void SendCommonSms(string cellNumber, string message)
         {
 

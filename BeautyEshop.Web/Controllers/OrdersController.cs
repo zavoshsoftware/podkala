@@ -1512,6 +1512,7 @@ namespace BeautyEshop.Web.Controllers
 
                 RemoveCookie("basket-podkala");
                 RemoveCookie("discount");
+                NotifyAdminsOfPurchase(result.OrderCode);
                 try
                 {
                     _service._smslog.Add(SendSms.SendThanksSmsV2(result.Order.PhoneNumber, result.OrderCode));
@@ -1622,6 +1623,7 @@ namespace BeautyEshop.Web.Controllers
                             if (!order.IsPaid)
                             {
                                 UpdateOrder(order.Id, verificationResponse.RefID);
+                                NotifyAdminsOfPurchase(order.Id.ToString());
 
                                 callBack.Order = order;
                                 callBack.IsSuccess = true;
@@ -1733,6 +1735,19 @@ namespace BeautyEshop.Web.Controllers
         //}
 
 
+
+        private void NotifyAdminsOfPurchase(string orderCode)
+        {
+            try
+            {
+                foreach (var log in SendSms.SendSuccessPurchaseToAdmin(orderCode))
+                    _service._smslog.Add(log);
+            }
+            catch (Exception exception)
+            {
+                System.Diagnostics.Trace.TraceError("Admin purchase SMS log for order {0}: {1}", orderCode, exception.GetType().Name);
+            }
+        }
 
         [NonAction]
         public void UpdateOrder(long orderId, string refId)
