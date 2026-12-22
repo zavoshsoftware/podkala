@@ -9998,6 +9998,7 @@
     <Compile Include="Helpers\Sitemap.cs" />
     <Compile Include="Helpers\UserCodeGenerator.cs" />
     <Compile Include="Helpers\ZarinPalHelper.cs" />
+    <Compile Include="Helpers\ZibalHelper.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Startup.cs" />
     <Compile Include="ViewModels\Account\AccountOrdersViewModel.cs" />

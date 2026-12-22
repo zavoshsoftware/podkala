@@ -434,6 +434,7 @@ namespace BeautyEshop.Web.Controllers
                 (g.IsActive || (g.Summary == "digipay" && allowDigipayReferral)));
             var gatewayNames = gateways.Select(g => g.Summary).ToList();
             ViewBag.InstallmentEnabled = gatewayNames.Contains("snapp");
+            ViewBag.ZibalEnabled = gatewayNames.Contains("zibal") && ZibalHelper.IsConfigured;
             ViewBag.OnlinePaymentEnabled = !string.IsNullOrWhiteSpace(zp.GetMerchantId()) &&
                 gatewayNames.Contains("zarinpal");
             ViewBag.DigipayEnabled = gatewayNames.Contains("digipay");
@@ -455,7 +456,7 @@ namespace BeautyEshop.Web.Controllers
                 || !System.Text.RegularExpressions.Regex.IsMatch(mobile, @"^09[0-9]{9}$")
                 || !System.Text.RegularExpressions.Regex.IsMatch(postal, @"^[0-9]{10}$")
                 || string.IsNullOrWhiteSpace(address) || address.Length > 500
-                || !long.TryParse(city, out long cityId) || (bank != "snapp" && bank != "zarinpal" && bank != "digipay")
+                || !long.TryParse(city, out long cityId) || (bank != "snapp" && bank != "zarinpal" && bank != "digipay" && bank != "zibal")
                 || !_service._city.GetActiveEntites(c => c.Id == cityId).Any())
                 return Json("invalid-address");
 
@@ -1119,7 +1120,8 @@ namespace BeautyEshop.Web.Controllers
                     // اجازه بده با همین درگاه (غیرفعال برای بقیه) خرید رو کامل کنه
                     gateway = _service._paymentGateway.FirstOrDefault(pg => pg.Summary == "digipay" && !pg.IsDeleted);
                 }
-                if (gateway == null || (bank == "zarinpal" && string.IsNullOrWhiteSpace(zp.GetMerchantId())))
+                if (gateway == null || (bank == "zarinpal" && string.IsNullOrWhiteSpace(zp.GetMerchantId()))
+                    || (bank == "zibal" && !ZibalHelper.IsConfigured))
                     return Json("false", JsonRequestBehavior.AllowGet);
 
                 if (isUseWalletCheckbox == true && gateway.IsAvailableWithWallet == false)
@@ -1213,9 +1215,29 @@ namespace BeautyEshop.Web.Controllers
                 MarkCartConverted(userId, order.Id);
 
                 string res = "";
-                decimal onlineAmount = Convert.ToDecimal(order.TotalAmount * 10);
+                if (bank == "zibal")
+                {
+                    if (order.Id <= 0)
+                        return Json("false");
+                    var trackId = ZibalHelper.RequestPayment(order.TotalAmount, order.Id, order.PhoneNumber);
+                    if (trackId <= 0)
+                        return Json("false");
 
-                if (bank == "zarinpal")
+                    var pending = new BeautyEshop.Models.Entities.Payment.Payment
+                    {
+                        OrderId = order.Id,
+                        Amount = order.TotalAmount,
+                        SaleReferenceId = trackId,
+                        PaymentStatus = "zibal-pending",
+                        CreationDate = DateTime.Now,
+                        IsActive = true
+                    };
+                    _service._payment.Add(pending);
+                    if (pending.Id <= 0)
+                        return Json("false");
+                    res = ZibalHelper.PaymentUrl(trackId);
+                }
+                else if (bank == "zarinpal")
                 {
                     var callbackUrl = WebConfigurationManager.AppSettings["callBackUrlZaringPal"];
                     if (string.IsNullOrWhiteSpace(callbackUrl))
@@ -1241,6 +1263,7 @@ namespace BeautyEshop.Web.Controllers
             }
         }
 
+        [NonAction]
         public void InsertToAuthority(long orderId, string authority, decimal amount)
         {
             ZarinpallAuthority zarinpallAuthority = new ZarinpallAuthority()
@@ -1461,6 +1484,107 @@ namespace BeautyEshop.Web.Controllers
             else
                 return null;
         }
+        [AllowAnonymous]
+        [Route("callback/zibal")]
+        public ActionResult ZibalCallback(int? success, long? trackId, long? orderId)
+        {
+            var failed = new CallBackViewModel();
+            if (success != 1 || !(trackId > 0) || !(orderId > 0) || !ZibalHelper.IsConfigured)
+                return View("Callback", failed);
+
+            try
+            {
+                var payment = _service._payment.GetActiveEntites(item => item.OrderId == orderId.Value
+                        && item.SaleReferenceId == trackId.Value && item.Order.PaymentGateway.Summary == "zibal"
+                        && !item.Order.IsDeleted && item.PaymentStatus == "zibal-pending",
+                        new List<string> { "Order" }).FirstOrDefault();
+                if (payment == null || payment.Order.IsPaid || payment.Amount != payment.Order.TotalAmount
+                    || payment.Order.OrderStatus != OrderStatus.WaitForPayment)
+                    return View("Callback", failed);
+
+                var reference = ZibalHelper.VerifyPayment(trackId.Value, orderId.Value, payment.Amount);
+                if (reference == null)
+                    return View("Callback", failed);
+
+                var result = CompleteZibalPayment(payment, reference);
+                if (result == null)
+                    return RedirectToAction("Basket");
+
+                RemoveCookie("basket-Zhean");
+                RemoveCookie("discount");
+                try
+                {
+                    _service._smslog.Add(SendSms.SendThanksSmsV2(result.Order.PhoneNumber, result.OrderCode));
+                }
+                catch (Exception exception)
+                {
+                    System.Diagnostics.Trace.TraceError("Zibal SMS for order {0}: {1}", orderId, exception.GetType().Name);
+                }
+                return View("Callback", result);
+            }
+            catch (Exception exception)
+            {
+                System.Diagnostics.Trace.TraceError("Zibal callback for order {0}: {1}", orderId, exception.GetType().Name);
+                return View("Callback", failed);
+            }
+        }
+
+        private static CallBackViewModel CompleteZibalPayment(BeautyEshop.Models.Entities.Payment.Payment pending, string reference)
+        {
+            using (var database = new BeautyEshop.Models.DatabaseContext())
+            using (var transaction = database.Database.BeginTransaction(System.Data.IsolationLevel.Serializable))
+            {
+                var lockedId = database.Database.SqlQuery<long>("SELECT Id FROM dbo.Orders WITH (UPDLOCK) WHERE Id = @p0", pending.OrderId)
+                    .SingleOrDefault();
+                var order = database.Orders.Include(item => item.PaymentGateway).Include(item => item.User)
+                    .SingleOrDefault(item => item.Id == lockedId);
+                if (order == null || order.IsDeleted || order.IsPaid || order.TotalAmount != pending.Amount
+                    || order.OrderStatus != OrderStatus.WaitForPayment || order.PaymentGateway?.Summary != "zibal")
+                    return null;
+
+                var payment = database.Payments.Single(item => item.Id == pending.Id && item.OrderId == order.Id
+                    && item.SaleReferenceId == pending.SaleReferenceId && item.Amount == pending.Amount
+                    && item.IsActive && !item.IsDeleted && !item.IsSuccess && item.PaymentStatus == "zibal-pending");
+                payment.IsSuccess = true;
+                payment.PaymentStatus = "zibal-paid";
+                payment.ReferenceNumber = reference;
+                payment.LastModifiedDate = DateTime.Now;
+                SetPaid(order, reference);
+
+                var details = database.OrderDetails.Include(item => item.Product.Parent).Include(item => item.Product.Color)
+                    .Where(item => item.OrderId == order.Id && item.IsActive && !item.IsDeleted).ToList();
+                foreach (var detail in details)
+                {
+                    var product = detail.Product;
+                    product.Quantity -= detail.Quantity;
+                    if (product.Quantity <= 0)
+                        product.IsAvailable = false;
+                    if (product.Parent == null)
+                        continue;
+                    product.Parent.Quantity -= detail.Quantity;
+                    if (product.Parent.Quantity <= 0)
+                        product.Parent.IsAvailable = false;
+                }
+
+                if (order.UsedWalletAmount > 0)
+                {
+                    order.User.WalletAmount -= order.UsedWalletAmount.Value;
+                    database.Set<UserWalletHistory>().Add(new UserWalletHistory
+                    {
+                        UserId = order.UserId, OrderId = order.Id, Amount = order.UsedWalletAmount.Value,
+                        Status = "کاهش", CreationDate = DateTime.Now, IsActive = true
+                    });
+                }
+                database.SaveChanges();
+                transaction.Commit();
+                return new CallBackViewModel
+                {
+                    Order = order, OrderCode = order.Id.ToString(), OrderDetails = details,
+                    IsSuccess = true, RefrenceId = reference
+                };
+            }
+        }
+
         [Route("callback/zp")]
         public ActionResult Callback(string authority, string status)
         {
@@ -1610,18 +1734,22 @@ namespace BeautyEshop.Web.Controllers
 
 
 
+        [NonAction]
         public void UpdateOrder(long orderId, string refId)
         {
             Order order = _service._order.GetById(orderId);
+            SetPaid(order, refId);
+            _service._order.Update(order);
+        }
 
+        private static void SetPaid(Order order, string refId)
+        {
             order.IsPaid = true;
             order.PaymentDate = DateTime.Now;
             order.SaleReferenceId = refId;
             order.OrderStatus = OrderStatus.InProgress;
             order.LastModifiedDate = DateTime.Now;
             order.PaymentAmount = order.TotalAmount;
-
-            _service._order.Update(order);
         }
         public void RemoveCookie(string name)
         {
