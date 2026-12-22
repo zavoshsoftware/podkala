@@ -13,8 +13,8 @@ using RestSharp;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
-using System.Threading.Tasks;
 using System.Web;
 using System.Web.Configuration;
 using System.Web.Mvc;
@@ -29,6 +29,7 @@ namespace BeautyEshop.Web.Controllers
         {
         }
         private const int SnappRequestTimeoutMilliseconds = 15000;
+        private static readonly object SnappCallbackLock = new object();
         private readonly string snappBaseUrl = WebConfigurationManager.AppSettings["snappBaseUrl"];
 
         // همون مکانیزم لاگین جایگزینِ کوکی سفارشی که OrdersController/HomeController
@@ -225,233 +226,244 @@ namespace BeautyEshop.Web.Controllers
         }
         private string GetSnappReturnUrl(long orderId)
         {
-            var requestUrl = Request.Url;
-            var demoReturnUrl = WebConfigurationManager.AppSettings["snappDemoReturnUrl"];
-            if (string.Equals(requestUrl.Host, "demo.podkala.com", StringComparison.OrdinalIgnoreCase) &&
-                Uri.TryCreate(demoReturnUrl, UriKind.Absolute, out var callbackUri) &&
-                callbackUri.Scheme == Uri.UriSchemeHttps)
+            var oldCallback = ReadSnappCallbackUrl("snappLegacyReturnUrl");
+            var newCallback = ReadSnappCallbackUrl("snappLegacyCallbackTarget");
+            if (oldCallback != null && newCallback != null)
             {
-                return callbackUri.OriginalString;
+                return oldCallback.OriginalString;
             }
 
-            return Url.Action("CallBack", "PaymentSnapp", new { orderId }, requestUrl.Scheme);
+            return Url.Action("CallBack", "PaymentSnapp", new { orderId }, Request.Url.Scheme);
         }
 
-        [Route("callback/snapp")]
-        public ActionResult CallBack(long orderId)
+        [HttpPost]
+        [Route("wc-api/wc_gateway_snapppay")]
+        [Route("checkout")]
+        public ActionResult LegacyCallBack()
         {
-            var order = _service._order.GetById(orderId);
-            CallBackViewModel callBack = new CallBackViewModel();
+            var oldCallback = ReadSnappCallbackUrl("snappLegacyReturnUrl");
+            var newCallback = ReadSnappCallbackUrl("snappLegacyCallbackTarget");
+            var requestUrl = Request.Url;
+            if (oldCallback == null || newCallback == null ||
+                !string.Equals(requestUrl.Host, oldCallback.Host, StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(requestUrl.AbsolutePath.TrimEnd('/'), oldCallback.AbsolutePath.TrimEnd('/'), StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(requestUrl.Query, oldCallback.Query, StringComparison.Ordinal))
+            {
+                return HttpNotFound();
+            }
+
+            if (!TryReadSnappTransactionId(out _) || string.IsNullOrWhiteSpace(Request.Form["state"]))
+            {
+                return new HttpStatusCodeResult(400);
+            }
+
+            Response.Cache.SetNoStore();
+            Response.RedirectLocation = newCallback.AbsoluteUri;
+            return new HttpStatusCodeResult(307);
+        }
+
+        private static Uri ReadSnappCallbackUrl(string key)
+        {
+            var setting = WebConfigurationManager.AppSettings[key];
+            return Uri.TryCreate(setting, UriKind.Absolute, out var url) && url.Scheme == Uri.UriSchemeHttps
+                ? url
+                : null;
+        }
+
+        private bool TryReadSnappTransactionId(out int transactionId)
+        {
+            return int.TryParse(Request.Form["transactionId"], NumberStyles.None, CultureInfo.InvariantCulture, out transactionId)
+                && transactionId > 0;
+        }
+
+        [HttpPost]
+        [Route("callback/snapp")]
+        public ActionResult CallBack(long? orderId)
+        {
+            if (!TryReadSnappTransactionId(out var transactionId))
+            {
+                return new HttpStatusCodeResult(400);
+            }
+
+            lock (SnappCallbackLock)
+            {
+                return CompleteSnappCallback(orderId, transactionId);
+            }
+        }
+
+        private ActionResult CompleteSnappCallback(long? orderId, int transactionId)
+        {
+            var callBack = new CallBackViewModel { RefrenceId = "تأیید پرداخت اسنپ‌پی انجام نشد." };
             try
             {
-                string statusData = SnappResultStatus(orderId);
-                if (string.IsNullOrEmpty(statusData))
+                var attempts = _service._paymentSnappLog
+                    .GetAll(log => log.UniqeOrderId == transactionId && log.IsActive && !log.IsDeleted)
+                    .Take(2)
+                    .ToList();
+                if (attempts.Count != 1 || (orderId.HasValue && orderId.Value != attempts[0].OrderId))
                 {
-                    Task.Delay(30000);
-                    CallBack(orderId);
+                    return HttpNotFound();
                 }
-                var statusResult = JObject.Parse(statusData);
-                int refrenceId = 0;
 
-
-                long transactionId = 0;
-                PaymentSnappLog paymentSnappLog = _service._paymentSnappLog.GetAll().OrderByDescending(d => d.CreationDate)
-                    .FirstOrDefault(d => d.OrderId == orderId);
-
-                if ((bool)statusResult["successful"] == true)
+                var paymentLog = attempts[0];
+                var order = _service._order.GetById(paymentLog.OrderId);
+                if (order == null || order.IsDeleted)
                 {
-
-                    string verifyData = SnappCallBackVerify(orderId);
-                    var verifyResult = JObject.Parse(verifyData);
-                    string settleData = SnappCallBackSettle(orderId);
-                    var settleResult = JObject.Parse(settleData);
-                    refrenceId = Int32.Parse(settleResult["response"]["transactionId"].ToString());
-                    transactionId = Convert.ToInt64(refrenceId);
-                    ViewBag.Message = "پرداخت با موفقیت انجام شد.";
-                    RemoveCookie("basket-Zhean");
-                    RemoveCookie("discount");
-                    if (!order.IsPaid)
-                    {
-                        order.IsPaid = true;
-
-                        order.SaleReferenceId = transactionId.ToString();
-                        order.PaymentDate = DateTime.Now;
-                        order.OrderStatus = OrderStatus.InProgress;
-                        order.LastModifiedDate = DateTime.Now;
-                        order.PaymentAmount = order.TotalAmount;
-                        _service._order.Update(order);
-                        // Update products stock
-                        var orderDetails = _service._orderDetail.GetAll(o => o.OrderId == order.Id).ToList();
-                        foreach (var orderDetail in orderDetails)
-                        {
-                            var product = _service._product.FirstOrDefault(p => p.Id == orderDetail.ProductId);
-                            if (product != null)
-                            {
-                                product.Quantity -= orderDetail.Quantity;
-                                product.IsAvailable = product.Quantity > 0;
-                                _service._product.Update(product);
-
-                                if (product.ParentId != null)
-                                {
-                                    var parentProduct = _service._product.FirstOrDefault(p => p.Id == product.ParentId);
-                                    parentProduct.Quantity -= orderDetail.Quantity;
-                                    parentProduct.IsAvailable = parentProduct.Quantity > 0;
-                                    _service._product.Update(parentProduct);
-                                }
-                            }
-                        }
-                        if (order.DiscountCodeId != null)
-                        {
-                            var discount = _service._discountcode.GetById((long)order.DiscountCodeId);
-                            if (discount != null && discount.IsMultiUsing == false)
-                            {
-                                discount.IsUsed = true;
-                                _service._discountcode.Update(discount);
-                            }
-                        }
-                        paymentSnappLog.Status = "settle";
-                        paymentSnappLog.LastModifiedDate = DateTime.Now;
-                        _service._paymentSnappLog.Update(paymentSnappLog);
-                        ViewBag.SaleReferenceId = refrenceId.ToString();
-
-
-                        SendSms.SendCommonSms("09124806404", "یک سفارش در سایت ژین ثبت گردید. - اسنپ پی");
-                        SendSms.SendCommonSms("09113673608", "یک سفارش در سایت ژین ثبت گردید.- اسنپ پی");
-
-                        //add snappCost
-                        Cost cost = new Cost()
-                        {
-                            Amount = order.TotalAmount * 0.11m,
-                            CreationDate = DateTime.Now,
-                            CostDate = DateTime.Now,
-                            CostTypeId = 2,
-                            IsActive = true,
-                            IsDeleted = false,
-                            Title = "کارمزد اسنپ",
-                            OrderId = order.Id
-                        };
-
-                        _service._cost.Add(cost);
-
-                        var user = _service._user.GetById(order.UserId);
-                        if (user != null)
-                        {
-                            _service._smslog.Add(SendSms.SendThanksSmsV2(user.PhoneNumber, order.Id.ToString()));
-                            if (order.UsedWalletAmount.HasValue && order.UsedWalletAmount > 0)
-                            {
-                                user.WalletAmount = user.WalletAmount - order.UsedWalletAmount.Value;
-                                _service._user.Update(user);
-                                UserWalletHistory userWalletHistory = new UserWalletHistory();
-                                userWalletHistory.IsActive = true;
-                                userWalletHistory.Status = "کاهش";
-                                userWalletHistory.Amount = order.UsedWalletAmount.Value;
-                                userWalletHistory.OrderId = orderId;
-                                userWalletHistory.UserId = order.UserId;
-                                _service._userWalletHistory.Add(userWalletHistory);
-                            }
-                        }
-
-                        callBack.Order = order;
-                        callBack.IsSuccess = true;
-                        callBack.OrderCode = order.Id.ToString();
-                        callBack.RefrenceId = order.SaleReferenceId;
-
-                        callBack.OrderDetails = orderDetails;
-                    }
-                    else
-                        return Redirect("/");
-
-
+                    return HttpNotFound();
                 }
-                else
+
+                if (order.IsPaid)
                 {
-                    var paymentlog = _service._paymentSnappLog.GetAll().OrderByDescending(x => x.CreationDate).FirstOrDefault();
-                    refrenceId = paymentlog.UniqeOrderId;
-                    transactionId = Convert.ToInt64(refrenceId);
+                    return RedirectToAction("Index", "Home");
+                }
+
+                if (!string.Equals(Request.Form["state"], "OK", StringComparison.OrdinalIgnoreCase))
+                {
                     ViewBag.Message = "پرداخت ناموفق است.";
-                    paymentSnappLog.Status = "revert";
-                    paymentSnappLog.LastModifiedDate = DateTime.Now;
-                    _service._paymentSnappLog.Update(paymentSnappLog);
-                    ViewBag.SaleReferenceId = "**************";
-                    callBack.IsSuccess = false;
-                    callBack.RefrenceId = "414";
-                    if (order != null)
-                    {
-                        callBack.Order = order;
-                        callBack.OrderDetails = _service._orderDetail.GetActiveEntites(c => c.OrderId == order.Id && c.IsDeleted == false).ToList();
-                    }
-                    callBack.IsSuccess = false;
-                    callBack.RefrenceId = "**************";
+                    return View(callBack);
                 }
+
+                if (!long.TryParse(Request.Form["amount"], NumberStyles.None, CultureInfo.InvariantCulture, out var amount) ||
+                    amount <= 0 || amount != (long)order.TotalAmount * 10)
+                {
+                    return new HttpStatusCodeResult(400);
+                }
+
+                if (paymentLog.Status != "settle")
+                {
+                    if (paymentLog.Status != "verified" &&
+                        (!ConfirmSnappPayment("verify", paymentLog) || !SaveSnappPaymentStatus(paymentLog, "verified")))
+                    {
+                        return View(callBack);
+                    }
+
+                    if (!ConfirmSnappPayment("settle", paymentLog) || !SaveSnappPaymentStatus(paymentLog, "settle"))
+                    {
+                        return View(callBack);
+                    }
+                }
+
+                order.IsPaid = true;
+                order.SaleReferenceId = transactionId.ToString(CultureInfo.InvariantCulture);
+                order.PaymentDate = DateTime.Now;
+                order.OrderStatus = OrderStatus.InProgress;
+                order.LastModifiedDate = DateTime.Now;
+                order.PaymentAmount = order.TotalAmount;
+                if (!_service._order.Update(order).Success)
+                {
+                    return View(callBack);
+                }
+
+                ViewBag.Message = "پرداخت با موفقیت انجام شد.";
+                ViewBag.SaleReferenceId = order.SaleReferenceId;
+                RemoveCookie("basket-Zhean");
+                RemoveCookie("discount");
+
+                // Update products stock
+                var orderDetails = _service._orderDetail.GetAll(o => o.OrderId == order.Id).ToList();
+                foreach (var orderDetail in orderDetails)
+                {
+                    var product = _service._product.FirstOrDefault(p => p.Id == orderDetail.ProductId);
+                    if (product != null)
+                    {
+                        product.Quantity -= orderDetail.Quantity;
+                        product.IsAvailable = product.Quantity > 0;
+                        _service._product.Update(product);
+
+                        if (product.ParentId != null)
+                        {
+                            var parentProduct = _service._product.FirstOrDefault(p => p.Id == product.ParentId);
+                            parentProduct.Quantity -= orderDetail.Quantity;
+                            parentProduct.IsAvailable = parentProduct.Quantity > 0;
+                            _service._product.Update(parentProduct);
+                        }
+                    }
+                }
+                if (order.DiscountCodeId != null)
+                {
+                    var discount = _service._discountcode.GetById((long)order.DiscountCodeId);
+                    if (discount != null && discount.IsMultiUsing == false)
+                    {
+                        discount.IsUsed = true;
+                        _service._discountcode.Update(discount);
+                    }
+                }
+                SendSms.SendCommonSms("09124806404", "یک سفارش در سایت ژین ثبت گردید. - اسنپ پی");
+                SendSms.SendCommonSms("09113673608", "یک سفارش در سایت ژین ثبت گردید.- اسنپ پی");
+
+                //add snappCost
+                Cost cost = new Cost()
+                {
+                    Amount = order.TotalAmount * 0.11m,
+                    CreationDate = DateTime.Now,
+                    CostDate = DateTime.Now,
+                    CostTypeId = 2,
+                    IsActive = true,
+                    IsDeleted = false,
+                    Title = "کارمزد اسنپ",
+                    OrderId = order.Id
+                };
+
+                _service._cost.Add(cost);
+
+                var user = _service._user.GetById(order.UserId);
+                if (user != null)
+                {
+                    _service._smslog.Add(SendSms.SendThanksSmsV2(user.PhoneNumber, order.Id.ToString()));
+                    if (order.UsedWalletAmount.HasValue && order.UsedWalletAmount > 0)
+                    {
+                        user.WalletAmount = user.WalletAmount - order.UsedWalletAmount.Value;
+                        _service._user.Update(user);
+                        UserWalletHistory userWalletHistory = new UserWalletHistory();
+                        userWalletHistory.IsActive = true;
+                        userWalletHistory.Status = "کاهش";
+                        userWalletHistory.Amount = order.UsedWalletAmount.Value;
+                        userWalletHistory.OrderId = order.Id;
+                        userWalletHistory.UserId = order.UserId;
+                        _service._userWalletHistory.Add(userWalletHistory);
+                    }
+                }
+
+                callBack.Order = order;
+                callBack.IsSuccess = true;
+                callBack.OrderCode = order.Id.ToString();
+                callBack.RefrenceId = order.SaleReferenceId;
+
+                callBack.OrderDetails = orderDetails;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Trace.TraceError("SnappPay callback for transaction {0} failed: {1}.", transactionId, ex.GetType().Name);
                 callBack.IsSuccess = false;
-                callBack.RefrenceId = "خطا سیستمی. لطفا با پشتیبانی سایت تماس بگیرید";
+                callBack.RefrenceId = "خطای سیستمی. لطفاً با پشتیبانی سایت تماس بگیرید.";
             }
             return View(callBack);
         }
-        public string SnappCallBackSettle(long orderId)
+
+        private bool SaveSnappPaymentStatus(PaymentSnappLog paymentLog, string status)
         {
+            paymentLog.Status = status;
+            paymentLog.LastModifiedDate = DateTime.Now;
+            return _service._paymentSnappLog.Update(paymentLog).Success;
+        }
 
-            string result = "";
-            //var snappBaseUrl = "https://fms-gateway-staging.apps.public.okd4.teh-1.snappcloud.io";
-            var paymentLog = _service._paymentSnappLog.GetAll().OrderByDescending(p => p.CreationDate).FirstOrDefault(p => p.OrderId == orderId);
-
-            var client = new RestClient($"{snappBaseUrl}/api/online/payment/v1/settle");
-            client.Timeout = -1;
+        private bool ConfirmSnappPayment(string operation, PaymentSnappLog paymentLog)
+        {
+            var client = new RestClient($"{snappBaseUrl}/api/online/payment/v1/{operation}");
+            client.Timeout = SnappRequestTimeoutMilliseconds;
             var request = new RestRequest(Method.POST);
             request.AddHeader("venture", "pod-kala");
             request.AddHeader("Authorization", paymentLog.JwtToken);
             request.AddHeader("Content-Type", "application/json");
             request.AddHeader("Cookie", "77371c91c7d0d296fbc24713530abdd5=c1f07daf998c1d2256a24e529823a476; 77371c91c7d0d296fbc24713530abdd5=68c40e1038b2fb4131984c4b3e56fc91");
-            var body = @"{" + "\n" +
-                       @"  ""paymentToken"": " + '"' + paymentLog.PaymentToken + '"' + "\n" +
-                       @"}";
+            var body = JsonConvert.SerializeObject(new { paymentToken = paymentLog.PaymentToken });
             request.AddParameter("application/json", body, ParameterType.RequestBody);
-            IRestResponse response = client.Execute(request);
-            result = response.Content;
-            return result;
+            var result = ReadSnappResponse<JObject>(client.Execute(request));
+            return result?.Value<bool?>("successful") == true &&
+                result["response"] is JObject details &&
+                details.Value<string>("transactionId") == paymentLog.UniqeOrderId.ToString(CultureInfo.InvariantCulture);
         }
-        public string SnappCallBackVerify(long orderId)
-        {
 
-            string result = "";
-            var paymentLog = _service._paymentSnappLog.GetAll().OrderByDescending(p => p.CreationDate).FirstOrDefault(p => p.OrderId == orderId);
-
-            var client = new RestClient($"{snappBaseUrl}/api/online/payment/v1/verify");
-            client.Timeout = -1;
-            var request = new RestRequest(Method.POST);
-            request.AddHeader("venture", "pod-kala");
-            request.AddHeader("Authorization", paymentLog.JwtToken);
-            request.AddHeader("Content-Type", "application/json");
-            request.AddHeader("Cookie", "77371c91c7d0d296fbc24713530abdd5=c1f07daf998c1d2256a24e529823a476; 77371c91c7d0d296fbc24713530abdd5=68c40e1038b2fb4131984c4b3e56fc91");
-            var body = @"{" + "\n" +
-                                  @"  ""paymentToken"": " + '"' + paymentLog.PaymentToken + '"' + "\n" +
-                                  @"}";
-            request.AddParameter("application/json", body, ParameterType.RequestBody);
-            IRestResponse response = client.Execute(request);
-            result = response.Content;
-            return result;
-        }
-        public string SnappResultStatus(long orderId)
-        {
-
-            string SnappResultStatus = "";
-            var paymentLog = _service._paymentSnappLog.GetAll().OrderByDescending(p => p.CreationDate).FirstOrDefault(p => p.OrderId == orderId);
-            var client = new RestClient($"{snappBaseUrl}/api/online/payment/v1/status?paymentToken=" + paymentLog.PaymentToken);
-            client.Timeout = -1;
-            var request = new RestRequest(Method.GET);
-            paymentLog.JwtToken = paymentLog.JwtToken;
-            request.AddHeader("Authorization", paymentLog.JwtToken);
-            request.AddHeader("Content-Type", "application/json");
-            request.AddHeader("Cookie", "77371c91c7d0d296fbc24713530abdd5=c1f07daf998c1d2256a24e529823a476; 77371c91c7d0d296fbc24713530abdd5=68c40e1038b2fb4131984c4b3e56fc91; 782cc0df5bbe0cb9f23ffc58d5fc0f4a=13434e10170453f69735f796e6eed22d");
-            var body = @"";
-            request.AddParameter("application/json", body, ParameterType.RequestBody);
-            IRestResponse response = client.Execute(request);
-            SnappResultStatus = response.Content;
-            return SnappResultStatus;
-        }
         public decimal GetCartListAmount(List<cartItem> carts, decimal shippmentAmount)
         {
             decimal amount = 0;
