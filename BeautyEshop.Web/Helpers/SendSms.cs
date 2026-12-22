@@ -145,23 +145,29 @@ namespace Helpers
             IRestResponse response = client.Execute(request);
         }
 
-        public static SmsLog SendThanksSmsV2(string cellNumber, string code)
+        public static SmsLog SendThanksSmsV2(string cellNumber, string customerName, string orderId)
         {
+            const int templateId = 630776;
             var client = new RestClient("https://api.sms.ir/v1/send/verify");
 
             List<UserParameter> parameters = new List<UserParameter>()
             {
                 new UserParameter()
                 {
-                    name = "code",
-                    value = code
+                    name = "CUSTOMERNAME",
+                    value = string.IsNullOrWhiteSpace(customerName) ? "مشتری گرامی" : customerName.Trim()
+                },
+                new UserParameter()
+                {
+                    name = "ORDERID",
+                    value = orderId
                 }
             };
 
             SMSIRViewModel res = new SMSIRViewModel()
             {
                 mobile = cellNumber,
-                templateId = 928818,
+                templateId = templateId,
                 parameters = parameters
             };
 
@@ -172,9 +178,8 @@ namespace Helpers
             request.RequestFormat = DataFormat.Json;
             request.AddBody(res);
             IRestResponse response = client.Execute(request);
-
-            var result = response.Content;
-            SmsIrResult token = Newtonsoft.Json.JsonConvert.DeserializeObject<SmsIrResult>(result);
+            if (!response.IsSuccessful)
+                System.Diagnostics.Trace.TraceError("Purchase SMS for order {0} failed: HTTP {1}.", orderId, (int)response.StatusCode);
 
             return new SmsLog()
             {
@@ -183,7 +188,7 @@ namespace Helpers
                 IsDeleted = false,
                 SmsType = SmsType.OrderSuccess,
                 SmsCount = 2,
-                SmsPatternCode = 928818,
+                SmsPatternCode = templateId,
                 PhoneNumber = cellNumber
             };
         }

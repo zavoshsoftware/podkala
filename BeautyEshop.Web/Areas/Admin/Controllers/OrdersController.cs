@@ -593,7 +593,21 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
                 if (city != null)
                     input.CityId = city.Id;
             }
-            input.PhoneNumber = input.PhoneNumber.Trim();
+            input.PhoneNumber = input.PhoneNumber?.Trim();
+
+            if (string.IsNullOrEmpty(input.PhoneNumber))
+            {
+                ViewBag.SuccessSave = false;
+                ViewBag.ErrorMessage = "لطفا شماره موبایل مشتری را وارد کنید";
+                return View(result);
+            }
+
+            if (input.SelectedProducts == null || input.SelectedProducts.Count == 0)
+            {
+                ViewBag.SuccessSave = false;
+                ViewBag.ErrorMessage = "لطفا محصول یا محصولات مورد نظر خود را انتخاب کنید";
+                return View(result);
+            }
 
             User user = _service._user.FirstOrDefault(c =>
                 c.IsDeleted == false && c.PhoneNumber == input.PhoneNumber && c.SecurityRole == SecurityRole.Customer);

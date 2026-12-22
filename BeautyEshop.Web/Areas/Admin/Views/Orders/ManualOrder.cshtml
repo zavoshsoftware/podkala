@@ -263,6 +263,12 @@
                 alert("لطفا محصول یا محصولات مورد نظر خود را انتخاب کنید");
                 return;
             }
+            var phoneInput = $("#manual-order-form input[name='PhoneNumber']");
+            if ($("#IsTapsi").val() !== "true" && !$.trim(phoneInput.val())) {
+                alert("لطفا شماره موبایل مشتری را وارد کنید");
+                phoneInput.focus();
+                return;
+            }
             $("#manual-order-form").submit();
         }
         document.addEventListener("DOMContentLoaded", function () {

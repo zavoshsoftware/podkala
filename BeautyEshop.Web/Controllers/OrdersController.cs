@@ -1515,7 +1515,7 @@ namespace BeautyEshop.Web.Controllers
                 NotifyAdminsOfPurchase(result.OrderCode);
                 try
                 {
-                    _service._smslog.Add(SendSms.SendThanksSmsV2(result.Order.PhoneNumber, result.OrderCode));
+                    _service._smslog.Add(SendSms.SendThanksSmsV2(result.Order.PhoneNumber, result.Order.User?.FullName, result.OrderCode));
                 }
                 catch (Exception exception)
                 {
@@ -1664,7 +1664,7 @@ namespace BeautyEshop.Web.Controllers
                                 var user = _service._user.GetById(order.UserId);
                                 if (user != null)
                                 {
-                                    _service._smslog.Add(SendSms.SendThanksSmsV2(user.PhoneNumber, order.Id.ToString()));
+                                    _service._smslog.Add(SendSms.SendThanksSmsV2(user.PhoneNumber, user.FullName, order.Id.ToString()));
                                     if (order.UsedWalletAmount.HasValue && order.UsedWalletAmount > 0)
                                     {
                                         user.WalletAmount = user.WalletAmount - order.UsedWalletAmount.Value;
