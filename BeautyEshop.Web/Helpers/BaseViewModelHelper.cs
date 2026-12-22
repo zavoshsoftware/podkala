@@ -169,11 +169,11 @@ namespace BeautyEshop.Web.Helpers
         public string[] GetCookie(string updatedCookieValue)
         {
             string cookievalue = null;
-            if (HttpContext.Current.Request.Cookies["basket-Zhean"] != null)
+            if (HttpContext.Current.Request.Cookies["basket-podkala"] != null)
             {
                 if (string.IsNullOrEmpty(updatedCookieValue))
                 {
-                    cookievalue = HttpContext.Current.Request.Cookies["basket-Zhean"].Value;
+                    cookievalue = HttpContext.Current.Request.Cookies["basket-podkala"].Value;
                 }
                 else
                 {

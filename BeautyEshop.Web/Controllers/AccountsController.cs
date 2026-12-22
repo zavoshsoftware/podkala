@@ -402,7 +402,7 @@ namespace BeautyEshop.Web.Controllers
         // اگه کاربر قبل از لاگین/ثبت‌نام به‌عنوان مهمان (کوکی guest-token) چیزی به سبدش
         // اضافه کرده بود، همون سبد گزارشی رو به سبد این کاربر merge می‌کنیم تا در ادمین
         // زیر نام همین کاربر دیده بشه. این متد صرفاً روی جدول گزارشی Cart/CartItem کار
-        // می‌کنه، به کوکی basket-Zhean دست نمی‌زنه، و کاملاً isolate شده: هر خطایی داخلش
+        // می‌کنه، به کوکی basket-podkala دست نمی‌زنه، و کاملاً isolate شده: هر خطایی داخلش
         // بلعیده می‌شه تا مانع تکمیل لاگین کاربر نشه.
         private void MergeGuestCartIntoUser(long userId)
         {
@@ -916,7 +916,7 @@ namespace BeautyEshop.Web.Controllers
         }
         private string UpdateCookieQuantity(string productId, int quantityToAdd)
         {
-            HttpCookie existingCookie = HttpContext.Request.Cookies["basket-Zhean"];
+            HttpCookie existingCookie = HttpContext.Request.Cookies["basket-podkala"];
             string updatedValue = "";
             bool productExists = false;
 
@@ -944,9 +944,9 @@ namespace BeautyEshop.Web.Controllers
                 updatedValue += productId + "^" + quantityToAdd + "/";
             }
 
-            var cookie = new HttpCookie("basket-Zhean")
+            var cookie = new HttpCookie("basket-podkala")
             {
-                Name = "basket-Zhean",
+                Name = "basket-podkala",
                 Value = updatedValue,
                 Expires = DateTime.Now.AddDays(1),
 

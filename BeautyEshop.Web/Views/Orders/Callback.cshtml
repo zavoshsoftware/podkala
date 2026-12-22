@@ -13,6 +13,8 @@
     @if (Model != null && Model.IsSuccess)
     {
         <script>
+document.cookie = "basket-podkala=; path=/; max-age=0";
+document.cookie = "discount=; path=/; max-age=0";
             document.addEventListener("DOMContentLoaded", function () {
                 document.querySelectorAll("[data-basket-count]").forEach(function (badge) {
                     badge.textContent = "۰";
@@ -29,7 +31,7 @@
                     transaction_id: "@Model.Order.Id",
                     value: @((Model.Order.PaymentAmount ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture)),
                     currency: "IRT",
-                    payment_gateway: "zarinpal"
+                    payment_gateway: "zibal"
                 });
             </script>
         }

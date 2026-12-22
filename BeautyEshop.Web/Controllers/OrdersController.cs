@@ -160,7 +160,7 @@ namespace BeautyEshop.Web.Controllers
         }
         private string UpdateCookieQuantity(string productId, int quantityToAdd)
         {
-            HttpCookie existingCookie = HttpContext.Request.Cookies["basket-Zhean"];
+            HttpCookie existingCookie = HttpContext.Request.Cookies["basket-podkala"];
             string updatedValue = "";
             bool productExists = false;
 
@@ -188,9 +188,9 @@ namespace BeautyEshop.Web.Controllers
                 updatedValue += productId + "^" + quantityToAdd + "/";
             }
 
-            var cookie = new HttpCookie("basket-Zhean")
+            var cookie = new HttpCookie("basket-podkala")
             {
-                Name = "basket-Zhean",
+                Name = "basket-podkala",
                 Value = updatedValue,
                 Expires = DateTime.Now.AddDays(1),
 
@@ -218,7 +218,7 @@ namespace BeautyEshop.Web.Controllers
         // بعداً بشه برای سبدهای رهاشده یادآوری فرستاد.
         //
         // نکته‌ی مهم: منبع حقیقتِ فرایند خرید (Basket/Checkout/Finalize) همچنان و بدون هیچ
-        // تغییری کوکی basket-Zhean هست. این متدها هیچ‌جای منطق کوکی رو عوض نمی‌کنن، فقط
+        // تغییری کوکی basket-podkala هست. این متدها هیچ‌جای منطق کوکی رو عوض نمی‌کنن، فقط
         // *بعد از* اینکه کوکی مثل قبل آپدیت شد صدا زده می‌شن و کاملاً isolate شدن: هر خطایی
         // داخلشون به‌عمد بلعیده می‌شه تا در بدترین حالت (مثلاً قطعی دیتابیس) فرایند سفارش‌گذاریِ
         // کاربر هیچ تداخلی پیدا نکنه.
@@ -522,9 +522,9 @@ namespace BeautyEshop.Web.Controllers
 
         public string[] GetCookie()
         {
-            if (Request.Cookies["basket-Zhean"] != null)
+            if (Request.Cookies["basket-podkala"] != null)
             {
-                string cookievalue = Request.Cookies["basket-Zhean"].Value;
+                string cookievalue = Request.Cookies["basket-podkala"].Value;
 
                 string[] basketItems = cookievalue.Split('/');
 
@@ -686,10 +686,10 @@ namespace BeautyEshop.Web.Controllers
         {
             string cookievalue = null;
 
-            if (Request.Cookies["basket-Zhean"] != null)
+            if (Request.Cookies["basket-podkala"] != null)
             {
                 bool changeCurrentItem = false;
-                cookievalue = Request.Cookies["basket-Zhean"].Value;
+                cookievalue = Request.Cookies["basket-podkala"].Value;
 
                 string[] coockieItems = cookievalue.Split('/');
 
@@ -725,9 +725,9 @@ namespace BeautyEshop.Web.Controllers
             }
 
             // Update the cookie immediately
-            var cookie = new HttpCookie("basket-Zhean")
+            var cookie = new HttpCookie("basket-podkala")
             {
-                Name = "basket-Zhean",
+                Name = "basket-podkala",
                 Value = cookievalue,
                 Expires = DateTime.Now.AddDays(1),
 
@@ -761,9 +761,9 @@ namespace BeautyEshop.Web.Controllers
             }
 
             // Update the cookie immediately
-            var cookie = new HttpCookie("basket-Zhean")
+            var cookie = new HttpCookie("basket-podkala")
             {
-                Name = "basket-Zhean",
+                Name = "basket-podkala",
                 Value = updatedValue,
                 Expires = DateTime.Now.AddDays(1),
 
@@ -1169,7 +1169,7 @@ namespace BeautyEshop.Web.Controllers
                         if (product != null)
                             returnProducts = returnProducts + product.Title + "|";
                     }
-                    DeleteBasketCookie("basket-Zhean");
+                    DeleteBasketCookie("basket-podkala");
                     return Json("nonstock|" + returnProducts, JsonRequestBehavior.AllowGet);
                 }
 
@@ -1510,7 +1510,7 @@ namespace BeautyEshop.Web.Controllers
                 if (result == null)
                     return RedirectToAction("Basket");
 
-                RemoveCookie("basket-Zhean");
+                RemoveCookie("basket-podkala");
                 RemoveCookie("discount");
                 try
                 {
@@ -1653,7 +1653,7 @@ namespace BeautyEshop.Web.Controllers
                                     _service._product.Update(product.Parent);
                                 }
                                 
-                                RemoveCookie("basket-Zhean");
+                                RemoveCookie("basket-podkala");
                                 RemoveCookie("discount");
 
                                 SendSms.SendCommonSms("09124806404", "یک سفارش در سایت پادکالا ثبت گردید.");

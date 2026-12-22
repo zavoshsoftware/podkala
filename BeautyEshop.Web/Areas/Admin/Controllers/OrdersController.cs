@@ -1162,7 +1162,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             return View(result);
         }
 
-        // فهرست سبدهای خرید فعلی (آینه‌ی کوکی basket-Zhean که در OrdersController سمت سایت
+        // فهرست سبدهای خرید فعلی (آینه‌ی کوکی basket-podkala که در OrdersController سمت سایت
         // سینک می‌شه) — تا قبل از رفتن کاربر به درگاه پرداخت هم بشه دید چه محصولی توسط چه
         // کاربری به سبد اضافه شده. سبدهای بدون آیتم (خالی‌شده) نمایش داده نمی‌شن.
         public ActionResult Carts(long? id)

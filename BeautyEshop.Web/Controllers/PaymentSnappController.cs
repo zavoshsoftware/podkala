@@ -356,7 +356,7 @@ namespace BeautyEshop.Web.Controllers
 
                 ViewBag.Message = "پرداخت با موفقیت انجام شد.";
                 ViewBag.SaleReferenceId = order.SaleReferenceId;
-                RemoveCookie("basket-Zhean");
+                RemoveCookie("basket-podkala");
                 RemoveCookie("discount");
 
                 // Update products stock

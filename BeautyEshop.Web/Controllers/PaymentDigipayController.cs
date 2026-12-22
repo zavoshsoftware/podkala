@@ -172,7 +172,7 @@ namespace BeautyEshop.Web.Controllers
                             _service._product.Update(product.Parent);
                         }
 
-                        RemoveCookie("basket-Zhean");
+                        RemoveCookie("basket-podkala");
                         RemoveCookie("discount");
 
                         SendSms.SendCommonSms("09124806404", "یک سفارش در سایت پادکالا ثبت گردید. - دیجی پی");
