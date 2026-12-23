@@ -396,8 +396,7 @@ namespace BeautyEshop.Web.Controllers
                         _service._discountcode.Update(discount);
                     }
                 }
-                SendSms.SendCommonSms("09124806404", "یک سفارش در سایت پادکالا ثبت گردید. - اسنپ پی");
-                SendSms.SendCommonSms("09113673608", "یک سفارش در سایت پادکالا ثبت گردید.- اسنپ پی");
+     
 
                 //add snappCost
                 Cost cost = new Cost()
@@ -417,7 +416,14 @@ namespace BeautyEshop.Web.Controllers
                 var user = _service._user.GetById(order.UserId);
                 if (user != null)
                 {
-                    _service._smslog.Add(SendSms.SendThanksSmsV2(user.PhoneNumber, user.FullName, order.Id.ToString()));
+                    try
+                    {
+                        _service._smslog.Add(SendSms.SendThanksSmsV2(user.PhoneNumber, user.FullName, order.Id.ToString()));
+                    }
+                    catch (Exception exception)
+                    {
+                        System.Diagnostics.Trace.TraceError("Purchase SMS log for order {0}: {1}", order.Id, exception.GetType().Name);
+                    }
                     if (order.UsedWalletAmount.HasValue && order.UsedWalletAmount > 0)
                     {
                         user.WalletAmount = user.WalletAmount - order.UsedWalletAmount.Value;

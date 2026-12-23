@@ -222,7 +222,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
                 ChildId = child.Id,
                 ChildColorId = child.ColorId,
                 ChildQuantity = (int)child.Quantity,
-                ChildAmount = (decimal)child.Amount,
+                ChildAmount = child.Amount,
                 ChildDiscountAmount = child.DiscountAmount
                 ,
                 ChildBarcode = child.Barcode
@@ -383,7 +383,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
                 ChildId = child.Id,
                 ChildColorId = child.ColorId,
                 ChildQuantity = (int)child.Quantity,
-                ChildAmount = (decimal)child.Amount,
+                ChildAmount = child.Amount,
                 ChildDiscountAmount = child.DiscountAmount
                 ,
                 ChildBarcode = child.Barcode

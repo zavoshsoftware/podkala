@@ -148,38 +148,46 @@ namespace Helpers
         public static SmsLog SendThanksSmsV2(string cellNumber, string customerName, string orderId)
         {
             const int templateId = 630776;
-            var client = new RestClient("https://api.sms.ir/v1/send/verify");
-
-            List<UserParameter> parameters = new List<UserParameter>()
+            try
             {
-                new UserParameter()
-                {
-                    name = "CUSTOMERNAME",
-                    value = string.IsNullOrWhiteSpace(customerName) ? "مشتری گرامی" : customerName.Trim()
-                },
-                new UserParameter()
-                {
-                    name = "ORDERID",
-                    value = orderId
-                }
-            };
+                var client = new RestClient("https://api.sms.ir/v1/send/verify") { Timeout = 10000 };
 
-            SMSIRViewModel res = new SMSIRViewModel()
+                List<UserParameter> parameters = new List<UserParameter>()
+                {
+                    new UserParameter()
+                    {
+                        name = "CUSTOMERNAME",
+                        value = string.IsNullOrWhiteSpace(customerName) ? "مشتری گرامی" : customerName.Trim()
+                    },
+                    new UserParameter()
+                    {
+                        name = "ORDERID",
+                        value = orderId
+                    }
+                };
+
+                SMSIRViewModel res = new SMSIRViewModel()
+                {
+                    mobile = cellNumber,
+                    templateId = templateId,
+                    parameters = parameters
+                };
+
+                var request = new RestRequest(Method.POST);
+                request.AddHeader("content-type", "application/json");
+                request.AddHeader("Accept", "text/plain");
+                request.AddHeader("x-api-key", apiKey);
+                request.RequestFormat = DataFormat.Json;
+                request.AddBody(res);
+                IRestResponse response = client.Execute(request);
+                if (!response.IsSuccessful)
+                    System.Diagnostics.Trace.TraceError("Purchase SMS for order {0} failed: HTTP {1}.", orderId, (int)response.StatusCode);
+            }
+            catch (Exception exception)
             {
-                mobile = cellNumber,
-                templateId = templateId,
-                parameters = parameters
-            };
-
-            var request = new RestRequest(Method.POST);
-            request.AddHeader("content-type", "application/json");
-            request.AddHeader("Accept", "text/plain");
-            request.AddHeader("x-api-key", apiKey);
-            request.RequestFormat = DataFormat.Json;
-            request.AddBody(res);
-            IRestResponse response = client.Execute(request);
-            if (!response.IsSuccessful)
-                System.Diagnostics.Trace.TraceError("Purchase SMS for order {0} failed: HTTP {1}.", orderId, (int)response.StatusCode);
+                // خطای پیامک نباید پرداخت موفق کاربر را در کال‌بک درگاه ناموفق نشان بدهد
+                System.Diagnostics.Trace.TraceError("Purchase SMS for order {0} failed: {1}.", orderId, exception.GetType().Name);
+            }
 
             return new SmsLog()
             {

@@ -557,7 +557,7 @@
 
                         </div>
 
-                        @if (Model.Order.PaymentGatewayId != null && Model.Order.PaymentGateway.Summary == "snapp")
+                        @if (Model.Order.PaymentGatewayId != null && Model.Order.PaymentGateway?.Summary == "snapp")
                         {
                             <div class="col-md-12 col d-flex align-items-center">
                                 <a class="btn btn-warning" href="/Admin/PaymentSnapp/Update?code=@Model.Order.Id">ویرایش فاکتور</a>

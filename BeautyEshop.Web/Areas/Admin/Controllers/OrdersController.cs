@@ -343,7 +343,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
                             order.CreationDateStr);
                     }
 
-                    if (order.PaymentGateway.Summary == "digipay")
+                    if (order.PaymentGateway?.Summary == "digipay")
                     {
                         var digipayLog = _service._paymentDigipayLog.GetActiveEntites(o => o.Status == "SUCCESS" && o.OrderId == order.Id)
                             .OrderByDescending(o => o.CreationDate)
@@ -376,7 +376,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
                 }
                 if (order.OrderStatus == OrderStatus.Canceled)
                 {
-                    if (order.PaymentGateway.Summary == "snapp")
+                    if (order.PaymentGateway?.Summary == "snapp")
                     {
                         var paymentUniqeCode = _service._paymentUniqueCodes.GetAll().OrderByDescending(c => c.Id)
                             .FirstOrDefault(c => c.OrderId == order.Id);
@@ -419,7 +419,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
                             }
                         }
                     }
-                    else if (order.PaymentGateway.Summary == "digipay")
+                    else if (order.PaymentGateway?.Summary == "digipay")
                     {
                         var digipayLog = _service._paymentDigipayLog.GetActiveEntites(o => o.Status == "SUCCESS" && o.OrderId == order.Id).OrderByDescending(o => o.CreationDate)
                 .FirstOrDefault();
@@ -701,7 +701,17 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
                     orders.Order.PaymentGatewayId = 4;
 
                 }
-                _service._order.Add(orders.Order);
+                // اگر این درگاه در دیتابیس تعریف نشده باشد، ذخیره‌ی سفارش به خاطر کلید خارجی شکست می‌خورد
+                if (_service._paymentGateway.GetById(orders.Order.PaymentGatewayId.Value) == null)
+                    orders.Order.PaymentGatewayId = null;
+
+                if (!_service._order.Add(orders.Order).Success)
+                {
+                    // قبل از کم کردن موجودی و ثبت هزینه متوقف می‌شویم
+                    ViewBag.SuccessSave = false;
+                    ViewBag.ErrorMessage = "ثبت سفارش در دیتابیس ناموفق بود";
+                    return View(result);
+                }
 
                 if (input.OrderType == OrderType.TapsiShop || input.OrderType == OrderType.SnapShop)
                 {
