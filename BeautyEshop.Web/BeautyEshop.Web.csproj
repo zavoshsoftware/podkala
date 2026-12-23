@@ -9984,6 +9984,8 @@
     <Compile Include="Controllers\ExternalPaymentController.cs" />
     <Compile Include="Controllers\ProductsController.cs" />
     <Compile Include="Controllers\SiteMapGeneratorController.cs" />
+    <Compile Include="Helpers\LegacyRedirects.cs" />
+    <Content Include="App_Data\redirects.csv" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
@@ -18987,7 +18989,6 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="App_Data\" />
     <Folder Include="Areas\Admin\Views\BaseAdmin\" />
     <Folder Include="Areas\Admin\Views\PaymentDigipay\" />
     <Folder Include="Areas\Admin\Views\SendSms\" />

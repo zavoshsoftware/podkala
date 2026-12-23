@@ -202,7 +202,10 @@ namespace BeautyEshop.Web.Controllers
                 p => p.UrlParam == urlParam && p.ParentId == null,
                 new List<string> { "Brand", "ProductGroup" }).FirstOrDefault();
             if (product == null)
-                return HttpNotFound();
+            {
+                var legacy = category == null ? LegacyRedirects.FindByKeyword(System.Web.HttpContext.Current.Request, urlParam) : null;
+                return legacy == null ? (ActionResult)HttpNotFound() : RedirectPermanent(legacy);
+            }
 
             // آدرس قدیمی یا دسته‌ی اشتباه به آدرس اصلی محصول ریدایرکت می‌شه
             var groupSlug = product.ProductGroup?.UrlParam;
