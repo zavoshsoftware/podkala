@@ -63,21 +63,19 @@ namespace BeautyEshop.Web.Helpers
 
         public static string GetProductCategoryUrl(ProductGroup productGroup)
         {
-            if (productGroup.ParentId == null)
-                return "/category/" + productGroup.UrlParam;
-            else
-            {
-                if (productGroup.Parent.ParentId == null)
-                {
-                    return "/category/"+productGroup.Parent.UrlParam+"/" + productGroup.UrlParam;
-                }
-                else
-                {
-                    return "/category/" + productGroup.Parent.Parent.UrlParam +"/"+ productGroup.Parent.UrlParam + "/" + productGroup.UrlParam;
-
-                }
-            }
+            return "/product/" + Uri.EscapeDataString(productGroup.UrlParam ?? "");
         }
+
+        // برای رنگ‌ها (محصولات فرزند) آدرس محصول والد برگردونده می‌شه
+        public static string GetProductUrl(Product product)
+        {
+            product = product.Parent ?? product;
+            var slug = Uri.EscapeDataString(product.UrlParam ?? "");
+            return string.IsNullOrWhiteSpace(product.ProductGroup?.UrlParam)
+                ? "/product/" + slug
+                : GetProductCategoryUrl(product.ProductGroup) + "/" + slug;
+        }
+
         public List<ProductGroup> GetChildren(long parentId)
         {
             List<MenuProductGroup> children = new List<MenuProductGroup>();

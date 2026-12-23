@@ -97,7 +97,7 @@
                                 <div class="card-container">
                                     <div class="card product-card position-relative @(product.IsAvailable == false || product.Quantity == 0 ? "product-unavailable" : "")">
                                         <div class="product-image-wrapper">
-                                            <a href="/product/@product.UrlParam" class="product-image-wrapper">
+                                            <a href="@BaseViewModelHelper.GetProductUrl(product)" class="product-image-wrapper">
                                                 <img src="@(string.IsNullOrWhiteSpace(product.ImageUrl) ? null : Url.Content(product.ImageUrl))" class="card-img-top" alt="@product.Title"
                                                      srcset="@(product.MobileImageUrl ?? product.ImageUrl) 480w, @(string.IsNullOrEmpty(product.TabletImageUrl) ? product.ImageUrl : product.TabletImageUrl) 900w, @product.ImageUrl 1200w"
                                                      sizes="(max-width: 768px) 48vw, (max-width: 1200px) 32vw, 300px"
@@ -147,7 +147,7 @@
                                                     </div>
                                                     <!-- Description text, clamped to two lines -->
                                                     <h3 class="card-text text-start">
-                                                        <a href="/product/@product.UrlParam">
+                                                        <a href="@BaseViewModelHelper.GetProductUrl(product)">
                                                             @product.Title
                                                         </a>
                                                     </h3>

@@ -6,6 +6,7 @@ using System.Web;
 using System.Web.Mvc;
 using BeautyEshop.Models.Entities.Blog;
 using BeautyEshop.Models.Entities.Product;
+using BeautyEshop.Web.Helpers;
 using Helpers;
 
 
@@ -41,7 +42,7 @@ namespace BeautyEshop.Web.Controllers
 
             foreach (Product product in products)
             {
-                var encoded = HttpUtility.UrlPathEncode(baseUrl + "product/" + product.UrlParam);
+                var encoded = baseUrl.TrimEnd('/') + BaseViewModelHelper.GetProductUrl(product);
                 AddToSiteMap(sm, encoded, 0.8D, Location.eChangeFrequency.monthly , product.SitemapLastModified??product.CreationDate);
             }
         }
@@ -53,29 +54,15 @@ namespace BeautyEshop.Web.Controllers
 
             foreach (ProductGroup productGroup in productGroups)
             {
-                string url=String.Empty;
-                
+                var url = baseUrl.TrimEnd('/') + BaseViewModelHelper.GetProductCategoryUrl(productGroup);
+                var lastModified = productGroup.SitemapLastModified ?? productGroup.CreationDate;
+
                 if (productGroup.ParentId == null)
-                {
-                    url = baseUrl + "category/" + productGroup.UrlParam;
-                    var encoded = HttpUtility.UrlPathEncode(url);
-                    AddToSiteMap(sm, encoded, 0.6D, Location.eChangeFrequency.monthly , productGroup.SitemapLastModified ?? productGroup.CreationDate);
-                }
+                    AddToSiteMap(sm, url, 0.6D, Location.eChangeFrequency.monthly, lastModified);
                 else if (productGroup.Parent.ParentId == null)
-                {
-                    url =   $"{baseUrl}category/{productGroup.Parent.UrlParam}/{productGroup.UrlParam}";
-                    var encoded = HttpUtility.UrlPathEncode(url);
-                    AddToSiteMap(sm, encoded, 0.7D, Location.eChangeFrequency.weekly, productGroup.SitemapLastModified ?? productGroup.CreationDate);
-                }
+                    AddToSiteMap(sm, url, 0.7D, Location.eChangeFrequency.weekly, lastModified);
                 else
-                {
-                    url = $"{baseUrl}category/{productGroup.Parent.Parent.UrlParam}/{productGroup.Parent.UrlParam}/{productGroup.UrlParam}";
-                    var encoded = HttpUtility.UrlPathEncode(url);
-                    AddToSiteMap(sm, encoded, 0.8D, Location.eChangeFrequency.weekly, productGroup.SitemapLastModified ?? productGroup.CreationDate);
-                }
-
-
-               
+                    AddToSiteMap(sm, url, 0.8D, Location.eChangeFrequency.weekly, lastModified);
             }
         }
         public void BrandSiteMap(Sitemap sm)

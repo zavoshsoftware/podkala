@@ -24,7 +24,7 @@
                     <div class="pk-list-badges">@if (soldOut) { <span class="pk-soldout-badge">ناموجود</span> }@if (discount && product.DiscountPercent > 0) { <span>@product.DiscountPercent.Value.ToString("0")٪ تخفیف</span> }</div>
                 </div>
                 <div class="pk-list-meta">@(product.Brand == null ? "" : product.Brand.Title)</div>
-                <h3><a href="@Url.Action("Details", "Products", new { urlParam = product.UrlParam })">@product.Title</a></h3>
+                <h3><a href="@Url.Content("~" + BaseViewModelHelper.GetProductUrl(product))">@product.Title</a></h3>
                 <div class="pk-list-price-row">
                     <div class="pk-list-price">@if (discount && !soldOut) { <del>@product.AmountStr تومان</del> }@if (!soldOut) { <strong>@price.ToString("N0")</strong><small>تومان</small> }</div>
                     <button class="pk-list-action pk-list-add" type="button" aria-label="@(soldOut ? "ناموجود" : "افزودن به سبد خرید")" disabled="@soldOut">

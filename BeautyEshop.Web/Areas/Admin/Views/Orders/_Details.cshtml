@@ -512,7 +512,7 @@
                                         <tr>
                                             <td>@detail.Product.Barcode</td>
                                             <td>
-                                                <a style="color:#000" href="/product/@detail.Product.Parent.UrlParam">
+                                                <a style="color:#000" href="@BeautyEshop.Web.Helpers.BaseViewModelHelper.GetProductUrl(detail.Product)">
                                                     <img src="@detail.Product.Parent.ImageUrl" style="height: 80px" />
                                                     @detail.Product.Title
                                                 </a>

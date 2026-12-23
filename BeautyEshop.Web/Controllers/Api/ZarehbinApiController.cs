@@ -162,7 +162,7 @@ public class ZarehbinApiController : BaseApiController
 
     private string GenerateProductUrl(Product p)
     {
-        return $"https://podkala.com/product/{p.UrlParam}";
+        return "https://podkala.com" + BeautyEshop.Web.Helpers.BaseViewModelHelper.GetProductUrl(p);
     }
 
     private string BuildAbsoluteUrl(string relativeOrAbsolute)

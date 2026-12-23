@@ -183,14 +183,14 @@ namespace BeautyEshop.Web.Controllers
                     .GetActiveEntites(p => p.ParentId == null &&
                         (p.Title.Contains(searchParam) || p.TitleEn.Contains(searchParam)
                             || p.Brand.Title.Contains(searchParam) || p.Brand.TitleEn.Contains(searchParam))
-                        && p.UrlParam != null && p.UrlParam.Trim() != "", new List<string>())
+                        && p.UrlParam != null && p.UrlParam.Trim() != "", new List<string> { "ProductGroup" })
                     .OrderByDescending(p => p.IsAvailable).ThenByDescending(p => p.Order).ThenBy(p => p.Id)
                     .Take(totalCount).ToList()
                     .Select(p => new LiveSearchItemViewModel
                     {
                         Title = p.Title,
                         ImageUrl = string.IsNullOrWhiteSpace(p.ImageUrl) ? null : Url.Content(p.ImageUrl.Replace('\\', '/')),
-                        Url = Url.Action("Details", "Products", new { urlParam = p.UrlParam })
+                        Url = Url.Content("~" + BaseViewModelHelper.GetProductUrl(p))
                     }).ToList();
 
                 if (products.Any())

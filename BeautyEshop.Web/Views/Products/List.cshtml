@@ -25,7 +25,7 @@
     </nav>
     <p class="eyebrow">فروشگاه پادکالا</p>
     <section class="pk-list-heading" aria-labelledby="pk-list-title">
-        <h2 id="pk-list-title">@heading</h2>
+        <h1 id="pk-list-title">@heading</h1>
         <p>@total.ToString("N0") محصول</p>
     </section>
 
@@ -64,7 +64,7 @@
                         </div>
                     </div>
                     <div class="pk-list-meta"><span>@(product.Brand == null ? "" : product.Brand.Title)</span></div>
-                    <h3><a href="@Url.Action("Details", "Products", new { urlParam = product.UrlParam })">@product.Title</a></h3>
+                    <h3><a href="@Url.Content("~" + BaseViewModelHelper.GetProductUrl(product))">@product.Title</a></h3>
                     <div class="pk-list-price-row">
                         <div class="pk-list-price">
                             @if (discount && !soldOut) { <del>@product.AmountStr تومان</del> }

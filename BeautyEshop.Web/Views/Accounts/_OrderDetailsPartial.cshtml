@@ -81,12 +81,12 @@
                     </div>
                     <div class="order-detail-content">
                         <span class="lable-color">@(Model.OrderDetails[i].Product.Brand?.Title)</span>
-                        <a href="/product/@Model.OrderDetails[i].Product.Parent.UrlParam" class="text-decoration-none text-dark">
+                        <a href="@BaseViewModelHelper.GetProductUrl(Model.OrderDetails[i].Product)" class="text-decoration-none text-dark">
                             <p class="order-details-cart-title">
                                 @Model.OrderDetails[i].Product.Title
                             </p>
                         </a>
-                        <a href="/product/@Model.OrderDetails[i].Product.Parent.UrlParam" class="text-decoration-none text-dark">
+                        <a href="@BaseViewModelHelper.GetProductUrl(Model.OrderDetails[i].Product)" class="text-decoration-none text-dark">
                             <p class="order-details-cart-title">
                                 @Model.OrderDetails[i].Product.TitleEn
                             </p>
@@ -113,12 +113,12 @@
                 </div>
                 <div class="order-detail-content">
                     <span class="lable-color">@(Model.OrderDetails[i].Product.Brand?.Title)</span>
-                    <a href="/product/@Model.OrderDetails[i].Product.Parent.UrlParam" class="text-decoration-none text-dark">
+                    <a href="@BaseViewModelHelper.GetProductUrl(Model.OrderDetails[i].Product)" class="text-decoration-none text-dark">
                         <p class="order-details-cart-title">
                             @Model.OrderDetails[i].Product.Title
                         </p>
                     </a>
-                    <a href="/product/@Model.OrderDetails[i].Product.Parent.UrlParam" class="text-decoration-none text-dark">
+                    <a href="@BaseViewModelHelper.GetProductUrl(Model.OrderDetails[i].Product)" class="text-decoration-none text-dark">
                         <p class="order-details-cart-title">
                             @Model.OrderDetails[i].Product.TitleEn
                         </p>

@@ -10,7 +10,7 @@
     <div class="pk-favorite-grid">
         @foreach (var product in products)
         {
-            var url = Url.Action("Details", "Products", new { urlParam = product.UrlParam });
+            var url = Url.Content("~" + BaseViewModelHelper.GetProductUrl(product));
             var discounted = product.IsInPromotion && product.DiscountAmount.HasValue;
             <article class="pk-list-card pk-favorite-card">
                 <div class="pk-list-photo">

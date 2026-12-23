@@ -92,7 +92,7 @@ namespace BeautyEshop.Web.Controllers.Api
                     price = p.IsInPromotion == true && p.DiscountAmount != null ? Convert.ToInt32(p.DiscountAmount)
                     : Convert.ToInt32(p.Amount),
                     old_price = Convert.ToInt32(p.Amount),
-                    page_url = $"https://podkala.com/product/{p.UrlParam}",
+                    page_url = "https://podkala.com" + BeautyEshop.Web.Helpers.BaseViewModelHelper.GetProductUrl(p),
                     availability = p.IsAvailable && p.Quantity > 0 ? "instock" : ""
                 }).ToList();
 
@@ -117,7 +117,7 @@ namespace BeautyEshop.Web.Controllers.Api
 
         private string GenerateProductUrl(Product p)
         {
-            return $"https://podkala.com/product/{p.UrlParam}";
+            return "https://podkala.com" + BeautyEshop.Web.Helpers.BaseViewModelHelper.GetProductUrl(p);
         }
 
         [HttpGet, Route("products/getproducts")]

@@ -8,7 +8,7 @@
                 {
                     <div class="swiper-slide">
                         <div class="card product-card position-relative">
-                            <a href="/product/@product.UrlParam">
+                            <a href="@BaseViewModelHelper.GetProductUrl(product)">
                                 @if (!string.IsNullOrEmpty(product.ImageUrl))
                                 {
                                     <img src="@product.ImageUrl" class="card-img-top" alt="@product.Title"
@@ -29,7 +29,7 @@
                             <div class="card-body text-center d-flex flex-column justify-content-between">
                                 <div>
                                     <h6 class="card-text text-start">
-                                        <a href="/product/@product.UrlParam">
+                                        <a href="@BaseViewModelHelper.GetProductUrl(product)">
                                             @product.Title
                                         </a>
                                     </h6>

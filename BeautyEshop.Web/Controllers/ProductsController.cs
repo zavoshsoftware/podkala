@@ -25,50 +25,53 @@ namespace BeautyEshop.Web.Controllers
 
         private readonly int _productPagination = Convert.ToInt32(WebConfigurationManager.AppSettings["productPaginationSize"]);
 
+        [Route("product")]
+        public ActionResult List(string sort, int? pageId)
+        {
+            return View(BuildCatalog(_service._product.GetActiveEntites(p => p.ParentId == null,
+                new List<string> { "Brand", "Products", "ProductGroup" }), sort, pageId));
+        }
+
+        // آدرس‌های قدیمی (category و category/parent/child) به product و product/child ریدایرکت دائم می‌شن
         [Route("category/{*path}")]
-        public ActionResult List(string path, string sort, int? pageId)
+        public ActionResult LegacyCategory(string path)
         {
             var levels = (path ?? "").Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries);
             if (levels.Length == 0)
-                return View(BuildCatalog(_service._product.GetActiveEntites(p => p.ParentId == null,
-                    new List<string> { "Brand", "Products", "ProductGroup" }), sort, pageId));
+                return RedirectToNewUrl("/product");
             if (levels.Length > 3)
                 return HttpNotFound();
 
-            ProductGroup group = null;
-            foreach (var level in levels)
-            {
-                var parentId = group?.Id;
-                group = _service._productGroup.GetActiveEntites(g => g.UrlParam == level && g.ParentId == parentId)
-                    .FirstOrDefault();
-                if (group == null)
-                    return levels.Length == 1 ? RedirectToCategory(level) : (ActionResult)HttpNotFound();
-            }
+            var group = FindGroup(levels[levels.Length - 1]);
+            return group == null ? (ActionResult)HttpNotFound()
+                : RedirectToNewUrl(BaseViewModelHelper.GetProductCategoryUrl(group));
+        }
 
-            var products = levels.Length == 3 ? _service._productService.GetProductListLvl3(group.Id)
-                : levels.Length == 2 ? _service._productService.GetProductListLvl2(group.Id)
-                : _service._productService.GetProductListLvl1(group.Id);
-            var result = BuildCatalog(products, sort, pageId);
+        // product/{slug} صفحه‌ی دسته‌بندیه؛ اگه دسته‌ای پیدا نشد، آدرس قدیمی محصوله
+        [Route("product/{urlParam}")]
+        public ActionResult Category(string urlParam, string sort, int? pageId)
+        {
+            var group = FindGroup(urlParam);
+            if (group == null)
+                return Details(null, urlParam);
+
+            // شامل محصولات خود دسته و همه‌ی زیر‌دسته‌ها، مستقل از سطح دسته
+            var result = BuildCatalog(_service._productService.GetProductListLvl1(group.Id), sort, pageId);
             result.ProductGroup = group;
             ViewBag.Title = string.IsNullOrEmpty(group.TitleTag) ? group.Title + " | پادکالا" : group.TitleTag;
             ViewBag.Description = group.MetaDescriptionTag;
-            return View(result);
+            return View("List", result);
         }
 
-        private ActionResult RedirectToCategory(string slug)
+        private ProductGroup FindGroup(string slug)
         {
-            var group = _service._productGroup.GetActiveEntites(g => g.UrlParam == slug && g.ParentId.HasValue,
-                new List<string> { "Parent", "Parent.Parent" }).FirstOrDefault();
-            return group?.Parent == null ? (ActionResult)HttpNotFound() : RedirectToAction("List", new { path = GroupPath(group) });
+            return string.IsNullOrWhiteSpace(slug) ? null
+                : _service._productGroup.GetActiveEntites(g => g.UrlParam == slug).OrderBy(g => g.Id).FirstOrDefault();
         }
 
-        private static string GroupPath(ProductGroup group)
+        private ActionResult RedirectToNewUrl(string url)
         {
-            var parent = group.Parent;
-            if (parent == null)
-                return group.UrlParam;
-            var path = parent.UrlParam + "/" + group.UrlParam;
-            return parent.Parent == null ? path : parent.Parent.UrlParam + "/" + path;
+            return RedirectPermanent(Url.Content("~" + url) + Request.Url.Query);
         }
 
         [HttpGet]
@@ -82,7 +85,7 @@ namespace BeautyEshop.Web.Controllers
                 new List<string> { "Parent", "Parent.Parent" }).FirstOrDefault();
             if (group == null)
                 return RedirectToAction("ListBySearch", new { searchParam = title });
-            return RedirectToAction("List", new { path = GroupPath(group) });
+            return Redirect(Url.Content("~" + BaseViewModelHelper.GetProductCategoryUrl(group)));
         }
 
 
@@ -189,8 +192,8 @@ namespace BeautyEshop.Web.Controllers
 
 
         [HttpGet]
-        [Route("product/{urlParam}")]
-        public ActionResult Details(string urlParam)
+        [Route("product/{category}/{urlParam}")]
+        public ActionResult Details(string category, string urlParam)
         {
             if (string.IsNullOrWhiteSpace(urlParam))
                 return HttpNotFound();
@@ -200,6 +203,12 @@ namespace BeautyEshop.Web.Controllers
                 new List<string> { "Brand", "ProductGroup" }).FirstOrDefault();
             if (product == null)
                 return HttpNotFound();
+
+            // آدرس قدیمی یا دسته‌ی اشتباه به آدرس اصلی محصول ریدایرکت می‌شه
+            var groupSlug = product.ProductGroup?.UrlParam;
+            if (!string.Equals(category ?? "", string.IsNullOrWhiteSpace(groupSlug) ? "" : groupSlug,
+                    StringComparison.OrdinalIgnoreCase))
+                return RedirectToNewUrl(BaseViewModelHelper.GetProductUrl(product));
 
             var children = _service._product.GetActiveEntites(p => p.ParentId == product.Id,
                 new List<string> { "Color" })
@@ -223,7 +232,7 @@ namespace BeautyEshop.Web.Controllers
             };
             ViewBag.Description = product.SeoMetaDesc;
             ViewBag.InstallmentEnabled = IsInstallmentEnabled();
-            return View(result);
+            return View("Details", result);
         }
 
         [HttpGet]
