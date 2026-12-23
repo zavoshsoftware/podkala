@@ -19,6 +19,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewBag.Title</title>
     <meta name="description" content="@ViewBag.Description" />
+    @{ var canonical = BeautyEshop.Web.Helpers.SeoHelper.GetCanonical(ViewContext); }
+    @if (canonical == null)
+    {
+        <meta name="robots" content="noindex, follow" />
+    }
+    else
+    {
+        <link rel="canonical" href="@canonical" />
+        <meta property="og:url" content="@canonical" />
+    }
     <link rel="stylesheet" href="@AssetVersion.Url("~/assets/Site/bootstrap-5.3.3/css/bootstrap.rtl.min.css")" />
     <link rel="stylesheet" href="@AssetVersion.Url("~/assets/Site/css/IransansX-all-fonts.css")" />
     <link rel="stylesheet" href="@AssetVersion.Url("~/assets/Site/css/layout.css")" />

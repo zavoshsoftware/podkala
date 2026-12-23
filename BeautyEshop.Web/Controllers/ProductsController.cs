@@ -58,6 +58,7 @@ namespace BeautyEshop.Web.Controllers
             // شامل محصولات خود دسته و همه‌ی زیر‌دسته‌ها، مستقل از سطح دسته
             var result = BuildCatalog(_service._productService.GetProductListLvl1(group.Id), sort, pageId);
             result.ProductGroup = group;
+            ViewBag.Canonical = BaseViewModelHelper.GetProductCategoryUrl(group);
             ViewBag.Title = string.IsNullOrEmpty(group.TitleTag) ? group.Title + " | پادکالا" : group.TitleTag;
             ViewBag.Description = group.MetaDescriptionTag;
             return View("List", result);
@@ -142,6 +143,7 @@ namespace BeautyEshop.Web.Controllers
             Helpers.ProductHelper productHelper = new Helpers.ProductHelper();
             pageId = Math.Max(1, Math.Min(int.MaxValue / _productPagination, pageId ?? 1));
             ViewBag.PageId = pageId;
+            ViewBag.CanonicalPage = pageId;
             ProductListByBrandViewModel result = new ProductListByBrandViewModel();
             List<_BreadcrumpViewModel> Breadcrump = new List<_BreadcrumpViewModel>();
             Brand oBrand = new Brand();
@@ -234,6 +236,7 @@ namespace BeautyEshop.Web.Controllers
                     p => p.UserId == userId.Value && p.ProductId == product.Id).Any()
             };
             ViewBag.Description = product.SeoMetaDesc;
+            ViewBag.Canonical = BaseViewModelHelper.GetProductUrl(product);
             ViewBag.InstallmentEnabled = IsInstallmentEnabled();
             return View("Details", result);
         }
@@ -281,6 +284,7 @@ namespace BeautyEshop.Web.Controllers
             ViewBag.CatalogTotal = total;
             int lastPage = Math.Max(1, (int)Math.Ceiling(total / (double)_productPagination));
             int page = Math.Min(lastPage, Math.Max(1, pageId ?? 1));
+            ViewBag.CanonicalPage = page;
             return new ProductListViewModel
             {
                 Products = _service._productService.GetSortedProductsQueryable(products, sort)
@@ -384,6 +388,7 @@ namespace BeautyEshop.Web.Controllers
             Helpers.ProductHelper productHelper = new Helpers.ProductHelper();
             pageId = Math.Max(1, Math.Min(int.MaxValue / _productPagination, pageId ?? 1));
             ViewBag.PageId = pageId;
+            ViewBag.CanonicalPage = pageId;
             ProductListByBrandViewModel result = new ProductListByBrandViewModel();
             List<_BreadcrumpViewModel> Breadcrump = new List<_BreadcrumpViewModel>();
 

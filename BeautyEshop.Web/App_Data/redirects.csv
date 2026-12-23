@@ -45,7 +45,10 @@
 /feed,/blog
 /sitemap_index.xml,/seo/sitemap
 /author/*,/blog
-/tag/*,/blog
+/tag/hi-fi,/blog
+/tag/cameras,/blog
+/tag/keybords,/blog
+/tag/desktop,/blog
 /category/مقالات/*,/blog
 /category/gaming,/blog
 /category/hi-fi,/blog

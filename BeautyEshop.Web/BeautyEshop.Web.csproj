@@ -9985,6 +9985,7 @@
     <Compile Include="Controllers\ProductsController.cs" />
     <Compile Include="Controllers\SiteMapGeneratorController.cs" />
     <Compile Include="Helpers\LegacyRedirects.cs" />
+    <Compile Include="Helpers\SeoHelper.cs" />
     <Content Include="App_Data\redirects.csv" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
