@@ -884,6 +884,7 @@
     <Content Include="assets\Admin\assets\images\pngs\new2.jpg" />
     <Content Include="assets\Admin\assets\images\pngs\staticmap.png" />
     <Content Include="assets\Admin\assets\images\reports\GenerateQRCode.png" />
+    <Content Include="assets\Admin\assets\images\reports\podkala-qr.png" />
     <Content Include="assets\Admin\assets\images\svgs\1.svg" />
     <Content Include="assets\Admin\assets\images\svgs\2.svg" />
     <Content Include="assets\Admin\assets\images\svgs\3.svg" />

@@ -44,47 +44,147 @@
             padding: 10px;
         }
 
-        .address-factor-container {
-            border-radius: 10px;
-            border: 1px solid black !important;
-            background-color: white !important;
+        /* برچسب آدرس ۱۰×۱۰ سانتی‌متر؛ اندازه‌ی نمایش و چاپ یکیه */
+        .pk-labels {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4mm;
         }
 
-        hr {
-            border-top: 1px solid black !important;
-            margin: 0 !important;
+        .pk-label {
+            box-sizing: border-box;
+            width: 100mm;
+            height: 99.5mm;
+            padding: 4mm;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            color: black;
+            border: 1px solid black;
+            border-radius: 3mm;
+            font-size: 14px;
+            line-height: 1.7;
+            direction: rtl;
+        }
+
+            .pk-label p {
+                margin: 0;
+                overflow-wrap: anywhere;
+            }
+
+        .pk-label-head {
+            display: flex;
+            direction: ltr;
+            align-items: center;
+            gap: 2mm;
+        }
+
+            .pk-label-head img {
+                width: 23mm;
+                height: 23mm;
+                object-fit: contain;
+                flex: none;
+            }
+
+        .pk-label-store {
+            flex: 1;
+            direction: rtl;
+            text-align: center;
+            font-size: .82em;
+            line-height: 1.6;
+        }
+
+        .pk-label-order {
+            margin: 2mm 0;
+            padding: 1mm 0;
+            border-top: 1px solid black;
+            border-bottom: 1px solid black;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .pk-label-receiver {
+            flex: 1;
+        }
+
+        .pk-label-name {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            column-gap: 4mm;
+        }
+
+        .pk-label-site {
+            padding-top: 1mm;
+            border-top: 1px solid black;
+            text-align: center;
+            font-weight: 900;
         }
 
         .extra-bold {
             font-weight: 900 !important;
             color: black !important;
-            margin-top: 1rem;
         }
 
         @@media print {
-            @if (Model.FactorDetails != null) {
-                <text>
-            @@page {
-                size: A5 landscape;
-                margin: 0;
-                padding:0;
-            }
-            </text>
-                }
-else
-    {
-            <text>
-@@page {
-        margin: 0;
-        }
-</text>
-    }
             body {
                 margin: 0;
                 padding: 0;
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
             }
+        }
+        @if (Model.FactorAddresses != null)
+        {
+            <text>
+        @@page {
+            size: 100mm 100mm;
+            margin: 0;
+        }
+
+        @@media print {
+            /* فقط برچسب‌ها چاپ بشن */
+            .app-header, .app-sidebar, .sidebar-right, #back-to-top, #global-loader, hr {
+                display: none !important;
+            }
+
+            html, body, .page, .page-main, .main-content, .side-app, .main-container, .pk-labels-wrap {
+                display: block !important;
+                width: auto !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: white !important;
+            }
+
+            .pk-labels {
+                display: block;
+            }
+
+            .pk-label {
+                border: 0;
+                border-radius: 0;
+                page-break-inside: avoid;
+                page-break-after: always;
+            }
+
+                .pk-label:last-child {
+                    page-break-after: auto;
+                }
+        }
+            </text>
+        }
+        else if (Model.FactorDetails != null)
+        {
+            <text>
+        @@page {
+            size: A5 landscape;
+            margin: 0;
+            padding: 0;
+        }
+
+        @@media print {
             .full-factor-row {
                 zoom: 0.8;
                 -moz-transform: scale(0.8);
@@ -102,79 +202,19 @@ else
                 .container-fluid * {
                     font-size: 16px;
                 }
+
                 .container-fluid h3 {
                     font-size: 18px;
-                    font-weight:900;
+                    font-weight: 900;
                 }
 
             .row {
                 display: flex;
-                    flex-wrap: wrap;
-                }
-
-            .col-md-4 {
-                flex: 0 0 33.33%;
-                    max-width: 33.33%;
-                padding: 0 !important;
-                margin: 0 !important;
-                    box-sizing: border-box;
-                }
-
-            .col-md-6 {
-                flex: 0 0 50%;
-                    max-width: 50%;
-                padding: 0 !important;
-                margin: 0 !important;
-                    box-sizing: border-box;
-                }
-
-            .address-factor-container {
-                margin: 0 !important;
-                padding: 10px;
-                    page-break-inside: avoid;
-                }
-
-                .address-factor-container > .row {
-                display: block;
-                }
-
-                    .address-factor-container > .row > .col-md-3 {
-                width: 25%;
-                    float: left;
-                    box-sizing: border-box;
-                }
-
-                    .address-factor-container > .row > .col-md-2 {
-                width: 15%;
-                    float: right;
-                    box-sizing: border-box;
-                }
-
-                    .address-factor-container > .row > .col-md-10 {
-                width: 85%;
-                    float: left;
-                    box-sizing: border-box;
-                }
-
-                    .address-factor-container > .row > .col-md-6 {
-                width: 50%;
-                    float: left;
-                    box-sizing: border-box;
-                }
-
-                    .address-factor-container > .row::after {
-                content: "";
-                display: block;
-                clear: both;
-                }
-                .address-factor-container .position-relative .img-fluid {
-                position: relative;
-                top: -2.5rem;
-                }
-            .address-factor-container .position-relative{
-                height:1rem!important;
-                }
+                flex-wrap: wrap;
             }
+        }
+            </text>
+        }
     </style>
 }
 
@@ -228,60 +268,44 @@ else
 <hr />
 
 
-<div class="container-fluid mt-4">
+<div class="container-fluid mt-4 pk-labels-wrap">
     @if (Model.FactorAddresses != null)
     {
-        <div class="row">
+        <div class="pk-labels">
             @foreach (var address in Model.FactorAddresses)
             {
-                <div class="col-md-6">
-                    <div class="address-factor-container p-3">
-                        <div class="row" dir="ltr">
-
-                            <div class="col-md-10">
-                                <p>
-                                    فروشگاه اینترنتی پادکالا
-                                    <br />
-                                    میدان ولیعصر، کوچه ولدی، پلاک ۴۸، درب اداری شمالی مجتمع ولی عصر، طبقه ۶، واحد ۳۶
-                                    <br />
-                                    09360998526
-                                </p>
-                            </div>
-                            <div class="col-md-2 text-center">
-                                <img src="~/assets/Admin/assets/images/reports/GenerateQRCode.png" class="img-fluid" />
-                            </div>
-
-                        </div>
-                        <div class="position-relative">
-                            <img src="/assets/Site/images/zheen-logo.png" class="img-fluid" style="max-width:15%" />
-                        </div>
-                        <hr />
-                        <div class="text-center mb-2 mt-2">
-                            <p style="margin-bottom:0">شناسه سفارش: @address.OrderId</p>
-                        </div>
-                        <hr />
-                        <div style="direction:rtl">
-                            <div class="d-flex">
-                                <p class="w-100">نام گیرنده: <span>@address.ReceiverFullName</span> <span class="mx-5 float-end">موبایل: @address.ReceiverPhoneNumber</span></p>
-                            </div>
-                            @if (!string.IsNullOrEmpty(address.ReceiverAddress))
-                            {
-                                <p><b class="extra-bold">آدرس:</b> @address.ReceiverProvince - @address.ReceiverCity - @address.ReceiverAddress</p>
-                            }
-                            @if (!string.IsNullOrEmpty(address.ReceiverPostalCode))
-                            {
-                                <p><b class="extra-bold">کد پستی:</b> @address.ReceiverPostalCode</p>
-                            }
-                            @if (!string.IsNullOrEmpty(address.ReceiverDescription))
-                            {
-                                <p><b class="extra-bold">توضیحات مشتری:</b> @address.ReceiverDescription</p>
-                            }
-
-
-                        </div>
-                        <hr />
-                        <h6 class="text-center extra-bold">WWW.podkala.com</h6>
+                <div class="pk-label">
+                    <div class="pk-label-head">
+                        <img src="~/assets/Site/images/home/podkalaLogo.png" alt="پادکالا" />
+                        <p class="pk-label-store">
+                            فروشگاه اینترنتی پادکالا
+                            <br />
+                            میدان ولیعصر، کوچه ولدی، پلاک ۴۸، درب اداری شمالی مجتمع ولی عصر، طبقه ۶، واحد ۳۶
+                            <br />
+                            09981763589
+                        </p>
+                        <img src="~/assets/Admin/assets/images/reports/podkala-qr.png" alt="https://podkala.com" />
                     </div>
+                    <div class="pk-label-order">شناسه سفارش: @address.OrderId</div>
+                    <div class="pk-label-receiver">
+                        <p class="pk-label-name">
+                            <span>نام گیرنده: @address.ReceiverFullName</span>
+                            <span>موبایل: @address.ReceiverPhoneNumber</span>
+                        </p>
+                        @if (!string.IsNullOrEmpty(address.ReceiverAddress))
+                        {
+                            <p><b class="extra-bold">آدرس:</b> @address.ReceiverProvince - @address.ReceiverCity - @address.ReceiverAddress</p>
+                        }
+                        @if (!string.IsNullOrEmpty(address.ReceiverPostalCode))
+                        {
+                            <p><b class="extra-bold">کد پستی:</b> @address.ReceiverPostalCode</p>
+                        }
+                        @if (!string.IsNullOrEmpty(address.ReceiverDescription))
+                        {
+                            <p><b class="extra-bold">توضیحات مشتری:</b> @address.ReceiverDescription</p>
+                        }
+                    </div>
+                    <div class="pk-label-site" dir="ltr">WWW.podkala.com</div>
                 </div>
             }
         </div>
@@ -370,5 +394,16 @@ else
         function clearCustomErrorMessage(input) {
             input.setCustomValidity('');
         }
+
+        // اگه متن یه برچسب از ۱۰×۱۰ بیشتر شد، فونتش کوچیک می‌شه تا جا بشه
+        function fitLabels() {
+            document.querySelectorAll('.pk-label').forEach(function (label) {
+                for (var size = 14; size >= 8; size -= 0.5) {
+                    label.style.fontSize = size + 'px';
+                    if (label.scrollHeight <= label.clientHeight) break;
+                }
+            });
+        }
+        window.addEventListener('load', function () { document.fonts.ready.then(fitLabels); });
     </script>
 }
