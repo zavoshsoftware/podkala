@@ -470,6 +470,11 @@ namespace BeautyEshop.Web.Controllers
             return result;
         }
 
+        private static bool CanUseCourier(string cityTitle)
+        {
+            return cityTitle?.Trim() == "تهران";
+        }
+
         private static string NormalizeDigits(string value)
         {
             value = (value ?? "").Trim();
@@ -887,7 +892,8 @@ namespace BeautyEshop.Web.Controllers
                 cityItems.Add(new CityItemViewModel()
                 {
                     Text = city.Title,
-                    Value = city.Id.ToString()
+                    Value = city.Id.ToString(),
+                    CanUseCourier = CanUseCourier(city.Title)
                 });
             }
             return Json(cityItems, JsonRequestBehavior.AllowGet);
@@ -1112,6 +1118,13 @@ namespace BeautyEshop.Web.Controllers
                 long cityId;
                 if (!Int64.TryParse(city, out cityId))
                     return Json("false", JsonRequestBehavior.AllowGet);
+
+                if (immediateDelivery)
+                {
+                    var cityTitle = _service._city.GetActiveEntites(c => c.Id == cityId).Select(c => c.Title).FirstOrDefault();
+                    if (!CanUseCourier(cityTitle))
+                        return Json("invalid-delivery");
+                }
 
                 var gateway = _service._paymentGateway.GetActiveEntites(pg => pg.Summary == bank).FirstOrDefault();
                 if (gateway == null && bank == "digipay" && IsReferredFromDigipay())

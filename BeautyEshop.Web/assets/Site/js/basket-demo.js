@@ -129,11 +129,24 @@
 
     const province = page.querySelector("#checkout-province");
     const city = page.querySelector("#checkout-city");
+    const courier = form.querySelector('[name="immediateDelivery"][value="true"]');
+    function updateCourierAvailability() {
+        courier.disabled = city.disabled || city.selectedOptions[0]?.dataset.courier !== "true";
+        if (courier.disabled && courier.checked) {
+            form.elements.immediateDelivery.value = "false";
+            updateInvoice();
+        }
+    }
+
+    city.addEventListener("input", updateCourierAvailability);
+    city.addEventListener("change", updateCourierAvailability);
+    window.addEventListener("pageshow", updateCourierAvailability);
     let cityRequest = 0;
     province.addEventListener("change", async () => {
         const request = ++cityRequest;
         city.disabled = true;
         city.replaceChildren(new Option("انتخاب شهر", ""));
+        updateCourierAvailability();
         if (!province.value) return;
         try {
             const url = new URL(page.dataset.cities, location.href);
@@ -142,8 +155,14 @@
             if (!response.ok) throw new Error("City request failed");
             const options = await response.json();
             if (request !== cityRequest) return;
-            options.forEach(item => city.add(new Option(item.Text, item.Value)));
+            options.forEach(item => {
+                const option = new Option(item.Text, item.Value);
+                option.dataset.courier = String(item.CanUseCourier);
+                city.add(option);
+            });
+            city.value = "";
             city.disabled = !options.length;
+            updateCourierAvailability();
             checkoutStatus.textContent = options.length ? "" : "شهری برای این استان ثبت نشده است.";
         } catch (_) {
             checkoutStatus.textContent = "دریافت فهرست شهرها انجام نشد.";
@@ -157,6 +176,7 @@
         event.preventDefault();
         const submit = form.querySelector('button[type="submit"]');
         if (submit.disabled) return;
+        updateCourierAvailability();
         if (!city.value || !form.querySelector('[name="bank"]:checked')) {
             checkoutStatus.textContent = "شهر و روش پرداخت را انتخاب کنید.";
             return;
@@ -170,6 +190,8 @@
             }
             if (typeof result === "string" && result.startsWith("nonstock|")) {
                 checkoutStatus.textContent = "موجودی بعضی از کالاهای سبد تغییر کرده است.";
+            } else if (result === "invalid-delivery") {
+                checkoutStatus.textContent = "ارسال با پیک فقط برای شهر تهران امکان‌پذیر است.";
             } else if (result === "invalid-address") {
                 checkoutStatus.textContent = "اطلاعات دریافت‌کننده و کد پستی را بررسی کنید.";
             } else if (result === "unavailable-with-discount") {

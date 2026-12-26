@@ -35,10 +35,10 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             var usersCount = _service._user.ActivteCount();
 
             // تعداد سفارشات امروز
-            var todayOrdersCount = _service._order.ActivteCount(o => o.CreationDate >= todayStart && o.CreationDate <= todayEnd && (o.IsPaid == true && (o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)));
+            var todayOrdersCount = _service._order.ActivteCount(o => o.CreationDate >= todayStart && o.CreationDate <= todayEnd && (o.IsPaid == true && (o.OrderStatus == OrderStatus.Delivered || o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)));
 
             // جمع کل سفارشات امروز
-            var todayTotalOrdersAmount = _service._order.GetActiveEntites(o => o.CreationDate >= todayStart && o.CreationDate <= todayEnd && (o.IsPaid == true && (o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)))?.Sum(o => o.TotalAmount);
+            var todayTotalOrdersAmount = _service._order.GetActiveEntites(o => o.CreationDate >= todayStart && o.CreationDate <= todayEnd && (o.IsPaid == true && (o.OrderStatus == OrderStatus.Delivered || o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)))?.Sum(o => o.TotalAmount);
 
             PersianCalendar persianCalendar = new PersianCalendar();
             DateTime now = DateTime.Now;
@@ -62,7 +62,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
 
             // جمع کل سفارشات این ماه (ماه انتخاب شده)
             var selectedMonthTotalOrdersAmount = _service._order.GetActiveEntites(o => o.CreationDate <= lastDayOfMonth &&
-                o.CreationDate >= firstDayOfMonth && (o.IsPaid == true && (o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)))?
+                o.CreationDate >= firstDayOfMonth && (o.IsPaid == true && (o.OrderStatus == OrderStatus.Delivered || o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)))?
                 .Sum(o => o.TotalAmount);
 
             // محاسبات ماه جاری برای سایر آمار ها (بدون تغییر)
@@ -71,14 +71,14 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             DateTime currentMonthLast = persianCalendar.ToDateTime(persianCurrentYear, persianCurrentMonth, currentMonthLastDay, 23, 59, 59, 999);
 
             var thisMonthTotalOrdersAmount = _service._order.GetActiveEntites(o => o.CreationDate <= currentMonthLast &&
-                o.CreationDate >= currentMonthFirst && (o.IsPaid == true && (o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)))?
+                o.CreationDate >= currentMonthFirst && (o.IsPaid == true && (o.OrderStatus == OrderStatus.Delivered || o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)))?
                 .Sum(o => o.TotalAmount);
 
             // تعداد سفارشات دیروز
-            var yesterdayOrdersCount = _service._order.ActivteCount(o => o.CreationDate >= yesterdayStart && o.CreationDate <= yesterdayEnd && (o.IsPaid == true && (o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)));
+            var yesterdayOrdersCount = _service._order.ActivteCount(o => o.CreationDate >= yesterdayStart && o.CreationDate <= yesterdayEnd && (o.IsPaid == true && (o.OrderStatus == OrderStatus.Delivered || o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)));
 
             // جمع کل سفارشات دیروز
-            var yesterdayTotalOrdersAmount = _service._order.GetActiveEntites(o => o.CreationDate >= yesterdayStart && o.CreationDate <= yesterdayEnd && (o.IsPaid == true && (o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)))?.Sum(o => o.TotalAmount);
+            var yesterdayTotalOrdersAmount = _service._order.GetActiveEntites(o => o.CreationDate >= yesterdayStart && o.CreationDate <= yesterdayEnd && (o.IsPaid == true && (o.OrderStatus == OrderStatus.Delivered || o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)))?.Sum(o => o.TotalAmount);
 
             // ماه گذشته
             int lastMonth = persianCurrentMonth == 1 ? 12 : persianCurrentMonth - 1;
@@ -91,15 +91,15 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
 
             // جمع کل سفارشات ماه گذشته
             var lastMonthTotalOrdersAmount = _service._order.GetActiveEntites(o => o.CreationDate <= lastDayOfLastMonth &&
-                o.CreationDate >= firstDayOfLastMonth && (o.IsPaid == true && (o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)))?.Sum(o => o.TotalAmount);
+                o.CreationDate >= firstDayOfLastMonth && (o.IsPaid == true && (o.OrderStatus == OrderStatus.Delivered || o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)))?.Sum(o => o.TotalAmount);
 
             // تعداد کل سفارشات ماه گذشته
             var lastMonthTotalOrdersCount = _service._order.GetActiveEntites(o => o.CreationDate <= lastDayOfLastMonth &&
-                o.CreationDate >= firstDayOfLastMonth && (o.IsPaid == true && (o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)))?.Count();
+                o.CreationDate >= firstDayOfLastMonth && (o.IsPaid == true && (o.OrderStatus == OrderStatus.Delivered || o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)))?.Count();
 
             // تعداد کل سفارشات این ماه (ماه انتخاب شده)
             var thisMonthTotalOrdersCount = _service._order.GetActiveEntites(o => o.CreationDate <= lastDayOfMonth &&
-                o.CreationDate >= firstDayOfMonth && (o.IsPaid == true && (o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)))?
+                o.CreationDate >= firstDayOfMonth && (o.IsPaid == true && (o.OrderStatus == OrderStatus.Delivered || o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)))?
                 .Count();
 
             // جمع کل هزینه های امروز
@@ -117,7 +117,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             // دیتای نمودار خطی فروش برای ماه انتخاب شده
             var orders = _service._order.GetActiveEntites(o => o.CreationDate <= lastDayOfMonth &&
                                                    o.CreationDate >= firstDayOfMonth &&
-                                                   (o.IsPaid == true && (o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)))
+                                                   (o.IsPaid == true && (o.OrderStatus == OrderStatus.Delivered || o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)))
                            .GroupBy(o => o.CreationDate.Date)
                            .Select(g => new
                            {
@@ -157,7 +157,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
                 });
             }
             // پرفروش ترین محصولات
-            var bestSellingProducts = _service._order.GetActiveEntites(o => (o.IsPaid == true && (o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)))
+            var bestSellingProducts = _service._order.GetActiveEntites(o => (o.IsPaid == true && (o.OrderStatus == OrderStatus.Delivered || o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)))
         .SelectMany(o => o.OrderDetails)
         .GroupBy(od => od.ProductId)
         .Select(g => new BestSellingProduct
@@ -175,7 +175,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
         .ToList();
 
             // برترین مشتریان
-            var topCustomers = _service._order.GetActiveEntites(o => (o.IsPaid == true && (o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)))
+            var topCustomers = _service._order.GetActiveEntites(o => (o.IsPaid == true && (o.OrderStatus == OrderStatus.Delivered || o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend)))
         .GroupBy(o => o.UserId)
         .Select(g => new
         {
@@ -202,7 +202,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             // گرفتن سفارشات پرداخت‌شده برای تفکیک
             var paidOrders = _service._order.GetActiveEntites(o =>
                 o.IsPaid == true &&
-                (o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend));
+                (o.OrderStatus == OrderStatus.Delivered || o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend));
 
             // محاسبه مجموع کل مبلغ سفارشات
             decimal totalAmountSum = paidOrders.Sum(o => o.TotalAmount);
@@ -449,7 +449,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             var toDate = string.IsNullOrEmpty(toDateText) ? tomorrow : DateConvertor.ToGregorianDate(toDateText);
 
             // سفارشات بر اساس تاریخ انتخاب شده
-            var ordersInDateRange = _service._order.GetActiveEntites(o => o.CreationDate >= fromDate && o.CreationDate <= toDate && (o.IsPaid == true || o.OrderStatus == OrderStatus.Sent));
+            var ordersInDateRange = _service._order.GetActiveEntites(o => o.CreationDate >= fromDate && o.CreationDate <= toDate && (o.IsPaid == true || o.OrderStatus == OrderStatus.Delivered || o.OrderStatus == OrderStatus.Sent || o.OrderStatus == OrderStatus.InProgress || o.OrderStatus == OrderStatus.ReadyToSend));
             var ordersCount = ordersInDateRange.Count();
             var totalOrdersAmount = ordersInDateRange.Sum(o => o.TotalAmount);
             var totalProductsCount = ordersInDateRange.SelectMany(o => o.OrderDetails).Sum(od => od.Quantity);

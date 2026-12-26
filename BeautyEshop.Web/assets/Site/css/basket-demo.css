@@ -470,6 +470,11 @@
         accent-color: #c84321;
     }
 
+    .pk-checkout-choice:has(input:disabled) {
+        color: #737b86;
+        cursor: not-allowed;
+    }
+
     .pk-checkout-choice:has(:checked) {
         border-color: #c84321;
         background: #fff6f1;
