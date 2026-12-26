@@ -504,36 +504,23 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
 
         public ActionResult ManualOrder()
         {
-            ManualOrderViewModel result = new ManualOrderViewModel()
-            {
+            return View(GetManualOrderForm());
+        }
 
-                Products = new SelectList(_service._product
-        .GetAll(p => p.ParentId != null)
-        .Select(p => new
+        private ManualOrderViewModel GetManualOrderForm()
         {
-            Id = p.Id,
-            Title = p.Title + " " + (p.Color != null ? p.Color.Title : "بی‌رنگ")
-        })
-        .ToList(), "Id", "Title"),
-                Cities = new SelectList(_service._city
-        .GetActiveEntites()
-        .Select(p => new
-        {
-            Id = p.Id,
-            Title = p.Title + "  استان:" + (p.Province.Title)
-        })
-        .ToList(), "Id", "Title"),
-                DiscountCodes = new SelectList(_service._discountcode
-        .GetAll()
-        .Select(p => new
-        {
-            Id = p.Id,
-            Title = p.Code
-        })
-        .ToList(), "Id", "Title")
+            return new ManualOrderViewModel
+            {
+                OrderDateText = DateConvertor.ToPersianDate(DateTime.Today),
+                PaymentGateways = new SelectList(_service._paymentGateway.GetAll()
+                    .OrderBy(g => g.Order).ThenBy(g => g.Id), "Id", "Title"),
+                OrderTypes = GetOrderTypes(),
+                Products = new SelectList(_service._product.GetAll(p => p.ParentId != null)
+                    .Select(p => new { p.Id, Title = p.Title + " " + (p.Color != null ? p.Color.Title : "بی‌رنگ") }), "Id", "Title"),
+                Cities = new SelectList(_service._city.GetActiveEntites()
+                    .Select(p => new { p.Id, Title = p.Title + "  استان:" + p.Province.Title }), "Id", "Title"),
+                DiscountCodes = new SelectList(_service._discountcode.GetAll(), "Id", "Code")
             };
-            result.OrderTypes = GetOrderTypes();
-            return View(result);
         }
 
         public HashSet<string> GetUsersCode()
@@ -551,36 +538,41 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
 
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult ManualOrder(ManualOrderViewModel input)
         {
-            ManualOrderViewModel result = new ManualOrderViewModel()
+            var result = GetManualOrderForm();
+            result.OrderDateText = input.OrderDateText;
+            DateTime orderDate;
+            try
             {
-                OrderTypes = GetOrderTypes(),
-                Products = new SelectList(_service._product
-        .GetAll(p => p.ParentId != null)
-        .Select(p => new
-        {
-            Id = p.Id,
-            Title = p.Title + " " + (p.Color != null ? p.Color.Title : "بی‌رنگ")
-        })
-        .ToList(), "Id", "Title"),
-                Cities = new SelectList(_service._city
-        .GetActiveEntites()
-        .Select(p => new
-        {
-            Id = p.Id,
-            Title = p.Title + "  استان:" + (p.Province.Title)
-        })
-        .ToList(), "Id", "Title"),
-                DiscountCodes = new SelectList(_service._discountcode
-        .GetAll()
-        .Select(p => new
-        {
-            Id = p.Id,
-            Title = p.Code
-        })
-        .ToList(), "Id", "Title")
-            };
+                var dateText = input.OrderDateText ?? "";
+                for (int digit = 0; digit < 10; digit++)
+                    dateText = dateText.Replace((char)('۰' + digit), (char)('0' + digit))
+                        .Replace((char)('٠' + digit), (char)('0' + digit));
+                orderDate = DateConvertor.ToGregorianDate(dateText.Trim()).Add(DateTime.Now.TimeOfDay);
+                if (orderDate.Year < 1753) throw new ArgumentOutOfRangeException();
+            }
+            catch (ArgumentException)
+            {
+                ModelState.AddModelError("OrderDateText", "تاریخ سفارش را از تقویم انتخاب کنید.");
+                return View(result);
+            }
+
+            var gateway = _service._paymentGateway.FirstOrDefault(g => g.Id == input.PaymentGatewayId);
+            if (gateway == null)
+            {
+                ModelState.AddModelError("PaymentGatewayId", "درگاه پرداخت معتبر انتخاب کنید.");
+                return View(result);
+            }
+            var isSnapp = gateway.Summary == "snapp";
+            if (isSnapp && !_service._costType.Any(t => t.Id == 2))
+            {
+                ViewBag.SuccessSave = false;
+                ViewBag.ErrorMessage = "نوع هزینهٔ کارمزد اسنپ با شناسهٔ ۲ تعریف نشده است.";
+                return View(result);
+            }
+
             if (input.IsTapsi == true)
             { 
                 input.PhoneNumber = "09360998526";
@@ -641,7 +633,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             }
 
             //ManualOrderReturn orders = CreateOrder(GetProductInBasket(input.SelectedProduct));
-            ManualOrderReturn orders = CreateOrder(input.SelectedProducts);
+            ManualOrderReturn orders = CreateOrder(input.SelectedProducts, orderDate);
             try
             {
                 orders.Order.Address = input.Address;
@@ -672,7 +664,6 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
                     orders.Order.OrderStatus = OrderStatus.InProgress;
                 }
                 orders.Order.SaleReferenceId = "manual";
-                //orders.Order.PaymentDate = DateTime.Now;
                 orders.Order.UserId = user.Id;
                 orders.Order.DiscountAmount = 0;
                 if (input.DiscountCodeId != null)
@@ -688,24 +679,13 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
 
                 orders.Order.OrderType = input.OrderType;
 
-                if (input.OrderType == OrderType.TapsiShop)
-                {
-                    orders.Order.PaymentGatewayId = 3;
-                }
-                else if (input.OrderType == OrderType.SnapShop)
-                {
-                    orders.Order.PaymentGatewayId = 5;
-                }
-                else
-                {
-                    orders.Order.PaymentGatewayId = 4;
+                orders.Order.PaymentGatewayId = gateway.Id;
+                orders.Order.PaymentDate = orderDate;
+                if (isSnapp)
+                    orders.Order.Costs.Add(Cost.CreateSnappCommission(totalAmount, orderDate));
 
-                }
-                // اگر این درگاه در دیتابیس تعریف نشده باشد، ذخیره‌ی سفارش به خاطر کلید خارجی شکست می‌خورد
-                if (_service._paymentGateway.GetById(orders.Order.PaymentGatewayId.Value) == null)
-                    orders.Order.PaymentGatewayId = null;
-
-                if (!_service._order.Add(orders.Order).Success)
+                orders.Order.OrderDetails = orders.OrderDetails;
+                if (!_service._order.Add(orders.Order, orderDate).Success)
                 {
                     // قبل از کم کردن موجودی و ثبت هزینه متوقف می‌شویم
                     ViewBag.SuccessSave = false;
@@ -760,9 +740,6 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
                     orderUser.FullName,
                             orders.Order.CreationDateStr);
                     }
-                    orderDetail.OrderId = orders.Order.Id;
-                    orderDetail.IsDeleted = false;
-                    _service._orderDetail.Add(orderDetail);
 
                     var product = _service._product.GetById(orderDetail.ProductId);
                     if (product != null)
@@ -806,12 +783,14 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
                 return View(result);
             }
 
+            ModelState.Clear();
+            result.OrderDateText = DateConvertor.ToPersianDate(DateTime.Today);
             ViewBag.SuccessSave = true;
             return View(result);
         }
 
 
-        public ManualOrderReturn CreateOrder(List<ManualOrderProduct> productsInCart)
+        private ManualOrderReturn CreateOrder(List<ManualOrderProduct> productsInCart, DateTime orderDate)
         {
             ManualOrderReturn manualOrderReturn = new ManualOrderReturn();
             Order order = new Order();
@@ -819,7 +798,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             order.IsActive = true;
             order.IsDeleted = false;
             order.IsPaid = true;
-            order.CreationDate = DateTime.Now;
+            order.CreationDate = orderDate;
             order.OrderStatus = OrderStatus.InProgress;
             order.IsManual = true;
             order.SubAmount = GetManualOrderAmount(productsInCart);
@@ -831,7 +810,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
                 orderDetail.ProductId = product.ProductId;
                 orderDetail.IsActive = true;
                 orderDetail.IsDeleted = false;
-                orderDetail.CreationDate = DateTime.Now;
+                orderDetail.CreationDate = orderDate;
                 orderDetail.Quantity = product.Quantity;
                 orderDetail.Amount = product.Price;
                 orderDetail.RowAmount = orderDetail.Amount * orderDetail.Quantity;

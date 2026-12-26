@@ -158,10 +158,15 @@ namespace Service.Service
 
         public OperationResponse Add(TEntity entity)
         {
+            return Add(entity, DateTime.Now);
+        }
+
+        public OperationResponse Add(TEntity entity, DateTime creationDate)
+        {
             try
             {
                 entity.IsDeleted = false;
-                entity.CreationDate = DateTime.Now;
+                entity.CreationDate = creationDate;
 
                 _dbSet.Add(entity);
                 Save();

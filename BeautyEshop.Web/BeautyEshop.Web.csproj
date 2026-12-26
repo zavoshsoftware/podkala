@@ -1399,6 +1399,9 @@
     <Content Include="assets\Site\bootstrap-5.3.3\css\select2-bootstrap-5-theme.min.css" />
     <Content Include="assets\Site\bootstrap-5.3.3\js\bootstrap.min.js" />
     <Content Include="assets\Site\css\layout.css" />
+    <Content Include="assets\Site\images\favicon-32.png" />
+    <Content Include="assets\Site\images\favicon-192.png" />
+    <Content Include="assets\Site\images\favicon-180.png" />
     <Content Include="assets\Site\images\home\hero-abstract.png" />
     <Content Include="assets\Site\images\products\01-1.jpg" />
     <Content Include="assets\Site\images\products\1.png" />

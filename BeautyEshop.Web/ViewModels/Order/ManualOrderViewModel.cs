@@ -13,6 +13,13 @@ namespace BeautyEshop.Web.ViewModels.Order
     public class ManualOrderViewModel
     {
         public List<ManualOrderProduct> SelectedProducts { get; set; }
+        [Display(Name = "تاریخ سفارش")]
+        [Required(ErrorMessage = "تاریخ سفارش را انتخاب کنید.")]
+        public string OrderDateText { get; set; }
+        [Display(Name = "درگاه پرداخت")]
+        [Required(ErrorMessage = "درگاه پرداخت را انتخاب کنید.")]
+        public long? PaymentGatewayId { get; set; }
+        public SelectList PaymentGateways { get; set; }
         [Display(Name = "کد پستی")]
         public string PostalCode { get; set; }
         [Display(Name = "آدرس")]

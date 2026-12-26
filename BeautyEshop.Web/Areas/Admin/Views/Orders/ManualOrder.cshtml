@@ -7,6 +7,7 @@
 
 @section styles{
     <link href="~/assets/Admin/assets/css/select2.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/assets/Admin/css/jalalidatepicker.min.css" />
     <style>
         .alert-success {
             color: black;
@@ -48,6 +49,20 @@
     @Html.ValidationSummary(true)
 
     @Html.HiddenFor(model => model.IsTapsi, new { id = "IsTapsi" })
+    <div class="form-group">
+        @Html.LabelFor(model => model.OrderDateText, new { @class = "control-label col-md-2" })
+        <div class="col-md-10">
+            <input type="text" id="OrderDateText" name="OrderDateText" value="@Model.OrderDateText" class="form-control w-50" data-jdp autocomplete="off" required />
+            @Html.ValidationMessageFor(model => model.OrderDateText)
+        </div>
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(model => model.PaymentGatewayId, new { @class = "control-label col-md-2" })
+        <div class="col-md-10">
+            @Html.DropDownListFor(model => model.PaymentGatewayId, Model.PaymentGateways, "انتخاب درگاه پرداخت", new { @class = "form-control w-50", required = "required" })
+            @Html.ValidationMessageFor(model => model.PaymentGatewayId)
+        </div>
+    </div>
     <div class="form-group">
         @Html.LabelFor(model => model.FirstName, new { @class = "control-label col-md-2" })
         <div class="col-md-10">
@@ -165,8 +180,10 @@
 
 @section scripts{
     <script src="~/assets/Admin/assets/js/select2.js"></script>
+    <script src="~/assets/Admin/js/jalalidatepicker.min.js"></script>
     <script>
         $(document).ready(function () {
+            jalaliDatepicker.startWatch();
             $('#ProductId').select2({
                 dir: "rtl"
             });
@@ -259,6 +276,7 @@
             }
         }
         function SubmitManualOrder() {
+            if (!document.getElementById("manual-order-form").reportValidity()) return;
             if (selectedProducts.length < 1) {
                 alert("لطفا محصول یا محصولات مورد نظر خود را انتخاب کنید");
                 return;

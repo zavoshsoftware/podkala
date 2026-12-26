@@ -16,6 +16,7 @@ namespace Service.IService
         IEnumerable<TEntity> GetAll(params Expression<Func<TEntity, object>>[] includes);
         TEntity GetById(long id, bool include = false);
         OperationResponse Add(TEntity entity);
+        OperationResponse Add(TEntity entity, DateTime creationDate);
         OperationResponse Add(IEnumerable<TEntity> entities);
         OperationResponse Update(TEntity entity);
         void Delete(Expression<Func<TEntity, bool>> where);

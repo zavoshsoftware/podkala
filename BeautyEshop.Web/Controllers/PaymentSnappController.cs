@@ -398,19 +398,8 @@ namespace BeautyEshop.Web.Controllers
                 }
      
 
-                //add snappCost
-                Cost cost = new Cost()
-                {
-                    Amount = order.TotalAmount * 0.11m,
-                    CreationDate = DateTime.Now,
-                    CostDate = DateTime.Now,
-                    CostTypeId = 2,
-                    IsActive = true,
-                    IsDeleted = false,
-                    Title = "کارمزد اسنپ",
-                    OrderId = order.Id
-                };
-
+                var cost = Cost.CreateSnappCommission(order.TotalAmount, DateTime.Now);
+                cost.OrderId = order.Id;
                 _service._cost.Add(cost);
 
                 var user = _service._user.GetById(order.UserId);

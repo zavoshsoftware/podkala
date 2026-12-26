@@ -11,6 +11,20 @@ namespace BeautyEshop.Models.Entities.Cost
 {
     public class Cost : BaseEntity
     {
+        public static Cost CreateSnappCommission(decimal totalAmount, DateTime costDate)
+        {
+            return new Cost
+            {
+                Amount = totalAmount * 0.11m,
+                CreationDate = DateTime.Now,
+                CostDate = costDate,
+                CostTypeId = 2,
+                IsActive = true,
+                IsDeleted = false,
+                Title = "کارمزد اسنپ"
+            };
+        }
+
         [Display(Name = "عنوان")]
         public string Title { get; set; }
         [Display(Name = "نوع هزینه")]
