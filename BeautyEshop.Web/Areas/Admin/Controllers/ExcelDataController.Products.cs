@@ -85,7 +85,6 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             var groups = db.ProductGroups.Where(g => g.IsActive && !g.IsDeleted).ToList();
             var brands = db.Brands.Where(b => b.IsActive && !b.IsDeleted).ToList();
             var colors = db.Colors.Where(c => c.IsActive && !c.IsDeleted).ToList();
-            var tags = db.Tags.Where(t => t.IsActive && !t.IsDeleted).ToList();
             var now = DateTime.Now;
             foreach (var row in rows)
             {
@@ -95,10 +94,10 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
                     var parent = parents[product.ParentId.Value];
                     product.ProductGroupId = parent.ProductGroupId;
                     product.BrandId = parent.BrandId;
-                    var color = colors.FirstOrDefault(c => c.Title == row.Option);
+                    var color = colors.FirstOrDefault(c => c.Title == product.Title);
                     if (color == null)
                     {
-                        color = new Color { Title = row.Option, IsActive = true, CreationDate = now };
+                        color = new Color { Title = product.Title, IsActive = true, CreationDate = now };
                         colors.Add(color);
                     }
                     product.Color = color;
@@ -107,17 +106,6 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
                 {
                     product.ProductGroupId = groups.FirstOrDefault(g => g.Title == row.Group)?.Id;
                     product.BrandId = brands.FirstOrDefault(b => b.Title == row.Brand)?.Id;
-                }
-
-                foreach (var title in row.Tags)
-                {
-                    var tag = tags.FirstOrDefault(t => t.Title == title);
-                    if (tag == null)
-                    {
-                        tag = new Tag { Title = title, IsActive = true, CreationDate = now };
-                        tags.Add(tag);
-                    }
-                    product.ProductTags.Add(new ProductTag { Tag = tag, CreationDate = now, IsActive = true });
                 }
             }
             db.Products.AddRange(rows.Select(r => r.Product));
@@ -144,8 +132,8 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             using (var workbook = new XLWorkbook(stream))
             {
                 var sheet = workbook.Worksheets.FirstOrDefault();
-                if (sheet == null || sheet.Row(1).LastCellUsed()?.Address.ColumnNumber != 79)
-                    throw new InvalidDataException("ردیف اول باید مانند نمونه ۷۹ ستون از A تا CA داشته باشد.");
+                if (sheet == null || sheet.LastColumnUsed()?.ColumnNumber() > 8)
+                    throw new InvalidDataException("فایل باید مطابق نمونه فقط شامل ستون‌های A تا H باشد.");
 
                 foreach (var row in sheet.RowsUsed().Where(r => r.RowNumber() > 1))
                 {
@@ -156,25 +144,25 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
                     if (!child && type != "والد" && type != "simple")
                         throw new InvalidDataException($"ردیف {number} — نوع محصول باید والد یا فرزند باشد.");
 
-                    var title = read(4);
+                    var title = read(2);
                     if (title.Length == 0 || title.Length > 500)
                         throw new InvalidDataException($"ردیف {number} — نام محصول باید بین ۱ تا ۵۰۰ حرف باشد.");
 
                     long? parentId = null;
                     if (child)
                     {
-                        var id = NormalizeProductNumber(read(15));
+                        var id = NormalizeProductNumber(read(7));
                         if (id.StartsWith("id:", StringComparison.OrdinalIgnoreCase)) id = id.Substring(3).Trim();
                         if (!long.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var value) || value <= 0)
-                            throw new InvalidDataException($"ردیف {number} — شناسهٔ عددی محصول مادر را در ستون O وارد کنید.");
+                            throw new InvalidDataException($"ردیف {number} — شناسهٔ عددی محصول مادر را در ستون G وارد کنید.");
                         parentId = value;
                     }
-                    else if (read(15) != "")
-                        throw new InvalidDataException($"ردیف {number} — برای والد، ستون مادر (O) باید خالی باشد.");
+                    else if (read(7) != "")
+                        throw new InvalidDataException($"ردیف {number} — برای والد، ستون مادر (G) باید خالی باشد.");
 
-                    var quantity = ReadProductNumber(read(6), number, "موجودی") ?? 0;
-                    var price = ReadProductNumber(read(12), number, "قیمت عادی");
-                    var sale = ReadProductNumber(read(11), number, "قیمت فروش ویژه");
+                    var quantity = ReadProductNumber(read(3), number, "موجودی") ?? 0;
+                    var price = ReadProductNumber(read(5), number, "قیمت عادی");
+                    var sale = ReadProductNumber(read(4), number, "قیمت فروش ویژه");
                     if (quantity > int.MaxValue || quantity != decimal.Truncate(quantity))
                         throw new InvalidDataException($"ردیف {number} — موجودی باید عدد صحیح باشد.");
                     if (!price.HasValue || sale > price)
@@ -184,7 +172,6 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
                     {
                         Title = title,
                         UrlParam = "product-" + Guid.NewGuid().ToString("N"),
-                        Barcode = read(3) != "" ? read(3) : read(2),
                         ParentId = parentId,
                         Quantity = quantity,
                         IsAvailable = quantity > 0,
@@ -195,38 +182,15 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
                         IsActive = true,
                         IsDeleted = false,
                         CreationDate = now,
-                        SitemapLastModified = now,
-                        SeoTitleTag = read(77),
-                        SeoMetaDesc = read(78)
+                        SitemapLastModified = now
                     };
 
-                    var options = new List<string>();
-                    // Eight attribute blocks start at AB. Three more follow the WordPress metadata at BM.
-                    foreach (var column in new[] { 28, 32, 36, 40, 44, 48, 52, 56, 65, 69, 73 })
-                    {
-                        var key = read(column);
-                        var value = read(column + 1);
-                        if (value == "") continue;
-                        if (child) options.Add(value);
-                        if (key == "") continue;
-                        var visible = ReadProductFlag(read(column + 2), number);
-                        if (key.Length > 500 || value.Length > 500)
-                            throw new InvalidDataException($"ردیف {number} — نام یا مقدار ویژگی بیش از ۵۰۰ حرف است.");
-                        product.ProductSpecs.Add(new ProductSpec { Key = key, Value = value, IsActive = visible, CreationDate = now });
-                    }
-
-                    var option = options.Count > 0 ? String.Join(" / ", options) : title;
-                    var tags = read(14).Split(',', '،').Select(t => t.Trim()).Where(t => t != "").Distinct().ToList();
-                    if (option.Length > 500 || tags.Any(t => t.Length > 500) || product.SeoTitleTag.Length > 500 || product.SeoMetaDesc.Length > 1500)
-                        throw new InvalidDataException($"ردیف {number} — طول عنوان تنوع، برچسب یا اطلاعات سئو بیش از حد مجاز است.");
                     rows.Add(new NewProductRow
                     {
                         Number = number,
                         Product = product,
-                        Group = read(13).Split(',')[0].Split('>').Last().Trim(),
-                        Brand = read(17).Split(',')[0].Trim(),
-                        Option = option,
-                        Tags = tags
+                        Group = read(6).Split(',')[0].Split('>').Last().Trim(),
+                        Brand = read(8).Split(',')[0].Trim()
                     });
                 }
             }
@@ -251,27 +215,12 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             return amount;
         }
 
-        private static bool ReadProductFlag(string text, int row)
-        {
-            switch (NormalizeProductNumber(text))
-            {
-                case "":
-                case "بله":
-                case "1": return true;
-                case "خیر":
-                case "0": return false;
-                default: throw new InvalidDataException($"ردیف {row} — نمایان بودن ویژگی باید بله یا خیر باشد.");
-            }
-        }
-
         private class NewProductRow
         {
             public int Number { get; set; }
             public Product Product { get; set; }
             public string Group { get; set; }
             public string Brand { get; set; }
-            public string Option { get; set; }
-            public List<string> Tags { get; set; }
         }
     }
 }
