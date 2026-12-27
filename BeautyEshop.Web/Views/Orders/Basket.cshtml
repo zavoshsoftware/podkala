@@ -1,8 +1,8 @@
-﻿@model IList<BeautyEshop.Web.ViewModels.Order.ProductInCart>
+﻿@model BeautyEshop.Web.ViewModels.Order.CartViewModel
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewBag.Title = "سبد خرید | پادکالا";
-    var items = Model.Select(line =>
+    var items = Model.Products.Select(line =>
     {
         var product = line.Product;
         var parent = product.Parent;
@@ -21,15 +21,12 @@
             Stock = product.IsAvailable ? product.Quantity : 0m
         };
     }).ToList();
-    var provinces = (IEnumerable<SelectListItem>)ViewBag.Provinces;
+    var provinces = Model.Provinces;
     var checkoutUrl = Url.Action("Basket", "Orders") + "?step=checkout";
     var loginUrl = Url.Action("Login", "Accounts", new { returnUrl = checkoutUrl });
-    var checkoutCustomer = ViewBag.CheckoutCustomer as BeautyEshop.Models.Entities.User.User;
-    var installmentEnabled = ViewBag.InstallmentEnabled == true;
-    var onlineEnabled = ViewBag.OnlinePaymentEnabled == true;
-    var digipayEnabled = ViewBag.DigipayEnabled == true;
-    var zibalEnabled = ViewBag.ZibalEnabled == true;
-    var paymentAvailable = installmentEnabled || onlineEnabled || digipayEnabled || zibalEnabled;
+    var checkoutCustomer = Model.CheckoutCustomer;
+    var paymentAvailable = Model.PaymentGateways.Any();
+    var hasSnapp = Model.PaymentGateways.Any(g => g.Summary == "snapp");
 }
 
 @section Styles {
@@ -107,7 +104,7 @@
                 <div class="pk-basket-payable"><dt>مبلغ قابل پرداخت</dt><dd data-basket-total></dd></div>
             </dl>
             <button type="button" class="pk-basket-primary" data-basket-continue>ادامه و تکمیل سفارش</button>
-            @if (ViewBag.InstallmentEnabled == true) { <p class="pk-basket-installment"><span>پرداخت با اسنپ‌پی</span><strong data-basket-installment></strong></p> }
+            @if (hasSnapp) { <p class="pk-basket-installment" hidden><span data-snapp-title></span><strong data-basket-installment></strong></p> }
             <form class="pk-basket-discount">
                 <label for="basket-discount">کد تخفیف</label>
                 <div>
@@ -146,11 +143,23 @@
             </fieldset>
             <fieldset>
                 <legend>روش پرداخت</legend>
-                @if (installmentEnabled) { <label class="pk-checkout-choice"><input type="radio" name="bank" value="snapp" checked="@(!onlineEnabled)" required /> اسنپ‌پی <small class="pk-checkout-payment-note">۴ قسط ماهانه بدون کارمزد</small></label> }
-                @if (onlineEnabled) { <label class="pk-checkout-choice"><input type="radio" name="bank" value="zarinpal" checked required /> پرداخت آنلاین</label> }
-                @if (zibalEnabled) { <label class="pk-checkout-choice"><input type="radio" name="bank" value="zibal" checked="@(!onlineEnabled && !installmentEnabled)" required /> پرداخت آنلاین زیبال</label> }
-                @if (digipayEnabled) { <label class="pk-checkout-choice"><input type="radio" name="bank" value="digipay" checked="@(!onlineEnabled && !installmentEnabled && !zibalEnabled)" required /> دیجی‌پی</label> }
-                @if (!paymentAvailable) { <p class="pk-basket-status">در حال حاضر روش پرداخت فعالی ثبت نشده است.</p> }
+                @foreach (var gateway in Model.PaymentGateways)
+                {
+                    var isSnapp = gateway.Summary == "snapp";
+                    <label class="pk-checkout-choice" hidden="@isSnapp">
+                        <input type="radio" name="bank" value="@gateway.Summary" checked="@(gateway == Model.PaymentGateways.First())" disabled="@isSnapp" required />
+                        @if (!string.IsNullOrWhiteSpace(gateway.ImageUrl))
+                        {
+                            <img src="@Url.Content(gateway.ImageUrl.Trim().Replace('\\', '/'))" alt="" width="32" height="32" />
+                        }
+                        @gateway.Title
+                        @if (isSnapp)
+                        {
+                            <small class="pk-checkout-payment-note" data-snapp-url="@Url.Action("GetSnappPayDescription", "PaymentSnapp")"></small>
+                        }
+                    </label>
+                }
+                <p class="pk-basket-status" data-no-gateway hidden="@paymentAvailable">در حال حاضر روش پرداخت فعالی ثبت نشده است.</p>
             </fieldset>
             <div class="pk-checkout-actions">
                 <button type="submit" class="pk-basket-primary" disabled="@(!paymentAvailable)">ثبت سفارش</button>
@@ -174,7 +183,7 @@
     </section>
     <div data-basket-suggestions>
         <hr class="pk-basket-divider" />
-        @Html.Partial("_RelatedProductCards", (IEnumerable<BeautyEshop.Models.Entities.Product.Product>)ViewBag.Suggestions)
+        @Html.Partial("_RelatedProductCards", Model.RelatedProducts)
         <p class="pk-list-toast m-0" data-basket-suggestion-status role="status"></p>
     </div>
 </div>

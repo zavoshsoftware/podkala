@@ -40,7 +40,7 @@ namespace BeautyEshop.Models.Entities.Payment
         { 
             get 
             {
-                return IsAvailableWithWallet == false ? "بله" : "خیر";
+                return IsAvailableWithWallet == true ? "بله" : "خیر";
             } 
         }
     }
