@@ -555,6 +555,19 @@
         height: auto;
     }
 
+    /* لینک‌های داخل متن با رنگ متفاوت؛ * برای لینکی که ادیتور داخلش رنگ جدا گذاشته */
+    .pk-group-content a,
+    .pk-group-content a * {
+        color: #1d4ed8 !important;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+        .pk-group-content a:hover,
+        .pk-group-content a:hover * {
+            color: #c2410c !important;
+        }
+
     .pk-group-content > :last-child {
         margin-bottom: 0;
     }
