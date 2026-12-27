@@ -1,0 +1,40 @@
+﻿@model BeautyEshop.Web.ViewModels.Admin.UploadFile
+@{
+    ViewBag.Title = "افزودن محصولات با اکسل";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<h2>@ViewBag.Title</h2>
+<div class="card">
+    <div class="card-body">
+        <p><a href="@Url.Content("~/assets/Admin/assets/excel/product import.xlsx")" download>دانلود نمونه فایل اکسل محصولات</a></p>
+        <p class="text-danger"><strong>محصول والد باید پیش از بارگذاری فایل فرزندان در سایت ثبت شده باشد. نمی‌توانید والد و فرزند همان والد را با یک فایل ایجاد کنید.</strong></p>
+        <p>ابتدا والدها را ثبت کنید. سپس شناسهٔ هر والد را از فهرست محصولات بردارید و در ستون مادر (O) ردیف فرزند وارد کنید. عدد ۱۰۰۰۰ در نمونه صرفاً مثال است.</p>
+        <p>هر بار ثبت، محصول جدید می‌سازد. عنوان ستون‌ها قابل تغییر است. ترتیب ۷۹ ستون را حفظ کنید و اطلاعات را از ردیف دوم برگهٔ اول وارد کنید.</p>
+        <ul>
+            <li>در ستون A برای والد «والد» یا simple و برای فرزند «فرزند» یا variation بنویسید. ستون مادر را برای والد خالی بگذارید.</li>
+            <li>نام در ستون D، موجودی در F و قیمت عادی به تومان در L است. موجودی خالی یا صفر به معنی ناموجود است.</li>
+            <li>برای فروش ویژه، قیمت را در K وارد کنید. ستون E در تعیین فروش ویژه اثری ندارد. برای نمایان بودن ویژگی‌ها «بله» یا «خیر» وارد کنید.</li>
+            <li>دسته و برند والد با نام موجود در سایت تطبیق داده می‌شوند. فرزند دسته و برند والد را می‌گیرد.</li>
+        </ul>
+        @if (TempData["ProductImportSuccess"] != null)
+        {
+            <p class="alert alert-success">@TempData["ProductImportSuccess"]</p>
+        }
+        @using (Html.BeginForm("ImportProductsExcel", "ExcelData", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+            <div class="form-group">
+                <label for="ExcelFile">فایل اکسل محصولات</label>
+                <input id="ExcelFile" name="ExcelFile" type="file" accept=".xlsx" class="form-control" required />
+            </div>
+            <button type="submit" class="btn btn-secondary" name="operation" value="preview">بررسی فایل</button>
+            <button type="submit" class="btn btn-primary" name="operation" value="import">ثبت محصولات جدید</button>
+        }
+        @if (ViewBag.ParentCount != null && ViewData.ModelState.IsValid)
+        {
+            <p class="alert alert-info mt-3">فایل شامل @ViewBag.ParentCount والد و @ViewBag.ChildCount فرزند است. برای ثبت، همین فایل را دوباره انتخاب کنید و «ثبت محصولات جدید» را بزنید.</p>
+        }
+    </div>
+</div>

@@ -9939,6 +9939,7 @@
     <Compile Include="Areas\Admin\Controllers\DataImportController.cs" />
     <Compile Include="Areas\Admin\Controllers\DiscountCodesController.cs" />
     <Compile Include="Areas\Admin\Controllers\ExcelDataController.cs" />
+    <Compile Include="Areas\Admin\Controllers\ExcelDataController.Products.cs" />
     <Compile Include="Areas\Admin\Controllers\ExcelDataController.WordPressBlogs.cs" />
     <Compile Include="Areas\Admin\Controllers\HomeController.cs" />
     <Compile Include="Areas\Admin\Controllers\InventoriesController.cs" />
@@ -10593,6 +10594,8 @@
     <Content Include="Areas\Admin\Views\ProductPriceChangeHistories\Edit.cshtml" />
     <Content Include="Areas\Admin\Views\ProductPriceChangeHistories\Index.cshtml" />
     <Content Include="Areas\Admin\Views\ExcelData\ImportProductPriceChangeExcel.cshtml" />
+    <Content Include="Areas\Admin\Views\ExcelData\ImportProductsExcel.cshtml" />
+    <Content Include="assets\Admin\assets\excel\product import.xlsx" />
     <Content Include="Areas\Admin\Views\ExcelData\ImportWooCommerceProducts.cshtml" />
     <Content Include="Areas\Admin\Views\ExcelData\ImportWordPressBlogs.cshtml" />
     <Content Include="assets\Admin\assets\excel\نمونه فایل اکسل تغییرات قیمت ها.xlsx" />
