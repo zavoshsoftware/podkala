@@ -11,6 +11,52 @@
     let checkout = page.dataset.customer === "true" && new URLSearchParams(location.search).get("step") === "checkout";
     let basketBusy = false;
     let invoiceRequest = 0;
+    const snapp = form.querySelector('[name="bank"][value="snapp"]');
+    const submit = form.querySelector('button[type="submit"]');
+    let submitting = false;
+
+    function updatePaymentButton() {
+        const available = form.querySelector('[name="bank"]:enabled');
+        submit.disabled = submitting || !available || (snapp && snapp.disabled && snapp.checked);
+    }
+
+    function showSnappOffer(offer) {
+        const title = offer?.title_message?.trim();
+        const description = offer?.description?.trim();
+        const eligible = !!title && !!description;
+        snapp.disabled = !eligible;
+        snapp.closest("label").hidden = !eligible;
+        page.querySelector(".pk-basket-installment").hidden = !eligible;
+        if (eligible) {
+            setText("[data-snapp-title]", title);
+            setText("[data-snapp-url]", description);
+            setText("[data-basket-installment]", description);
+        } else if (snapp.checked) {
+            snapp.checked = false;
+            const fallback = form.querySelector('[name="bank"]:enabled');
+            if (fallback) fallback.checked = true;
+        }
+        if (!form.querySelector('[name="bank"]:checked') && eligible) snapp.checked = true;
+        form.querySelector("[data-no-gateway]").hidden = !!form.querySelector('[name="bank"]:enabled');
+        updatePaymentButton();
+    }
+
+    async function updateSnappOffer(amount, request) {
+        try {
+            const note = form.querySelector("[data-snapp-url]");
+            const response = await fetch(note.dataset.snappUrl, {
+                method: "POST",
+                body: new URLSearchParams({ total: amount })
+            });
+            if (!response.ok) throw new Error("Snapp request failed");
+            const data = await response.json();
+            const result = typeof data === "string" ? JSON.parse(data) : data;
+            if (request === invoiceRequest) showSnappOffer(result?.successful ? result.response : null);
+        } catch (_) {
+            if (request === invoiceRequest) showSnappOffer(null);
+        }
+    }
+
     function setText(selector, text) {
         const element = page.querySelector(selector);
         if (element) element.textContent = text;
@@ -18,6 +64,13 @@
 
     async function updateInvoice() {
         const request = ++invoiceRequest;
+        if (snapp) {
+            snapp.disabled = true;
+            snapp.closest("label").hidden = true;
+            page.querySelector(".pk-basket-installment").hidden = true;
+            form.querySelector("[data-no-gateway]").hidden = true;
+            updatePaymentButton();
+        }
         try {
             const url = new URL(page.dataset.invoice, location.href);
             url.searchParams.set("immediateDelivery", form.elements.immediateDelivery.value);
@@ -31,10 +84,11 @@
             setText("[data-basket-total]", invoice.Total);
             setText("[data-checkout-discount]", invoice.DiscountAmount);
             setText("[data-checkout-total]", invoice.Total);
-            const payable = Number(invoice.Total.replace(/[^0-9]/g, ""));
-            setText("[data-basket-installment]", "۴ قسط " + money(Math.round(payable / 4)));
+            if (snapp) updateSnappOffer(invoice.PayableAmount, request);
             page.querySelector("[data-checkout-discount-row]").hidden = !Number(invoice.DiscountAmount.replace(/[^0-9]/g, ""));
         } catch (_) {
+            if (request !== invoiceRequest) return;
+            if (snapp) showSnappOffer(null);
             (checkout ? checkoutStatus : basketStatus).textContent = "دریافت مبلغ سفارش انجام نشد.";
         }
     }
@@ -171,17 +225,18 @@
 
     form.addEventListener("change", event => {
         if (event.target.name === "immediateDelivery") updateInvoice();
+        if (event.target.name === "bank") updatePaymentButton();
     });
     form.addEventListener("submit", async event => {
         event.preventDefault();
-        const submit = form.querySelector('button[type="submit"]');
-        if (submit.disabled) return;
         updateCourierAvailability();
+        if (submit.disabled) return;
         if (!city.value || !form.querySelector('[name="bank"]:checked')) {
             checkoutStatus.textContent = "شهر و روش پرداخت را انتخاب کنید.";
             return;
         }
-        submit.disabled = true;
+        submitting = true;
+        updatePaymentButton();
         try {
             const result = await window.pkStore.post(form.action, new FormData(form));
             if (result.url) {
@@ -202,7 +257,8 @@
         } catch (_) {
             checkoutStatus.textContent = "ثبت سفارش انجام نشد. دوباره تلاش کنید.";
         } finally {
-            submit.disabled = false;
+            submitting = false;
+            updatePaymentButton();
         }
     });
     render();

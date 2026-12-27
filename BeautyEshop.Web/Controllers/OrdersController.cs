@@ -422,25 +422,31 @@ namespace BeautyEshop.Web.Controllers
         {
             var products = GetProductInBasketByCoockie();
             var parentIds = products.Select(p => p.Product.ParentId).Where(id => id.HasValue).Distinct().ToList();
-            ViewBag.Suggestions = _service._product.GetActiveEntites(
-                p => p.ParentId == null && p.IsAvailable && !parentIds.Contains(p.Id),
-                new List<string> { "Brand", "Products" }).OrderByDescending(p => p.Order).Take(8).ToList();
-            ViewBag.Provinces = products.Count > 0
-                ? _service._province.GetActiveEntites().OrderBy(p => p.Title)
-                    .Select(p => new SelectListItem { Value = p.Id.ToString(), Text = p.Title }).ToList()
-                : new List<SelectListItem>();
+            return View(new CartViewModel
+            {
+                Products = products,
+                RelatedProducts = _service._product.GetActiveEntites(
+                    p => p.ParentId == null && p.IsAvailable && !parentIds.Contains(p.Id),
+                    new List<string> { "Brand", "Products" }).OrderByDescending(p => p.Order).Take(8).ToList(),
+                Provinces = products.Count > 0
+                    ? _service._province.GetActiveEntites().OrderBy(p => p.Title)
+                        .Select(p => new SelectListItem { Value = p.Id.ToString(), Text = p.Title }).ToList()
+                    : new List<SelectListItem>(),
+                CheckoutCustomer = User.IsInRole("Customer") ? GetAuthorizedUser() : null,
+                PaymentGateways = GetBasketGateways()
+            });
+        }
+
+        private List<PaymentGateway> GetBasketGateways()
+        {
             var allowDigipayReferral = IsReferredFromDigipay();
-            var gateways = _service._paymentGateway.GetAll(g => !g.IsDeleted &&
-                (g.IsActive || (g.Summary == "digipay" && allowDigipayReferral)));
-            var gatewayNames = gateways.Select(g => g.Summary).ToList();
-            ViewBag.InstallmentEnabled = gatewayNames.Contains("snapp");
-            ViewBag.ZibalEnabled = gatewayNames.Contains("zibal") && ZibalHelper.IsConfigured;
-            ViewBag.OnlinePaymentEnabled = !string.IsNullOrWhiteSpace(zp.GetMerchantId()) &&
-                gatewayNames.Contains("zarinpal");
-            ViewBag.DigipayEnabled = gatewayNames.Contains("digipay");
-            if (User.IsInRole("Customer"))
-                ViewBag.CheckoutCustomer = GetAuthorizedUser();
-            return View(products);
+            return _service._paymentGateway.GetAll(g => g.IsActive || (g.Summary == "digipay" && allowDigipayReferral))
+                .Where(g => g.Summary == "snapp" || g.Summary == "digipay"
+                    || (g.Summary == "zibal" && ZibalHelper.IsConfigured)
+                    || (g.Summary == "zarinpal" && !string.IsNullOrWhiteSpace(zp.GetMerchantId())))
+                .OrderBy(g => g.Order).ThenBy(g => g.Id)
+                .GroupBy(g => g.Summary).Select(group => group.OrderByDescending(g => g.IsActive).First())
+                .ToList();
         }
 
         [HttpPost]
@@ -456,7 +462,7 @@ namespace BeautyEshop.Web.Controllers
                 || !System.Text.RegularExpressions.Regex.IsMatch(mobile, @"^09[0-9]{9}$")
                 || !System.Text.RegularExpressions.Regex.IsMatch(postal, @"^[0-9]{10}$")
                 || string.IsNullOrWhiteSpace(address) || address.Length > 500
-                || !long.TryParse(city, out long cityId) || (bank != "snapp" && bank != "zarinpal" && bank != "digipay" && bank != "zibal")
+                || !long.TryParse(city, out long cityId) || string.IsNullOrWhiteSpace(bank)
                 || !_service._city.GetActiveEntites(c => c.Id == cityId).Any())
                 return Json("invalid-address");
 
@@ -1126,15 +1132,8 @@ namespace BeautyEshop.Web.Controllers
                         return Json("invalid-delivery");
                 }
 
-                var gateway = _service._paymentGateway.GetActiveEntites(pg => pg.Summary == bank).FirstOrDefault();
-                if (gateway == null && bank == "digipay" && IsReferredFromDigipay())
-                {
-                    // درگاه دیجی‌پی غیرفعاله، ولی چون کاربر از خودِ mydigipay.com اومده
-                    // اجازه بده با همین درگاه (غیرفعال برای بقیه) خرید رو کامل کنه
-                    gateway = _service._paymentGateway.FirstOrDefault(pg => pg.Summary == "digipay" && !pg.IsDeleted);
-                }
-                if (gateway == null || (bank == "zarinpal" && string.IsNullOrWhiteSpace(zp.GetMerchantId()))
-                    || (bank == "zibal" && !ZibalHelper.IsConfigured))
+                var gateway = GetBasketGateways().FirstOrDefault(g => g.Summary == bank);
+                if (gateway == null)
                     return Json("false", JsonRequestBehavior.AllowGet);
 
                 if (isUseWalletCheckbox == true && gateway.IsAvailableWithWallet == false)
@@ -1858,6 +1857,7 @@ namespace BeautyEshop.Web.Controllers
                 SubTotal = cart.SubTotal,
                 DiscountAmount = cart.DiscountAmount,
                 Total = cart.Total,
+                PayableAmount = total.Value,
                 ShipmentAmount = cart.ShipmentAmount,
                 WalletAmount = cart.WalletAmount
             };

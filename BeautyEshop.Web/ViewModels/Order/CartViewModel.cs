@@ -8,6 +8,9 @@ namespace BeautyEshop.Web.ViewModels.Order
     public class CartViewModel:_BaseViewModel
     {
         public List<ProductInCart> Products { get; set; }
+        public List<Models.Entities.Payment.PaymentGateway> PaymentGateways { get; set; }
+        public List<System.Web.Mvc.SelectListItem> Provinces { get; set; }
+        public Models.Entities.User.User CheckoutCustomer { get; set; }
         public string SubTotal { get; set; }
         public string ShipmentAmount { get; set; }
         public decimal RemailToFreeShipmentAmount { get; set; }
