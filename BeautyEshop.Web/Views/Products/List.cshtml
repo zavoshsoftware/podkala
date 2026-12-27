@@ -2,6 +2,8 @@
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewBag.Title = ViewBag.Title ?? "فروشگاه پادکالا";
+    // از صفحه‌ی دوم به بعد شماره‌ی صفحه به عنوان اضافه می‌شه تا عنوان‌ها تکراری نباشن
+    if ((int)ViewBag.CanonicalPage > 1) { ViewBag.Title += " - صفحه " + ViewBag.CanonicalPage; }
     var heading = (string)ViewBag.CatalogHeading ?? (Model.ProductGroup == null ? "همه محصولات" : Model.ProductGroup.Title);
     var products = Model.Products ?? new List<BeautyEshop.Models.Entities.Product.Product>();
     var groups = Model.SidebarProductGroups ?? new List<BeautyEshop.Models.Entities.Product.ProductGroup>();
@@ -11,6 +13,11 @@
     var currentSort = Request.QueryString["sort"] ?? "";
     var total = (int)ViewBag.CatalogTotal;
     var installment = ViewBag.InstallmentEnabled == true;
+    // محتوای دسته‌بندی فقط توی صفحه‌ی اول نشون داده می‌شه؛ ادیتور خالی (مثل <p><br></p>) محتوا حساب نمی‌شه
+    var groupBody = Model.ProductGroup?.Body;
+    var showGroupBody = (int)ViewBag.CanonicalPage == 1 && !string.IsNullOrWhiteSpace(groupBody)
+        && (System.Text.RegularExpressions.Regex.IsMatch(groupBody, @"<(img|video|iframe|table)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+            || !string.IsNullOrWhiteSpace(HttpUtility.HtmlDecode(System.Text.RegularExpressions.Regex.Replace(groupBody, "<[^>]*>", ""))));
 }
 
 @section styles {
@@ -82,6 +89,13 @@
             <p class="pk-catalog-status" id="pk-catalog-status" role="status" aria-live="polite">@(total == 0 ? "محصولی با این فیلترها پیدا نشد." : "")</p>
         </div>
     </div>
+
+    @if (showGroupBody)
+    {
+        <section class="pk-group-content">
+            @Html.Raw(groupBody)
+        </section>
+    }
 </div>
 
 @section Scripts {

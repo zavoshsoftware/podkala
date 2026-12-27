@@ -56,6 +56,7 @@
     </dialog>
 
     <header class="pk-header">
+        <div class="pk-alert">با توجه به اختلال در درگاه اسنپ پی، برای خرید قسطی با شماره <a href="tel:09981763589" dir="ltr">09981763589</a> تماس بگیرید</div>
         <div class="pk-announcement"><span>ارسال سریع به سراسر ایران</span><strong>امکان پرداخت در 4 قسط</strong></div>
         <div class="pk-wrap pk-main">
             <button class="pk-mobile-toggle" type="button" aria-label="باز کردن منو" aria-controls="pk-mobile-menu" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg></button>
@@ -210,5 +211,26 @@
     <script src="@AssetVersion.Url("~/assets/Site/js/header.js")" defer></script>
     <script src="@AssetVersion.Url("~/assets/Site/js/basket-demo.js")" defer></script>
     @RenderSection("Scripts", required: false)
+    @if (!Request.IsLocal)
+    {
+        @* Microsoft Clarity: برای اینکه سرعت سایت کم نشه، بعد از بارگذاری کامل صفحه و در زمان بیکاری مرورگر لود می‌شه *@
+        <script>
+            (function (w, d) {
+                w.clarity = w.clarity || function () { (w.clarity.q = w.clarity.q || []).push(arguments); };
+                function load() {
+                    var s = d.createElement("script");
+                    s.async = true;
+                    s.src = "https://www.clarity.ms/tag/yx46k6ioz4";
+                    d.head.appendChild(s);
+                }
+                function schedule() {
+                    if (w.requestIdleCallback) { w.requestIdleCallback(load, { timeout: 4000 }); }
+                    else { setTimeout(load, 2000); }
+                }
+                if (d.readyState === "complete") { schedule(); }
+                else { w.addEventListener("load", schedule); }
+            })(window, document);
+        </script>
+    }
 </body>
 </html>

@@ -328,7 +328,8 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
 
 
             //میانگین سبد خرید
-            //var avrageBasketSize = totalSaleAmount / totalSaleCount;
+            var paidOrdersCount = paidOrders.Count();
+            var avrageBasketSize = paidOrdersCount == 0 ? 0 : totalAmountSum / paidOrdersCount;
 
             //تعداد کل محصولات
             var totalProductCount = _service._product.GetActiveEntites(c => c.Quantity > 0 && c.IsAvailable && c.ParentId != null)?.Sum(c => c.Quantity);
@@ -359,7 +360,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             dashboardViewModel.TotalProductCount = (int)totalProductCount;
             dashboardViewModel.TotalUniqeProductCount = (int)totalUniqeProductCount;
             dashboardViewModel.TotalProductAmount = (decimal)totalProductAmount;
-            //dashboardViewModel.AvrageBasketAmount = (decimal)(avrageBasketSize ?? 0);
+            dashboardViewModel.AvrageBasketAmount = avrageBasketSize;
             dashboardViewModel.TotalCostAmount = (decimal)(totalCostAmount ?? 0);
             dashboardViewModel.TotalSaleAmount = (decimal)(totalSaleAmount ?? 0);
             dashboardViewModel.TotalSaleCount = (int)(totalSaleCount);

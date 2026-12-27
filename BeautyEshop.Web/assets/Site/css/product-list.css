@@ -532,3 +532,35 @@
             display: none;
         }
 }
+
+/* محتوای دسته‌بندی، پایین لیست محصولات */
+.pk-group-content {
+    margin: 32px 0;
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #e8e9ee;
+    border-radius: 16px;
+    line-height: 2.1;
+    overflow-wrap: anywhere;
+    overflow-x: auto;
+}
+
+    .pk-group-content img,
+    .pk-group-content video,
+    .pk-group-content iframe {
+        max-width: 100%;
+    }
+
+    .pk-group-content img {
+        height: auto;
+    }
+
+    .pk-group-content > :last-child {
+        margin-bottom: 0;
+    }
+
+@media (max-width: 767.98px) {
+    .pk-group-content {
+        padding: 16px;
+    }
+}
