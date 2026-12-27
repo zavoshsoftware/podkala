@@ -173,7 +173,7 @@ namespace BeautyEshop.Web.Controllers
                     mobile = cellNum,
                     discountAmount = (long)(order.DiscountAmount ?? 0) * 10,
                     externalSourceAmount = 0,
-                    returnURL = GetSnappReturnUrl(order.Id),
+                    returnURL = "http://localhost:12425/callback/snapp",//GetSnappReturnUrl(order.Id),
                     transactionId = (int)paymentUniqeCode.Id,
                     paymentMethodTypeDto = "INSTALLMENT",
                     cartList = cartList,
@@ -505,7 +505,8 @@ namespace BeautyEshop.Web.Controllers
         private string GetToken(out IRestResponse response)
         {
             var client_id = "pod-kala";
-            var client_secret = "889v55wGCP5Uh83V";
+            //var client_secret = "889v55wGCP5Uh83V";
+            var client_secret = "FcQn3JQPSZx2v1lr";
             byte[] toEncodeAsBytes = System.Text.ASCIIEncoding.ASCII.GetBytes(client_id + ":" + client_secret);
             var authorize = System.Convert.ToBase64String(toEncodeAsBytes);
             var client = new RestClient($"{snappBaseUrl}/api/online/v1/oauth/token");
@@ -517,7 +518,8 @@ namespace BeautyEshop.Web.Controllers
             request.AddParameter("grant_type", "password");
             request.AddParameter("scope", "online-merchant");
             request.AddParameter("username", "pod-kala-purchase");
-            request.AddParameter("password", "IjXhsRd4sVV0w9NH");
+            //request.AddParameter("password", "IjXhsRd4sVV0w9NH");
+            request.AddParameter("password", "MyAMrlK38nH6z7Lu");
             response = client.Execute(request);
             return ReadSnappResponse<SnappAuthenticateViewModel>(response)?.access_token?.Trim();
         }
