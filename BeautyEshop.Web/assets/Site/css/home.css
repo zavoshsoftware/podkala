@@ -484,7 +484,7 @@
     height: auto;
     padding: 13px;
     display: grid;
-    grid-template-rows: 240px 78px minmax(64px, auto);
+    grid-template-rows: auto 78px minmax(64px, auto);
     grid-auto-rows: auto;
     align-content: start;
     gap: 12px;
@@ -500,6 +500,7 @@
 
 .pk-product-image {
     position: relative;
+    align-self: start;
     min-width: 0;
     overflow: hidden;
     border-radius: 17px;
@@ -509,8 +510,8 @@
     .pk-product-image > img {
         display: block;
         width: 100%;
-        height: 100%;
-        object-fit: cover;
+        height: auto;
+        object-fit: contain;
     }
 
 .pk-product-favorite {
@@ -730,7 +731,7 @@
 
     .pk-product-card {
         height: auto;
-        grid-template-rows: 140px 58px minmax(60px, auto);
+        grid-template-rows: auto 58px minmax(60px, auto);
         gap: 7px;
         padding: 13px;
         border-radius: 18px;
@@ -1042,7 +1043,7 @@
 @media (min-width: 768px) {
     .pk-product-card {
         height: auto;
-        grid-template-rows: 240px 66px minmax(64px, auto);
+        grid-template-rows: auto 66px minmax(64px, auto);
         gap: 11px;
     }
 }

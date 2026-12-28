@@ -1,4 +1,12 @@
 ﻿@model BeautyEshop.Web.ViewModels.Product.ProductDetailViewModel
+@functions {
+    private static string GalleryImageUrl(string imagePath)
+    {
+        if (string.IsNullOrWhiteSpace(imagePath)) return null;
+        var path = imagePath.Trim().Replace('\\', '/').TrimStart('~');
+        return new System.Uri(new System.Uri("https://podkala.com/"), path).AbsoluteUri;
+    }
+}
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
     var product = Model.Product;
@@ -31,7 +39,7 @@
                     @foreach (var photo in photos)
                     {
                         <div class="preview-slide">
-                            <img src="@Url.Content(photo)" alt="@product.Title" width="480" height="480" />
+                            <img src="@GalleryImageUrl(photo)" alt="@product.Title" width="480" height="480" />
                         </div>
                     }
                 </div>
@@ -42,13 +50,13 @@
                 @for (var i = 0; i < photos.Length; i++)
                 {
                     <button type="button" data-thumb="@i" class="@(i >= 3 ? "preview-extra" : "")" aria-pressed="@(i == 0 ? "true" : "false")" aria-label="نمایش @product.Title">
-                        <img src="@Url.Content(photos[i])" alt="" />
+                        <img src="@GalleryImageUrl(photos[i])" alt="" />
                     </button>
                 }
                 @if (photos.Length > 3)
                 {
                 <button type="button" class="preview-more" aria-expanded="false" aria-label="نمایش همه عکس‌ها">
-                    <img src="@Url.Content(photos[3])" alt="" /><span aria-hidden="true">…</span>
+                    <img src="@GalleryImageUrl(photos[3])" alt="" /><span aria-hidden="true">…</span>
                 </button>
                 }
             </div>
@@ -72,7 +80,7 @@
                     {
                         var variantPrice = (variant.IsInPromotion ? variant.DiscountAmount ?? variant.Amount : variant.Amount) ?? 0m;
                         <button type="button" data-color="@(variant.ColorId ?? 0)" data-photo="@Array.IndexOf(photos, variant.ImageUrl)" data-stock="@(variant.IsAvailable ? variant.Quantity : 0)" data-price="@variantPrice.ToString("N0")" data-old-price="@(variant.IsInPromotion && variant.DiscountAmount.HasValue ? variant.AmountStr : "")" aria-pressed="@(variant.Id == selected.Id ? "true" : "false")" aria-label="@(variant.Color == null ? "بدون رنگ" : variant.Color.Title)">
-                            <img src="@(string.IsNullOrWhiteSpace(variant.ImageUrl ?? product.ImageUrl) ? null : Url.Content(variant.ImageUrl ?? product.ImageUrl))" alt="" />
+                            <img src="@GalleryImageUrl(variant.ImageUrl ?? product.ImageUrl)" alt="" />
                         </button>
                     }
                 </div>

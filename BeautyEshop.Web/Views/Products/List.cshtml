@@ -60,7 +60,7 @@
                     var soldOut = !product.IsAvailable || product.Quantity <= 0;
                 <article class="pk-list-card@(soldOut ? " is-soldout" : "")" data-product-id="@product.Id" data-price="@price.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-category="@product.ProductGroupId" data-installment="@(installment ? "true" : "false")" data-available="@(soldOut ? "false" : "true")">
                     <div class="pk-list-photo">
-                        <img src="@(string.IsNullOrWhiteSpace(product.ImageUrl) ? null : Url.Content(product.ImageUrl))" alt="@product.Title" loading="lazy" width="300" height="300" />
+                        <img src="https://podkala.com/@(string.IsNullOrWhiteSpace(product.ImageUrl) ? null : Url.Content(product.ImageUrl))" alt="@product.Title" loading="lazy" width="300" height="300" />
                         <button class="pk-list-action pk-list-favorite" type="button" aria-label="علاقه‌مندی: @product.Title" aria-pressed="false">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg>
                         </button>
