@@ -60,10 +60,10 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             {
                 var identity = (System.Security.Claims.ClaimsIdentity)User.Identity;
                 // string role = identity.FindFirst(System.Security.Claims.ClaimTypes.Role).Value;
-                if (identity.Name == "5")
-                {
-                    return Redirect("/accounts/LogOff");
-                }
+                //if (identity.Name == "5")
+                //{
+                //    return Redirect("/accounts/LogOff");
+                //}
             }
             List<Order> orders = new List<Order>();
             orders = _service._order.GetAll().OrderByDescending(o => o.CreationDate).ToList();
@@ -1132,10 +1132,10 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             if (HttpContext.User.Identity.IsAuthenticated)
             {
                 var identity = (System.Security.Claims.ClaimsIdentity)User.Identity;
-                if (identity.Name == "5")
-                {
-                    return Redirect("/accounts/LogOff");
-                }
+                //if (identity.Name == "5")
+                //{
+                //    return Redirect("/accounts/LogOff");
+                //}
             }
             var childProductIds = _service._product
                 .GetAll(p => p.ParentId == productId)
@@ -1173,10 +1173,10 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             if (HttpContext.User.Identity.IsAuthenticated)
             {
                 var identity = (System.Security.Claims.ClaimsIdentity)User.Identity;
-                if (identity.Name == "5")
-                {
-                    return Redirect("/accounts/LogOff");
-                }
+                //if (identity.Name == "5")
+                //{
+                //    return Redirect("/accounts/LogOff");
+                //}
             }
 
             ViewBag.CurrentStatusId = id;

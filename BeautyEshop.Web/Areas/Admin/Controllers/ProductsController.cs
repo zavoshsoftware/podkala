@@ -34,10 +34,10 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             {
                 var identity = (System.Security.Claims.ClaimsIdentity)User.Identity;
                 // string role = identity.FindFirst(System.Security.Claims.ClaimTypes.Role).Value;
-                if (identity.Name == "5")
-                {
-                    return Redirect("/accounts/LogOff");
-                }
+                //if (identity.Name == "5")
+                //{
+                //    return Redirect("/accounts/LogOff");
+                //}
             }
             var products = _service._product.GetAll(x => !x.ParentId.HasValue).OrderByDescending(c => c.CreationDate);
             return View(products.ToList());
