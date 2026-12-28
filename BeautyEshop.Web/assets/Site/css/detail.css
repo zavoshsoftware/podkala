@@ -23,6 +23,108 @@
         line-height: 1.9;
     }
 
+/* متن توضیحات محصول (محتوای ادیتور): تیترها، پاراگراف‌ها و بولت‌ها */
+.preview-description {
+    line-height: 2.1;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+    .preview-description p {
+        margin: 0 0 14px;
+        line-height: 2.1;
+    }
+
+    .preview-description h2,
+    .preview-description h3:not(#preview-description-title),
+    .preview-description h4 {
+        margin: 30px 0 14px;
+        padding: 8px 14px;
+        border-right: 4px solid #c2410c;
+        border-radius: 8px;
+        background: #f6f7f9;
+        color: #191c24;
+        font-family: inherit;
+        font-weight: 700;
+        line-height: 1.8;
+    }
+
+    .preview-description h2 {
+        font-size: 18px;
+    }
+
+    .preview-description h3:not(#preview-description-title) {
+        font-size: 16px;
+    }
+
+    .preview-description h4 {
+        font-size: 15px;
+    }
+
+    .preview-description ul,
+    .preview-description ol {
+        margin: 0 0 18px;
+        padding: 0;
+    }
+
+    .preview-description ul {
+        list-style: none;
+    }
+
+    .preview-description ol {
+        padding-right: 22px;
+    }
+
+    .preview-description li {
+        position: relative;
+        margin-bottom: 10px;
+    }
+
+    .preview-description ul > li {
+        padding-right: 22px;
+    }
+
+        .preview-description ul > li::before {
+            content: "";
+            position: absolute;
+            top: .8em;
+            right: 4px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #c2410c;
+        }
+
+    .preview-description ol > li::marker {
+        color: #c2410c;
+        font-weight: 700;
+    }
+
+    .preview-description strong {
+        font-weight: 700;
+        color: #191c24;
+    }
+
+    .preview-description a {
+        color: #1d4ed8;
+        text-decoration: underline;
+    }
+
+    .preview-description img {
+        max-width: 100%;
+        height: auto;
+    }
+
+@media (max-width: 575.98px) {
+    .preview-description {
+        font-size: 14px;
+    }
+
+        .preview-description h2 {
+            font-size: 16px;
+        }
+}
+
 .preview-crumb {
     margin-bottom: 24px;
     color: #68738a;
