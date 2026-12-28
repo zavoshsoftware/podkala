@@ -1,14 +1,14 @@
 ﻿@model BeautyEshop.Models.Entities.User.User
 
 @{
-    ViewBag.Title = "حذف " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString());
+    ViewBag.Title = "حذف مشتری";
     Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
 } 
 
 
 
 <div class="page-header">
-    <h1 class="page-title">@Html.DisplayNameFor(model => model).ToString()</h1>
+    <h1 class="page-title">مشتری</h1>
     <div>
         <ol class="breadcrumb"> 
             
@@ -18,9 +18,9 @@
             </li>
             <li class="breadcrumb-item" aria-current="page">  
             
-                  @Html.ActionLink("فهرست " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString()), "Index")
+                  @Html.ActionLink("فهرست مشتریان", "Index")
             </li>
-            <li class="breadcrumb-item active" aria-current="page">حذف @Html.DisplayNameFor(model => model)</li>
+            <li class="breadcrumb-item active" aria-current="page">حذف مشتری</li>
         </ol>
     </div>
 </div>
@@ -31,7 +31,7 @@
         <div class="card">
             <div class="card-header">
 
-              حذف @Html.DisplayNameFor(model => model)
+              حذف مشتری
                                       
             </div>
             <div class="card-body">
@@ -87,16 +87,6 @@
       
       <div class="col-md-10">
             @Html.DisplayFor(model => model.Email)
-    </div>
-
-      
-      </div>
-
-         <div class="form-group">
-            @Html.LabelFor(model => model.SecurityRole, new { @class = "control-label col-md-2" })
-      
-      <div class="col-md-10">
-            @Html.DisplayFor(model => model.SecurityRoleStr)
     </div>
 
       

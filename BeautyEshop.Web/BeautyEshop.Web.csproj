@@ -2569,6 +2569,7 @@
     <Compile Include="Areas\Admin\Controllers\UnavailableProductFormsController.cs" />
     <Compile Include="Areas\Admin\Controllers\UserAddressesController.cs" />
     <Compile Include="Areas\Admin\Controllers\UsersController.cs" />
+    <Compile Include="Areas\Admin\Controllers\ManagersController.cs" />
     <Compile Include="Areas\Admin\Controllers\UsersProductVisitsController.cs" />
     <Compile Include="Areas\Admin\Data\DataImport\EditOrderAmountViewModel.cs" />
     <Compile Include="Areas\Admin\Data\DataImport\UploadFileSendSmsViewModel.cs" />
@@ -3170,6 +3171,11 @@
     <Content Include="Areas\Admin\Views\ProductTags\Index.cshtml" />
     <Content Include="Areas\Admin\Views\Orders\ManualOrder.cshtml" />
     <Content Include="Areas\Admin\Views\DataImport\Import.cshtml" />
+    <Content Include="Areas\Admin\Views\Managers\Create.cshtml" />
+    <Content Include="Areas\Admin\Views\Managers\Delete.cshtml" />
+    <Content Include="Areas\Admin\Views\Managers\Edit.cshtml" />
+    <Content Include="Areas\Admin\Views\Managers\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Managers\_Form.cshtml" />
     <Content Include="Areas\Admin\Views\Users\Create.cshtml" />
     <Content Include="Areas\Admin\Views\Users\Delete.cshtml" />
     <Content Include="Areas\Admin\Views\Users\Details.cshtml" />

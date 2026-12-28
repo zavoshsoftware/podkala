@@ -5,10 +5,9 @@
 
 @{
 
-    var entityName = typeof(BeautyEshop.Models.Entities.User.User)
-                     .GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? "";
+    var entityName = "مشتریان";
 
-ViewBag.Title = "فهرست " + entityName ;
+ViewBag.Title = "فهرست " + entityName;
     
     Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
 }
@@ -81,7 +80,6 @@ ViewBag.Title = "فهرست " + entityName ;
      
 
     
-         <th class="bg-transparent border-bottom-0">@Html.DisplayNameFor(model=>model.SecurityRole)</th>
 
      
 
@@ -138,10 +136,6 @@ ViewBag.Title = "فهرست " + entityName ;
                                                     <td>
                         
                                                     @item.Email
-                                            </td>
-                                                    <td>
-                        
-                                                    @item.SecurityRoleStr
                                             </td>
                                                     <td>
                         

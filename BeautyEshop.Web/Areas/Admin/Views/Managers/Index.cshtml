@@ -1,0 +1,60 @@
+﻿@model IEnumerable<BeautyEshop.Models.Entities.User.User>
+@{
+    ViewBag.Title = "فهرست کاربران";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header">
+    <h1 class="page-title">مدیریت کاربران</h1>
+    <div>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">@Html.ActionLink("داشبورد", "Index", "Home")</li>
+            <li class="breadcrumb-item active" aria-current="page">فهرست کاربران</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">@Html.ActionLink("افزودن کاربر", "Create", null, new { @class = "btn btn-success" })</div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-modern text-nowrap mb-0">
+                        <thead class="border-top">
+                            <tr>
+                                <th>شماره همراه</th>
+                                <th>نام و نام خانوادگی</th>
+                                <th>ایمیل</th>
+                                <th>نقش</th>
+                                <th>وضعیت</th>
+                                <th>تاریخ ایجاد</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr class="border-bottom">
+                                    <td>@item.PhoneNumber</td>
+                                    <td>@item.FullName</td>
+                                    <td>@item.Email</td>
+                                    <td>@(item.SecurityRole == null ? "" : item.SecurityRoleStr)</td>
+                                    <td>@(item.IsActive ? "فعال" : "غیرفعال")</td>
+                                    <td>@item.CreationDateStr</td>
+                                    <td>
+                                        @Html.ActionLink("ویرایش", "Edit", new { id = item.Id }, new { @class = "btn btn-warning" })
+                                        @if (item.Id.ToString() != User.Identity.Name)
+                                        {
+                                            @Html.ActionLink("حذف", "Delete", new { id = item.Id }, new { @class = "btn btn-danger" })
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

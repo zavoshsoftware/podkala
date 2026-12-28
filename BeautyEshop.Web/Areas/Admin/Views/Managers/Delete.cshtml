@@ -1,0 +1,34 @@
+﻿@model BeautyEshop.Models.Entities.User.User
+@{
+    ViewBag.Title = "حذف کاربر";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header">
+    <h1 class="page-title">مدیریت کاربران</h1>
+    <div>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">@Html.ActionLink("داشبورد", "Index", "Home")</li>
+            <li class="breadcrumb-item">@Html.ActionLink("فهرست کاربران", "Index")</li>
+            <li class="breadcrumb-item active" aria-current="page">حذف کاربر</li>
+        </ol>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">حذف کاربر</div>
+            <div class="card-body">
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                <p>کاربر «@Model.FullName» با شماره <span dir="ltr">@Model.PhoneNumber</span> حذف شود؟</p>
+                @using (Html.BeginForm("Delete", "Managers", new { id = Model.Id }, FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="submit" value="تایید حذف" class="btn btn-danger" />
+                    @Html.ActionLink("انصراف", "Index", null, new { @class = "btn btn-light" })
+                }
+            </div>
+        </div>
+    </div>
+</div>

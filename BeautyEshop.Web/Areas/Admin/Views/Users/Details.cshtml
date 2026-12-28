@@ -2,7 +2,7 @@
 
 @{
  
-    ViewBag.Title = "جزئیات " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString());
+    ViewBag.Title = "جزئیات مشتری";
     Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
 }
  
@@ -16,7 +16,7 @@
 
 
 <div class="page-header">
-    <h1 class="page-title">@Html.DisplayNameFor(model => model).ToString()</h1>
+    <h1 class="page-title">مشتری</h1>
     <div>
         <ol class="breadcrumb"> 
             
@@ -26,9 +26,9 @@
             </li>
             <li class="breadcrumb-item" aria-current="page">  
             
-                  @Html.ActionLink("فهرست " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString()), "Index")
+                  @Html.ActionLink("فهرست مشتریان", "Index")
             </li>
-            <li class="breadcrumb-item active" aria-current="page">جزئیات @Html.DisplayNameFor(model => model)</li>
+            <li class="breadcrumb-item active" aria-current="page">جزئیات مشتری</li>
         </ol>
     </div>
 </div>
@@ -38,7 +38,7 @@
         <div class="card">
             <div class="card-header">
 
-              جزئیات   @Html.DisplayNameFor(model => model)
+              جزئیات   مشتری
                                       
             </div>
             <div class="card-body">
@@ -100,13 +100,6 @@
             @Html.DisplayFor(model => model.Email)
         </dd>
 
-        <dt>
-            @Html.DisplayNameFor(model => model.SecurityRole)
-        </dt>
-
-        <dd>
-            @Html.DisplayFor(model => model.SecurityRole)
-        </dd>
 
         <dt>
             @Html.DisplayNameFor(model => model.WalletAmount)

@@ -519,7 +519,8 @@ namespace BeautyEshop.Web.Controllers
         {
             if (ModelState.IsValid)
             {
-                User oUser = _service._user.FirstOrDefault(a => a.PhoneNumber == model.Username && a.Password == model.Password && a.SecurityRole != SecurityRole.Customer);
+                User oUser = _service._user.FirstOrDefault(a => a.PhoneNumber == model.Username && a.Password == model.Password && a.SecurityRole != SecurityRole.Customer
+                    && (a.IsActive || a.SecurityRole == SecurityRole.SuperAdmin)); // کاربر غیرفعال‌شده وارد پنل نمی‌شه
 
                 if (oUser != null)
                 {

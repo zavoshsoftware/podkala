@@ -28,6 +28,14 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
 
 
 
+        private const string EditableFields = "PhoneNumber,Password,FirstName,LastName,Email,WalletAmount,Code,IsActive,Description";
+
+        private User FindCustomer(long id)
+        {
+            var user = _service._user.GetById(id);
+            return user != null && user.SecurityRole == SecurityRole.Customer ? user : null;
+        }
+
         // GET: Admin/Users
         public ActionResult Index()
         {
@@ -41,7 +49,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            User user = _service._user.GetById(id.Value);
+            User user = FindCustomer(id.Value);
             if (user == null)
             {
                 return HttpNotFound();
@@ -74,29 +82,25 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             return RedirectToAction("Index");
         }
 
+        // این بخش فقط برای مشتری‌هاست؛ نقش کاربر از فرم گرفته نمی‌شه. مدیران در ManagersController ساخته می‌شن
         // GET: Admin/Users/Create
         public ActionResult Create()
         {
-            ViewBag.SecurityRoles = new SelectList(GetSecurityRolesList(), "Value", "Text");
-            return View();
+            return View(new User { IsActive = true });
         }
 
         // POST: Admin/Users/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to, for 
-        // more details see https://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create(User user)
+        public ActionResult Create([Bind(Include = EditableFields)] User user)
         {
             if (ModelState.IsValid)
             {
-
-
+                user.SecurityRole = SecurityRole.Customer;
                 _service._user.Add(user);
 
                 return RedirectToAction("Index");
             }
-            ViewBag.SecurityRoles = new SelectList(GetSecurityRolesList(), "Value", "Text", user.SecurityRole);
             return View(user);
         }
 
@@ -107,29 +111,40 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            User user = _service._user.GetById(id.Value);
+            User user = FindCustomer(id.Value);
             if (user == null)
             {
                 return HttpNotFound();
             }
-            ViewBag.SecurityRoles = new SelectList(GetSecurityRolesList(), "Value", "Text", user.SecurityRole);
             return View(user);
         }
 
         // POST: Admin/Users/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to, for 
-        // more details see https://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(User user)
+        public ActionResult Edit([Bind(Include = "Id," + EditableFields)] User user)
         {
+            var existing = FindCustomer(user.Id);
+            if (existing == null)
+            {
+                return HttpNotFound();
+            }
             if (ModelState.IsValid)
             {
-                _service._user.Update(user);
+                // فقط فیلدهای همین فرم عوض می‌شن تا بقیه‌ی اطلاعات مشتری پاک نشه
+                existing.PhoneNumber = user.PhoneNumber;
+                existing.Password = user.Password;
+                existing.FirstName = user.FirstName;
+                existing.LastName = user.LastName;
+                existing.Email = user.Email;
+                existing.WalletAmount = user.WalletAmount;
+                existing.Code = user.Code;
+                existing.IsActive = user.IsActive;
+                existing.Description = user.Description;
+                _service._user.Update(existing);
 
                 return RedirectToAction("Index");
             }
-            ViewBag.SecurityRoles = new SelectList(GetSecurityRolesList(), "Value", "Text", user.SecurityRole);
             return View(user);
         }
 
@@ -140,7 +155,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
-            User user = _service._user.GetById(id.Value);
+            User user = FindCustomer(id.Value);
             if (user == null)
             {
                 return HttpNotFound();
@@ -153,7 +168,15 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult DeleteConfirmed(long? id)
         {
-            User user = _service._user.GetById(id.Value);
+            if (id == null)
+            {
+                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+            }
+            User user = FindCustomer(id.Value);
+            if (user == null)
+            {
+                return HttpNotFound();
+            }
             _service._user.Delete(user);
 
             return RedirectToAction("Index");

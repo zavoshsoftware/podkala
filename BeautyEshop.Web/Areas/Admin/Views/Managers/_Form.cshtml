@@ -1,0 +1,68 @@
+﻿@model BeautyEshop.Models.Entities.User.User
+
+@Html.AntiForgeryToken()
+<div class="form-horizontal">
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @Html.HiddenFor(model => model.Id)
+        <div class="form-group">
+            <label class="control-label col-md-2" for="PhoneNumber">شماره همراه (نام کاربری)</label>
+            <div class="col-md-10">
+                @Html.TextBoxFor(model => model.PhoneNumber, new { @class = "form-control", dir = "ltr", maxlength = "12" })
+                @Html.ValidationMessageFor(model => model.PhoneNumber)
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="control-label col-md-2" for="Password">@(Model.Id == 0 ? "رمز عبور" : "رمز عبور جدید (اگر خالی بماند تغییر نمی‌کند)")</label>
+            <div class="col-md-10">
+                <input type="password" id="Password" name="Password" class="form-control" dir="ltr" maxlength="20" autocomplete="new-password" />
+                @Html.ValidationMessageFor(model => model.Password)
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="control-label col-md-2" for="FirstName">نام</label>
+            <div class="col-md-10">
+                @Html.TextBoxFor(model => model.FirstName, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.FirstName)
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="control-label col-md-2" for="LastName">نام خانوادگی</label>
+            <div class="col-md-10">
+                @Html.TextBoxFor(model => model.LastName, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.LastName)
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="control-label col-md-2" for="Email">ایمیل</label>
+            <div class="col-md-10">
+                @Html.TextBoxFor(model => model.Email, new { @class = "form-control", dir = "ltr" })
+                @Html.ValidationMessageFor(model => model.Email)
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="control-label col-md-2" for="SecurityRole">نقش کاربر</label>
+            <div class="col-md-10">
+                @Html.DropDownList("SecurityRole", (SelectList)ViewBag.SecurityRoles, "انتخاب کنید", new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.SecurityRole)
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="control-label col-md-2" for="IsActive">فعال</label>
+            <div class="col-md-10">
+                @Html.CheckBoxFor(model => model.IsActive)
+                @Html.ValidationMessageFor(model => model.IsActive)
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="control-label col-md-2" for="Description">توضیحات</label>
+            <div class="col-md-10">
+                @Html.TextAreaFor(model => model.Description, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.Description)
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-md-10">
+                <input type="submit" value="ثبت" class="btn btn-success" />
+            </div>
+        </div>
+</div>

@@ -1,14 +1,14 @@
 ﻿@model BeautyEshop.Models.Entities.User.User
 
 @{
-    ViewBag.Title = "ویرایش " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString());
+    ViewBag.Title = "ویرایش مشتری";
     Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
 }
 
 
 
 <div class="page-header">
-    <h1 class="page-title">@Html.DisplayNameFor(model => model).ToString()</h1>
+    <h1 class="page-title">مشتری</h1>
     <div>
         <ol class="breadcrumb"> 
             
@@ -18,9 +18,9 @@
             </li>
             <li class="breadcrumb-item" aria-current="page">  
             
-                  @Html.ActionLink("فهرست " + Server.HtmlDecode(Html.DisplayNameFor(model => model).ToString()), "Index")
+                  @Html.ActionLink("فهرست مشتریان", "Index")
             </li>
-            <li class="breadcrumb-item active" aria-current="page">ویرایش @Html.DisplayNameFor(model => model)</li>
+            <li class="breadcrumb-item active" aria-current="page">ویرایش مشتری</li>
         </ol>
     </div>
 </div>
@@ -30,7 +30,7 @@
         <div class="card">
             <div class="card-header">
 
-              ویرایش   @Html.DisplayNameFor(model => model)
+              ویرایش   مشتری
                                       
             </div>
             <div class="card-body">
@@ -94,14 +94,6 @@
             </div>
         </div>
 
-        <div class="form-group">
-            @Html.LabelFor(model => model.SecurityRole, new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.DropDownList("SecurityRole", (SelectList)ViewBag.SecurityRoles, "انتخاب کنید", new { @class = "form-control" })
-
-                @Html.ValidationMessageFor(model => model.SecurityRole)
-            </div>
-        </div>
 
         <div class="form-group">
             @Html.LabelFor(model => model.WalletAmount, new { @class = "control-label col-md-2" })
