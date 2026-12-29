@@ -23,12 +23,13 @@
     function showSnappOffer(offer) {
         const title = offer?.title_message?.trim();
         const description = offer?.description?.trim();
-        const eligible = !!title && !!description;
+        const eligible = offer?.eligible === true && !!title && !!description;
         snapp.disabled = !eligible;
         snapp.closest("label").hidden = !eligible;
         page.querySelector(".pk-basket-installment").hidden = !eligible;
         if (eligible) {
             setText("[data-snapp-title]", title);
+            setText("[data-snapp-checkout-title]", title);
             setText("[data-snapp-url]", description);
             setText("[data-basket-installment]", description);
         } else if (snapp.checked) {
@@ -51,7 +52,7 @@
             if (!response.ok) throw new Error("Snapp request failed");
             const data = await response.json();
             const result = typeof data === "string" ? JSON.parse(data) : data;
-            if (request === invoiceRequest) showSnappOffer(result?.successful ? result.response : null);
+            if (request === invoiceRequest) showSnappOffer(result?.successful === true ? result.response : null);
         } catch (_) {
             if (request === invoiceRequest) showSnappOffer(null);
         }

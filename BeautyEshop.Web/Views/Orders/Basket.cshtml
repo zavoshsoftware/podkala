@@ -152,10 +152,16 @@
                         {
                             <img src="@Url.Content(gateway.ImageUrl.Trim().Replace('\\', '/'))" alt="" width="32" height="32" />
                         }
-                        @gateway.Title
                         @if (isSnapp)
                         {
-                            <small class="pk-checkout-payment-note" data-snapp-url="@Url.Action("GetSnappPayDescription", "PaymentSnapp")"></small>
+                            <span class="pk-snapp-offer">
+                                <span data-snapp-checkout-title></span>
+                                <small class="pk-checkout-payment-note" data-snapp-url="@Url.Action("GetSnappPayDescription", "PaymentSnapp")"></small>
+                            </span>
+                        }
+                        else
+                        {
+                            @gateway.Title
                         }
                     </label>
                 }
