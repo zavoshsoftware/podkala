@@ -1,0 +1,11 @@
+﻿@{
+    var price = ViewData["SnappProductPrice"] as decimal?;
+    var hidden = !price.HasValue || ViewData["SnappSoldOut"] as bool? == true;
+}
+<div class="pk-snapp-installment" hidden="@hidden" dir="rtl" data-offer-url="@(price.HasValue ? null : Url.Action("GetSnappPayDescription", "PaymentSnapp"))">
+    <img src="@Url.Content("~/assets/Site/images/snapppay-32.svg")" width="32" height="32" alt="" />
+    <span class="pk-snapp-offer">
+        <strong data-snapp-title>@if (price.HasValue) {<text>هر قسط با اسنپ‌پی: @((price.Value / 4m).ToString("N0")) تومان</text>}</strong>
+        <span data-snapp-description>@(price.HasValue ? "۴ قسط ماهانه. بدون سود، چک و ضامن." : "")</span>
+    </span>
+</div>

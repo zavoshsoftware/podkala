@@ -92,7 +92,7 @@
 
     const quantity = page.querySelector(".preview-quantity output");
     const add = page.querySelector(".preview-add");
-    const installment = page.querySelector(".preview-installment span");
+    const installment = page.querySelector(".pk-snapp-installment");
     let count = 1;
     let stock = Number(page.dataset.stock);
     function updateSelection() {
@@ -105,17 +105,18 @@
         oldPrice.hidden = !old;
         oldPrice.textContent = old ? old + " تومان" : "";
         price.querySelector("strong").textContent = selected.dataset.price + " تومان";
-        if (installment) {
-            const amount = Number(selected.dataset.price.replace(/,/g, ""));
-            installment.textContent = "هر قسط " + Math.round(amount / 4).toLocaleString("fa-IR") + " تومان";
-        }
+
         add.disabled = stock < 1;
         add.textContent = stock < 1 ? "ناموجود" : "افزودن به سبد خرید";
         const soldOut = page.querySelector(".preview-soldout");
         if (soldOut) soldOut.hidden = stock >= 1;
         price.hidden = stock < 1;
-        const installmentBox = page.querySelector(".preview-installment");
-        if (installmentBox) installmentBox.hidden = stock < 1;
+        if (installment) {
+            const amount = Number(selected.dataset.amount);
+            installment.querySelector("[data-snapp-title]").textContent =
+                "هر قسط با اسنپ‌پی: " + Math.round(amount / 4).toLocaleString("fa-IR") + " تومان";
+            installment.hidden = stock < 1;
+        }
         page.querySelectorAll("[data-step]").forEach(step => { step.disabled = stock < 1; });
     }
     page.querySelectorAll("[data-step]").forEach(button => button.addEventListener("click", () => {

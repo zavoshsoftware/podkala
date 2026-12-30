@@ -3261,6 +3261,7 @@
     <None Include="packages.config" />
     <Content Include="Views\Home\Index.cshtml" />
     <Content Include="Views\Shared\_Layout.cshtml" />
+    <Content Include="assets\Site\images\snapppay-32.svg" />
     <Content Include="Views\Products\List.cshtml" />
     <Content Include="Views\Products\Details.cshtml" />
     <Content Include="Views\Orders\Basket.cshtml" />
@@ -3692,6 +3693,7 @@
     <Content Include="Uploads\2025\12\Untitled-1ار.ذپ-150x343.webp" />
     <Content Include="Uploads\2025\12\Untitled-1ار.ذپ-268x600.webp" />
     <Content Include="Uploads\2025\12\Untitled-1ار.ذپ.webp" />
+    <Content Include="Views\Shared\_SnappInstallment.cshtml" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

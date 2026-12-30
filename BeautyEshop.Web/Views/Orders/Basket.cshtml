@@ -104,7 +104,10 @@
                 <div class="pk-basket-payable"><dt>مبلغ قابل پرداخت</dt><dd data-basket-total></dd></div>
             </dl>
             <button type="button" class="pk-basket-primary" data-basket-continue>ادامه و تکمیل سفارش</button>
-            @if (hasSnapp) { <p class="pk-basket-installment" hidden><span data-snapp-title></span><strong data-basket-installment></strong></p> }
+            @if (hasSnapp)
+            {
+                @Html.Partial("_SnappInstallment")
+            }
             <form class="pk-basket-discount">
                 <label for="basket-discount">کد تخفیف</label>
                 <div>
@@ -148,15 +151,19 @@
                     var isSnapp = gateway.Summary == "snapp";
                     <label class="pk-checkout-choice" hidden="@isSnapp">
                         <input type="radio" name="bank" value="@gateway.Summary" checked="@(gateway == Model.PaymentGateways.First())" disabled="@isSnapp" required />
-                        @if (!string.IsNullOrWhiteSpace(gateway.ImageUrl))
+                        @if (isSnapp)
+                        {
+                            <img src="@Url.Content("~/assets/Site/images/snapppay-32.svg")" alt="" width="32" height="32" />
+                        }
+                        else if (!string.IsNullOrWhiteSpace(gateway.ImageUrl))
                         {
                             <img src="@Url.Content(gateway.ImageUrl.Trim().Replace('\\', '/'))" alt="" width="32" height="32" />
                         }
                         @if (isSnapp)
                         {
                             <span class="pk-snapp-offer">
-                                <span data-snapp-checkout-title></span>
-                                <small class="pk-checkout-payment-note" data-snapp-url="@Url.Action("GetSnappPayDescription", "PaymentSnapp")"></small>
+                                <strong data-snapp-checkout-title></strong>
+                                <small data-snapp-note></small>
                             </span>
                         }
                         else

@@ -227,17 +227,8 @@
     width: 100%;
 }
 
-.pk-basket-installment {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 6px;
+.pk-basket-page .pk-snapp-installment {
     margin: 10px 0 18px;
-    padding: 9px;
-    border-radius: 9px;
-    background: #e8f8f0;
-    color: #075c38;
-    font-size: 11px;
 }
 
 .pk-basket-discount {
@@ -523,17 +514,13 @@
     }
 }
 
-.pk-snapp-offer {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
+.pk-checkout-choice:has(.pk-snapp-offer):has(:checked) {
+    border-color: #008efa;
+    background: #fff;
 }
 
-.pk-checkout-payment-note {
-    color: #075c38;
-    font-size: 11px;
-    text-align: start;
+.pk-checkout-choice:has(.pk-snapp-offer) input {
+    accent-color: #008efa;
 }
 
 .pk-ss {

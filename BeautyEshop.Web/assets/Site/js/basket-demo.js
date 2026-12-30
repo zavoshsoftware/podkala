@@ -12,6 +12,7 @@
     let basketBusy = false;
     let invoiceRequest = 0;
     const snapp = form.querySelector('[name="bank"][value="snapp"]');
+    const installment = page.querySelector(".pk-snapp-installment");
     const submit = form.querySelector('button[type="submit"]');
     let submitting = false;
 
@@ -26,12 +27,12 @@
         const eligible = offer?.eligible === true && !!title && !!description;
         snapp.disabled = !eligible;
         snapp.closest("label").hidden = !eligible;
-        page.querySelector(".pk-basket-installment").hidden = !eligible;
+        installment.hidden = !eligible;
         if (eligible) {
             setText("[data-snapp-title]", title);
             setText("[data-snapp-checkout-title]", title);
-            setText("[data-snapp-url]", description);
-            setText("[data-basket-installment]", description);
+            setText("[data-snapp-note]", description);
+            setText("[data-snapp-description]", description);
         } else if (snapp.checked) {
             snapp.checked = false;
             const fallback = form.querySelector('[name="bank"]:enabled');
@@ -44,8 +45,7 @@
 
     async function updateSnappOffer(amount, request) {
         try {
-            const note = form.querySelector("[data-snapp-url]");
-            const response = await fetch(note.dataset.snappUrl, {
+            const response = await fetch(installment.dataset.offerUrl, {
                 method: "POST",
                 body: new URLSearchParams({ total: amount })
             });
@@ -68,7 +68,7 @@
         if (snapp) {
             snapp.disabled = true;
             snapp.closest("label").hidden = true;
-            page.querySelector(".pk-basket-installment").hidden = true;
+            installment.hidden = true;
             form.querySelector("[data-no-gateway]").hidden = true;
             updatePaymentButton();
         }
