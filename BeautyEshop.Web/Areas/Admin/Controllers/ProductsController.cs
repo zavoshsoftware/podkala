@@ -76,17 +76,17 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Create(Product product, List<ProductChildDto> children, HttpPostedFileBase fileupload_ImageUrl, HttpPostedFileBase fileupload_SecondImageUrl)
         {
-            bool IsAnyProductWithBarcode = _service._product.Any(p => p.Barcode == product.Barcode);
-            if (IsAnyProductWithBarcode)
-            {
-                ModelState.AddModelError("Barcode", "محصول با بارکد تکراری نمیتواند ثبت شود");
-                ViewBag.BrandId = new SelectList(_service._brand.GetAll(), "Id", "Title");
-                ViewBag.ColorId = new SelectList(_service._color.GetAll().OrderBy(c => c.Code), "Id", "Title");
-                ViewBag.ParentId = new SelectList(_service._product.GetAll(x => !x.ParentId.HasValue), "Id", "Title", product.ParentId);
-                ViewBag.ProductGroupId = new SelectList(_service._productGroup.GetAll(), "Id", "Title");
-                ViewBag.IsEdit = false;
-                return View(product);
-            }
+            //bool IsAnyProductWithBarcode = _service._product.Any(p => p.Barcode == product.Barcode);
+            //if (IsAnyProductWithBarcode)
+            //{
+            //    ModelState.AddModelError("Barcode", "محصول با بارکد تکراری نمیتواند ثبت شود");
+            //    ViewBag.BrandId = new SelectList(_service._brand.GetAll(), "Id", "Title");
+            //    ViewBag.ColorId = new SelectList(_service._color.GetAll().OrderBy(c => c.Code), "Id", "Title");
+            //    ViewBag.ParentId = new SelectList(_service._product.GetAll(x => !x.ParentId.HasValue), "Id", "Title", product.ParentId);
+            //    ViewBag.ProductGroupId = new SelectList(_service._productGroup.GetAll(), "Id", "Title");
+            //    ViewBag.IsEdit = false;
+            //    return View(product);
+            //}
 
             if (ModelState.IsValid)
             {
@@ -249,16 +249,16 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
         {
             var productChildren = _service._productService.GetProductChildrenByParentId(product.Id);
             bool IsAnyProductWithBarcode = _service._product.Any(p => p.Barcode == product.Barcode && p.Id != product.Id && p.ParentId == null && p.Barcode != null);
-            if (IsAnyProductWithBarcode)
-            {
-                ModelState.AddModelError("Barcode", "محصول با بارکد تکراری نمیتواند ثبت شود");
-                ViewBag.BrandId = new SelectList(_service._brand.GetAll(), "Id", "Title");
-                ViewBag.ColorId = new SelectList(_service._color.GetAll().OrderBy(c => c.Code), "Id", "Code");
-                ViewBag.ParentId = new SelectList(_service._product.GetAll(x => !x.ParentId.HasValue), "Id", "Title", product.ParentId);
-                ViewBag.ProductGroupId = new SelectList(_service._productGroup.GetAll(), "Id", "Title");
-                ViewBag.IsEdit = true;
-                return View(product);
-            }
+            //if (IsAnyProductWithBarcode)
+            //{
+            //    ModelState.AddModelError("Barcode", "محصول با بارکد تکراری نمیتواند ثبت شود");
+            //    ViewBag.BrandId = new SelectList(_service._brand.GetAll(), "Id", "Title");
+            //    ViewBag.ColorId = new SelectList(_service._color.GetAll().OrderBy(c => c.Code), "Id", "Code");
+            //    ViewBag.ParentId = new SelectList(_service._product.GetAll(x => !x.ParentId.HasValue), "Id", "Title", product.ParentId);
+            //    ViewBag.ProductGroupId = new SelectList(_service._productGroup.GetAll(), "Id", "Title");
+            //    ViewBag.IsEdit = true;
+            //    return View(product);
+            //}
             if (productChildren.Count <= 0 && children.Count <= 0)
             {
                 ModelState.AddModelError(string.Empty, "لطفا حداقل یک محصول زیرمجموعه اضافه کنید");
