@@ -523,11 +523,17 @@
     }
 }
 
+.pk-snapp-offer {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
 .pk-checkout-payment-note {
-    margin-inline-start: auto;
     color: #075c38;
     font-size: 11px;
-    text-align: end;
+    text-align: start;
 }
 
 .pk-ss {

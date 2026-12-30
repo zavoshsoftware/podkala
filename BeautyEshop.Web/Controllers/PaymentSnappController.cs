@@ -118,7 +118,7 @@ namespace BeautyEshop.Web.Controllers
                     IsActive = true
                 };
                 if (!_service._paymentUniqueCodes.Add(paymentUniqeCode).Success ||
-                    paymentUniqeCode.Id <= 0 || paymentUniqeCode.Id > int.MaxValue)
+                    paymentUniqeCode.Id < 10000 || paymentUniqeCode.Id > int.MaxValue)
                 {
                     Trace.TraceError("SnappPay could not allocate a transaction for order {0}.", order.Id);
                     Response.StatusCode = 500;
@@ -173,7 +173,7 @@ namespace BeautyEshop.Web.Controllers
                     mobile = cellNum,
                     discountAmount = (long)(order.DiscountAmount ?? 0) * 10,
                     externalSourceAmount = 0,
-                    returnURL = GetSnappReturnUrl(order.Id),
+                    returnURL = "https://podkala.com/callback/snapp",//GetSnappReturnUrl(order.Id),
                     transactionId = (int)paymentUniqeCode.Id,
                     paymentMethodTypeDto = "INSTALLMENT",
                     cartList = cartList,
@@ -228,7 +228,7 @@ namespace BeautyEshop.Web.Controllers
         {
             var oldCallback = ReadSnappCallbackUrl("snappLegacyReturnUrl");
             var newCallback = ReadSnappCallbackUrl("snappLegacyCallbackTarget");
-            if (oldCallback != null && newCallback != null)
+            if (!Request.IsLocal && oldCallback != null && newCallback != null)
             {
                 return oldCallback.OriginalString;
             }
@@ -330,12 +330,12 @@ namespace BeautyEshop.Web.Controllers
                 if (paymentLog.Status != "settle")
                 {
                     if (paymentLog.Status != "verified" &&
-                        (!ConfirmSnappPayment("verify", paymentLog) || !SaveSnappPaymentStatus(paymentLog, "verified")))
+                        (!ConfirmSnappPayment("verify", paymentLog, amount) || !SaveSnappPaymentStatus(paymentLog, "verified")))
                     {
                         return View(callBack);
                     }
 
-                    if (!ConfirmSnappPayment("settle", paymentLog) || !SaveSnappPaymentStatus(paymentLog, "settle"))
+                    if (!ConfirmSnappPayment("settle", paymentLog, amount) || !SaveSnappPaymentStatus(paymentLog, "settle"))
                     {
                         return View(callBack);
                     }
@@ -450,21 +450,56 @@ namespace BeautyEshop.Web.Controllers
             return _service._paymentSnappLog.Update(paymentLog).Success;
         }
 
-        private bool ConfirmSnappPayment(string operation, PaymentSnappLog paymentLog)
+        private bool ConfirmSnappPayment(string operation, PaymentSnappLog paymentLog, long amount)
         {
-            var client = new RestClient($"{snappBaseUrl}/api/online/payment/v1/{operation}");
+            var verifying = operation == "verify";
+            for (var attempt = 0; attempt < 2; attempt++)
+            {
+                var client = new RestClient($"{snappBaseUrl}/api/online/payment/v1/{operation}");
+                client.Timeout = verifying ? 30000 : SnappRequestTimeoutMilliseconds;
+                var request = new RestRequest(Method.POST);
+                request.AddHeader("venture", "pod-kala");
+                request.AddHeader("Authorization", paymentLog.JwtToken);
+                var body = JsonConvert.SerializeObject(new { paymentToken = paymentLog.PaymentToken });
+                request.AddParameter("application/json", body, ParameterType.RequestBody);
+                var response = client.Execute(request);
+                var result = ReadSnappResponse<JObject>(response);
+                if (result?.Value<bool?>("successful") == true)
+                    return result["response"] is JObject details && MatchesSnappTransaction(details, paymentLog);
+
+                // A definitive Verify rejection is final. A missing response needs reconciliation.
+                if (verifying && response?.ResponseStatus == ResponseStatus.Completed &&
+                    !string.IsNullOrWhiteSpace(response.Content))
+                    return false;
+
+                var status = SnappResultStatus(paymentLog, amount);
+                if (status == (verifying ? "VERIFY" : "SETTLE"))
+                    return true;
+                if (status != (verifying ? "PENDING" : "VERIFY"))
+                    return false;
+            }
+            return false;
+        }
+
+        private string SnappResultStatus(PaymentSnappLog paymentLog, long amount)
+        {
+            var client = new RestClient($"{snappBaseUrl}/api/online/payment/v1/status");
             client.Timeout = SnappRequestTimeoutMilliseconds;
-            var request = new RestRequest(Method.POST);
-            request.AddHeader("venture", "pod-kala");
+            var request = new RestRequest(Method.GET);
             request.AddHeader("Authorization", paymentLog.JwtToken);
-            request.AddHeader("Content-Type", "application/json");
-            request.AddHeader("Cookie", "77371c91c7d0d296fbc24713530abdd5=c1f07daf998c1d2256a24e529823a476; 77371c91c7d0d296fbc24713530abdd5=68c40e1038b2fb4131984c4b3e56fc91");
-            var body = JsonConvert.SerializeObject(new { paymentToken = paymentLog.PaymentToken });
-            request.AddParameter("application/json", body, ParameterType.RequestBody);
+            request.AddQueryParameter("paymentToken", paymentLog.PaymentToken);
             var result = ReadSnappResponse<JObject>(client.Execute(request));
-            return result?.Value<bool?>("successful") == true &&
-                result["response"] is JObject details &&
-                details.Value<string>("transactionId") == paymentLog.UniqeOrderId.ToString(CultureInfo.InvariantCulture);
+            var details = result?["response"] as JObject;
+            if (result?.Value<bool?>("successful") != true || details == null ||
+                !MatchesSnappTransaction(details, paymentLog) || details.Value<long?>("amount") != amount)
+                return null;
+
+            return details.Value<string>("status");
+        }
+
+        private static bool MatchesSnappTransaction(JObject details, PaymentSnappLog paymentLog)
+        {
+            return details.Value<string>("transactionId") == paymentLog.UniqeOrderId.ToString(CultureInfo.InvariantCulture);
         }
 
         public decimal GetCartListAmount(List<cartItem> carts, decimal shippmentAmount)
@@ -506,6 +541,7 @@ namespace BeautyEshop.Web.Controllers
         {
             var client_id = "pod-kala";
             var client_secret = "889v55wGCP5Uh83V";
+            //var client_secret = "FcQn3JQPSZx2v1lr";
             byte[] toEncodeAsBytes = System.Text.ASCIIEncoding.ASCII.GetBytes(client_id + ":" + client_secret);
             var authorize = System.Convert.ToBase64String(toEncodeAsBytes);
             var client = new RestClient($"{snappBaseUrl}/api/online/v1/oauth/token");
@@ -518,6 +554,7 @@ namespace BeautyEshop.Web.Controllers
             request.AddParameter("scope", "online-merchant");
             request.AddParameter("username", "pod-kala-purchase");
             request.AddParameter("password", "IjXhsRd4sVV0w9NH");
+            //request.AddParameter("password", "MyAMrlK38nH6z7Lu");
             response = client.Execute(request);
             return ReadSnappResponse<SnappAuthenticateViewModel>(response)?.access_token?.Trim();
         }
