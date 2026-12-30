@@ -586,7 +586,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
         [HttpPost]
         public JsonResult CheckChildBarcodes(List<ProductChildDto> children)
         {
-            foreach (var child in children)
+            foreach (var child in (children ?? new List<ProductChildDto>()).Where(c => !string.IsNullOrWhiteSpace(c.ChildBarcode)))
             {
                 var isDuplicate = _service._product.Any(pc =>
                     pc.ParentId != null &&
