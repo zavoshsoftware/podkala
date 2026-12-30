@@ -76,7 +76,9 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Create(Product product, List<ProductChildDto> children, HttpPostedFileBase fileupload_ImageUrl, HttpPostedFileBase fileupload_SecondImageUrl)
         {
-            bool IsAnyProductWithBarcode = _service._product.Any(p => p.Barcode == product.Barcode);
+            // بارکد خالی تکراری حساب نمی‌شه
+            bool IsAnyProductWithBarcode = !string.IsNullOrWhiteSpace(product.Barcode)
+                && _service._product.Any(p => p.Barcode == product.Barcode);
             if (IsAnyProductWithBarcode)
             {
                 ModelState.AddModelError("Barcode", "محصول با بارکد تکراری نمیتواند ثبت شود");
@@ -248,7 +250,8 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
         public ActionResult Edit(Product product, List<ProductChildDto> children, HttpPostedFileBase fileupload_ImageUrl, HttpPostedFileBase fileupload_SecondImageUrl)
         {
             var productChildren = _service._productService.GetProductChildrenByParentId(product.Id);
-            bool IsAnyProductWithBarcode = _service._product.Any(p => p.Barcode == product.Barcode && p.Id != product.Id && p.ParentId == null && p.Barcode != null);
+            bool IsAnyProductWithBarcode = !string.IsNullOrWhiteSpace(product.Barcode)
+                && _service._product.Any(p => p.Barcode == product.Barcode && p.Id != product.Id && p.ParentId == null);
             if (IsAnyProductWithBarcode)
             {
                 ModelState.AddModelError("Barcode", "محصول با بارکد تکراری نمیتواند ثبت شود");
@@ -586,7 +589,7 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
         [HttpPost]
         public JsonResult CheckChildBarcodes(List<ProductChildDto> children)
         {
-            foreach (var child in children)
+            foreach (var child in (children ?? new List<ProductChildDto>()).Where(c => !string.IsNullOrWhiteSpace(c.ChildBarcode)))
             {
                 var isDuplicate = _service._product.Any(pc =>
                     pc.ParentId != null &&
