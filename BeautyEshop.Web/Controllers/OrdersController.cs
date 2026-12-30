@@ -457,10 +457,13 @@ namespace BeautyEshop.Web.Controllers
         {
             var parts = (fullName ?? "").Split(new[] { ' ' }, 2, StringSplitOptions.RemoveEmptyEntries);
             mobile = NormalizeDigits(mobile);
-            postal = NormalizeDigits(postal);
+            if (!string.IsNullOrEmpty(postal))
+            {
+                postal = NormalizeDigits(postal);
+            }
             if (parts.Length < 2 || parts[0].Length > 100 || parts[1].Length > 100
                 || !System.Text.RegularExpressions.Regex.IsMatch(mobile, @"^09[0-9]{9}$")
-                || !System.Text.RegularExpressions.Regex.IsMatch(postal, @"^[0-9]{10}$")
+                //|| !System.Text.RegularExpressions.Regex.IsMatch(postal, @"^[0-9]{10}$")
                 || string.IsNullOrWhiteSpace(address) || address.Length > 500
                 || !long.TryParse(city, out long cityId) || string.IsNullOrWhiteSpace(bank)
                 || !_service._city.GetActiveEntites(c => c.Id == cityId).Any())

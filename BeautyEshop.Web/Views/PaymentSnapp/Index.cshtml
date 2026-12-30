@@ -55,7 +55,7 @@
                         if (url) {
                             window.location.href = url;
                         } else {
-                            showSnappError(null);
+                            showSnappError(JSON.parse(data).response);
                         }
                     },
                     error: function (jqXHR) {
