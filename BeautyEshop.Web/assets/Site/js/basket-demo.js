@@ -189,7 +189,7 @@
         courier.disabled = city.disabled || city.selectedOptions[0]?.dataset.courier !== "true";
         if (courier.disabled && courier.checked) {
             form.elements.immediateDelivery.value = "false";
-            updateInvoice();
+            // updateInvoice();
         }
     }
 
