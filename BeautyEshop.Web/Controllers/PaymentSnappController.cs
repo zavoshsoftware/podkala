@@ -173,7 +173,7 @@ namespace BeautyEshop.Web.Controllers
                     mobile = cellNum,
                     discountAmount = (long)(order.DiscountAmount ?? 0) * 10,
                     externalSourceAmount = 0,
-                    returnURL = GetSnappReturnUrl(order.Id),
+                    returnURL = "https://podkala.com/callback/snapp",//GetSnappReturnUrl(order.Id),
                     transactionId = (int)paymentUniqeCode.Id,
                     paymentMethodTypeDto = "INSTALLMENT",
                     cartList = cartList,
