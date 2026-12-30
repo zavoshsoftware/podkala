@@ -520,8 +520,8 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
         public string GetToken()
         {
             var client_id = "pod-kala";
-            //var client_secret = "889v55wGCP5Uh83V";
-            var client_secret = "FcQn3JQPSZx2v1lr";
+            var client_secret = "889v55wGCP5Uh83V";
+            //var client_secret = "FcQn3JQPSZx2v1lr";
             byte[] toEncodeAsBytes = System.Text.ASCIIEncoding.ASCII.GetBytes(client_id + ":" + client_secret);
             var authorize = System.Convert.ToBase64String(toEncodeAsBytes);
             var client = new RestClient($"{snappBaseUrl}/api/online/v1/oauth/token");
@@ -533,8 +533,8 @@ namespace BeautyEshop.Web.Areas.Admin.Controllers
             request.AddParameter("grant_type", "password");
             request.AddParameter("scope", "online-merchant");
             request.AddParameter("username", "pod-kala-purchase");
-            //request.AddParameter("password", "IjXhsRd4sVV0w9NH");
-            request.AddParameter("password", "MyAMrlK38nH6z7Lu");
+            request.AddParameter("password", "IjXhsRd4sVV0w9NH");
+            //request.AddParameter("password", "MyAMrlK38nH6z7Lu");
             IRestResponse response = client.Execute(request);
             SnappAuthenticateViewModel snappPayViewModel = new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<SnappAuthenticateViewModel>(response.Content);
             return snappPayViewModel.access_token;
