@@ -59,8 +59,7 @@ namespace BeautyEshop.Web.Controllers
         {
             if (!orderId.HasValue || orderId.Value <= 0)
             {
-                Response.StatusCode = 400;
-                return Content("شناسه سفارش معتبر نیست. لطفاً از صفحه تکمیل سفارش دوباره اقدام کنید.");
+                return PayError("شناسه سفارش معتبر نیست. لطفاً از صفحه تکمیل سفارش دوباره اقدام کنید.", "SNAPP-ORDERID");
             }
 
             if (string.Equals(Request.HttpMethod, "GET", StringComparison.OrdinalIgnoreCase))
@@ -73,8 +72,7 @@ namespace BeautyEshop.Web.Controllers
                 var order = _service._order.GetById(orderId.Value);
                 if (order == null)
                 {
-                    Response.StatusCode = 400;
-                    return Content("سفارش مورد نظر پیدا نشد.");
+                    return PayError("سفارش مورد نظر پیدا نشد.", "SNAPP-NOORDER");
                 }
 
                 // کاربر ممکنه از دو مسیر جدا لاگین کرده باشه: کوکی استاندارد
@@ -95,14 +93,12 @@ namespace BeautyEshop.Web.Controllers
                 }
                 else
                 {
-                    Response.StatusCode = 400;
-                    return Content("کاربر شناسایی نشد. لطفاً دوباره وارد حساب کاربری خود شوید.");
+                    return PayError("کاربر شناسایی نشد. لطفاً دوباره وارد حساب کاربری خود شوید.", "SNAPP-NOUSER");
                 }
                 var user = _service._user.GetById(userId);
                 if (user == null || string.IsNullOrEmpty(user.PhoneNumber) || user.PhoneNumber.Length < 2)
                 {
-                    Response.StatusCode = 400;
-                    return Content("شماره موبایل حساب کاربری شما ثبت یا معتبر نیست. برای پرداخت با اسنپ، لطفاً ابتدا شماره موبایل خود را در پروفایل تکمیل کنید.");
+                    return PayError("شماره موبایل حساب کاربری شما ثبت یا معتبر نیست. برای پرداخت با اسنپ، لطفاً ابتدا شماره موبایل خود را در پروفایل تکمیل کنید.", "SNAPP-NOMOBILE");
                 }
                 string cellNum = "+98" + user.PhoneNumber.Substring(1);
 
@@ -121,8 +117,7 @@ namespace BeautyEshop.Web.Controllers
                     paymentUniqeCode.Id < 10000 || paymentUniqeCode.Id > int.MaxValue)
                 {
                     Trace.TraceError("SnappPay could not allocate a transaction for order {0}.", order.Id);
-                    Response.StatusCode = 500;
-                    return Content("ثبت تراکنش اسنپ‌پی انجام نشد. لطفاً دوباره تلاش کنید.", "text/plain");
+                    return PayError("ثبت تراکنش اسنپ‌پی انجام نشد. لطفاً دوباره تلاش کنید.", "SNAPP-DB-UNIQUE");
                 }
 
                 var orderdetails = _service._orderDetail.GetActiveEntites().Where(o => o.OrderId == order.Id).ToList();
@@ -211,8 +206,7 @@ namespace BeautyEshop.Web.Controllers
                 if (!_service._paymentSnappLog.Add(paymentSnappLog).Success)
                 {
                     Trace.TraceError("SnappPay could not save the payment for order {0}.", order.Id);
-                    Response.StatusCode = 500;
-                    return Content("ثبت پرداخت اسنپ‌پی انجام نشد. لطفاً دوباره تلاش کنید.", "text/plain");
+                    return PayError("ثبت پرداخت اسنپ‌پی انجام نشد. لطفاً دوباره تلاش کنید.", "SNAPP-DB-LOG");
                 }
 
                 return Json(response.Content);
@@ -220,8 +214,32 @@ namespace BeautyEshop.Web.Controllers
             catch (Exception ex)
             {
                 Trace.TraceError("SnappPay start failed for order {0}: {1}.", orderId, ex.GetType().Name);
-                Response.StatusCode = 500;
-                return Content("خطایی در شروع پرداخت با اسنپ‌پی رخ داد. لطفاً دوباره تلاش کنید.", "text/plain");
+                LogSnappError("SNAPP-EXCEPTION", orderId, ex.ToString());
+                return PayError("خطایی در شروع پرداخت با اسنپ‌پی رخ داد: " + ex.GetBaseException().GetType().Name, "SNAPP-EXCEPTION");
+            }
+        }
+
+        // خطای مرحله‌ی شروع پرداخت با وضعیت 200 برمی‌گرده، چون IIS/CDN ممکنه متن پاسخ‌های 4xx/5xx رو
+        // عوض کنن و دلیل خطا به صفحه نرسه
+        private JsonResult PayError(string message, string code)
+        {
+            return Json(new { snappError = message + "\nکد خطا: " + code });
+        }
+
+        // جزئیات کامل خطا توی App_Data/snapp-errors.log (از وب قابل دسترسی نیست)
+        private void LogSnappError(string code, long? orderId, string details)
+        {
+            try
+            {
+                details = System.Text.RegularExpressions.Regex.Replace(details ?? "",
+                    "(\"(?:access_token|refresh_token|paymentToken)\"\\s*:\\s*\")[^\"]*", "$1***");
+                if (details.Length > 4000) details = details.Substring(0, 4000);
+                System.IO.File.AppendAllText(Server.MapPath("~/App_Data/snapp-errors.log"),
+                    $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} | {code} | order {orderId}\r\n{details}\r\n\r\n");
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceError("SnappPay log write failed: {0}.", ex.GetType().Name);
             }
         }
         private string GetSnappReturnUrl(long orderId)
@@ -585,34 +603,44 @@ namespace BeautyEshop.Web.Controllers
 
             try
             {
-                var errorData = JObject.Parse(response.Content)["errorData"] as JObject;
-                var messageToken = errorData?["message"];
-                if (messageToken?.Type != JTokenType.String)
+                var json = JObject.Parse(response.Content);
+                var errorData = json["errorData"] as JObject;
+                var message = ((string)errorData?["message"]
+                    ?? (string)json["error_description"] ?? (string)json["message"] ?? (string)json["error"])?.Trim();
+                var errorCode = (string)errorData?["errorCode"];
+                if (string.IsNullOrEmpty(message) || message.Length > 1000)
                 {
                     return null;
                 }
 
-                var message = ((string)messageToken).Trim();
-                return message.Length > 0 && message.Length <= 1000 ? message : null;
+                return string.IsNullOrEmpty(errorCode) ? message : $"{message} (errorCode {errorCode})";
             }
-            catch (JsonException)
+            catch (Exception ex) when (ex is JsonException || ex is ArgumentException)
             {
                 return null;
             }
         }
 
-        private ContentResult SnappGatewayError(string stage, IRestResponse response, long? orderId = null)
+        private ActionResult SnappGatewayError(string stage, IRestResponse response, long? orderId = null)
         {
             int statusCode = response == null ? 0 : (int)response.StatusCode;
             var status = statusCode == 0 ? (response?.ResponseStatus.ToString() ?? "NoResponse") : statusCode.ToString();
             var code = $"SNAPP-{stage}-{status}";
             Trace.TraceWarning("SnappPay order {0}: {1}.", orderId, code);
 
-            Response.StatusCode = 502;
-            Response.TrySkipIisCustomErrors = true;
             Response.AppendToLog("&snapp=" + code);
             var message = ReadSnappErrorMessage(response)
                 ?? "درگاه اسنپ‌پی نتوانست درخواست را تکمیل کند. لطفاً دوباره تلاش کنید یا از درگاه دیگری استفاده کنید.";
+            LogSnappError(code, orderId, $"HTTP {statusCode}, {response?.ResponseStatus}, {response?.ErrorMessage}\r\n{response?.Content}");
+
+            // orderId فقط توی شروع پرداخت داریم
+            if (orderId.HasValue)
+            {
+                return PayError(message, code);
+            }
+
+            Response.StatusCode = 502;
+            Response.TrySkipIisCustomErrors = true;
             return Content($"{message}\nکد خطا: {code}", "text/plain");
         }
 
