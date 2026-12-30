@@ -63,7 +63,7 @@ namespace Helpers
             };
         }
 
-        private static readonly string[] PurchaseAdminNumbers = { "09197306140", "09360998526" };
+        private static readonly string[] PurchaseAdminNumbers = { "09197306140", "09360998526","09123507814" };
 
         // اطلاع‌رسانی خرید موفق به مدیران. هیچ‌وقت خطا پرتاب نمی‌کند تا پرداخت موفق کاربر در کال‌بک درگاه ناموفق دیده نشود.
         public static List<SmsLog> SendSuccessPurchaseToAdmin(string orderCode)

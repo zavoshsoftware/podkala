@@ -79,7 +79,7 @@
                     @foreach (var variant in Model.ChildProducts)
                     {
                         var variantPrice = (variant.IsInPromotion ? variant.DiscountAmount ?? variant.Amount : variant.Amount) ?? 0m;
-                        <button type="button" data-color="@(variant.ColorId ?? 0)" data-photo="@Array.IndexOf(photos, variant.ImageUrl)" data-stock="@(variant.IsAvailable ? variant.Quantity : 0)" data-amount="@variantPrice.ToString("0", System.Globalization.CultureInfo.InvariantCulture)" data-price="@variantPrice.ToString("N0")" data-old-price="@(variant.IsInPromotion && variant.DiscountAmount.HasValue ? variant.AmountStr : "")" aria-pressed="@(variant.Id == selected.Id ? "true" : "false")" aria-label="@(variant.Color == null ? "بدون رنگ" : variant.Color.Title)">
+                        <button type="button" class="@(!variant.IsAvailable || variant.Quantity <= 0 ? "is-unavailable" : "")" data-color="@(variant.ColorId ?? 0)" data-photo="@Array.IndexOf(photos, variant.ImageUrl)" data-stock="@(variant.IsAvailable ? variant.Quantity : 0)" data-amount="@variantPrice.ToString("0", System.Globalization.CultureInfo.InvariantCulture)" data-price="@variantPrice.ToString("N0")" data-old-price="@(variant.IsInPromotion && variant.DiscountAmount.HasValue ? variant.AmountStr : "")" aria-pressed="@(variant.Id == selected.Id ? "true" : "false")" aria-label="@(variant.Color == null ? "بدون رنگ" : variant.Color.Title)">
                             <img src="@GalleryImageUrl(variant.ImageUrl ?? product.ImageUrl)" alt="" />
                         </button>
                     }

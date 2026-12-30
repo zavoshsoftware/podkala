@@ -393,6 +393,12 @@
     width: 44px;
 }
 
+/* رنگ ناموجود: عکسش مثل کارت محصول ناموجود سیاه‌وسفید می‌شه */
+.preview-colors .preview-tiles button.is-unavailable img {
+    filter: grayscale(1);
+    opacity: .55;
+}
+
 .preview-actions {
     display: flex;
     flex-wrap: wrap;

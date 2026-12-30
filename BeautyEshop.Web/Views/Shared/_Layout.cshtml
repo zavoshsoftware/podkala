@@ -213,15 +213,23 @@
     @RenderSection("Scripts", required: false)
     @if (!Request.IsLocal)
     {
-        @* Microsoft Clarity: برای اینکه سرعت سایت کم نشه، بعد از بارگذاری کامل صفحه و در زمان بیکاری مرورگر لود می‌شه *@
+        @* Google Tag Manager و Microsoft Clarity: برای اینکه سرعت سایت کم نشه، بعد از بارگذاری کامل صفحه و در زمان بیکاری مرورگر لود می‌شه *@
         <script>
             (function (w, d) {
+                w.dataLayer = w.dataLayer || [];
+                w.gtag = w.gtag || function () { w.dataLayer.push(arguments); };
+                w.gtag("js", new Date());
+                w.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
                 w.clarity = w.clarity || function () { (w.clarity.q = w.clarity.q || []).push(arguments); };
-                function load() {
+                function add(src) {
                     var s = d.createElement("script");
                     s.async = true;
-                    s.src = "https://www.clarity.ms/tag/yx46k6ioz4";
+                    s.src = src;
                     d.head.appendChild(s);
+                }
+                function load() {
+                    add("https://www.googletagmanager.com/gtm.js?id=GTM-TXMR5WRF");
+                    add("https://www.clarity.ms/tag/yx46k6ioz4");
                 }
                 function schedule() {
                     if (w.requestIdleCallback) { w.requestIdleCallback(load, { timeout: 4000 }); }
