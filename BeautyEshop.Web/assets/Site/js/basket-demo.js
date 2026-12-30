@@ -225,7 +225,7 @@
     });
 
     form.addEventListener("change", event => {
-        if (event.target.name === "immediateDelivery") updateInvoice();
+        if (event.target.name === "immediateDelivery") /* updateInvoice(); */
         if (event.target.name === "bank") updatePaymentButton();
     });
     form.addEventListener("submit", async event => {
